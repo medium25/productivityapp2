@@ -95,6 +95,10 @@
     "tasksList": {
       "title": "Задачи",
       "description": "Все задачи с проектами."
+    },
+    "razbor": {
+      "title": "Разбор",
+      "description": "Задачи и заметки в одном месте."
     }
   },
   "settings": {
@@ -930,5 +934,15 @@
     "ideasEmpty": "Идей пока нет. Добавь первую.",
     "ideaToTask": "Сделать задачей",
     "ideaDelete": "Удалить идею"
+  },
+  "razbor": {
+    "taskCount_one": "{{count}} задача",
+    "taskCount_few": "{{count}} задачи",
+    "taskCount_many": "{{count}} задач",
+    "taskCount_other": "{{count}} задач",
+    "noteCount_one": "{{count}} запись",
+    "noteCount_few": "{{count}} записи",
+    "noteCount_many": "{{count}} записей",
+    "noteCount_other": "{{count}} записей"
   }
 }

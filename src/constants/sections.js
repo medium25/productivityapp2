@@ -21,6 +21,9 @@ export const SECTIONS = [
   // Same card-notes shape as База знаний, separate store/section per user
   // request (facts/numbers to look up, not learnings to internalize).
   { id: 'referenceInfo', route: '/reference-info', Icon: IconBarChart, titleKey: 'sections.referenceInfo.title', descKey: 'sections.referenceInfo.description' },
+  // «Разбор»: one sidebar button that holds «Задачи» and the notes list as two parts (see RazborHubPage.jsx).
+  // Their own routes (/tasks, /reference-info) keep working; they just have no sidebar rows of their own.
+  { id: 'razbor', route: '/razbor', Icon: IconInboxTray, titleKey: 'sections.razbor.title', descKey: 'sections.razbor.description' },
   // Every open task in one list, drawn like «Мой день» rows but with a project pill
   // and a «Мой день» button instead of times (see TasksListPage.jsx). Sits between
   // Входящие and Мой день in the sidebar.

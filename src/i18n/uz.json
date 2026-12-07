@@ -95,6 +95,10 @@
     "tasksList": {
       "title": "Vazifalar",
       "description": "Barcha vazifalar loyihalari bilan."
+    },
+    "razbor": {
+      "title": "Saralash",
+      "description": "Vazifalar va eslatmalar bir joyda."
     }
   },
   "settings": {
@@ -899,5 +903,9 @@
     "ideasEmpty": "Hozircha g'oya yo'q. Birinchisini qo'shing.",
     "ideaToTask": "Vazifaga aylantirish",
     "ideaDelete": "G'oyani o'chirish"
+  },
+  "razbor": {
+    "taskCount_other": "{{count}} ta vazifa",
+    "noteCount_other": "{{count}} ta yozuv"
   }
 }

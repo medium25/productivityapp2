@@ -154,6 +154,7 @@ export const SIDEBAR_ICONS = {
   tokovinin: SideIconReader,
   myDay: SideIconMyDay,
   tasksList: SideIconTasks,
+  razbor: SideIconInbox,
   myFocus: SideIconFocus,
   upcoming: SideIconTasks,
   insights: SideIconInsights,

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { NavLink } from 'react-router-dom'
+import { NavLink, useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { SECTIONS, getSectionTitle } from '../constants/sections'
 import { useSettingsStore } from '../store/useSettingsStore'
@@ -15,7 +15,10 @@ import { SIDEBAR_ICONS, SideIconSettings } from './sidebarIcons'
 // isn't in here either — it's not a sidebar destination at all anymore (per
 // earlier user request: only reachable from the Tasks hub's own Projects
 // card now — see UpcomingPage.jsx).
-const ACTIONS_IDS = ['referenceInfo', 'tasksList', 'myDay', 'habits', 'tokovinin']
+const ACTIONS_IDS = ['razbor', 'myDay', 'habits', 'tokovinin']
+
+// «Разбор» also counts as the current section on the two pages it opens.
+const ALSO_ACTIVE = { razbor: ['/tasks', '/reference-info'] }
 
 // Which sections a task can be dragged onto to move it there (see
 // useDragReorder.js's onCrossDropSection, taskLogic.js's
@@ -55,6 +58,7 @@ const SECTION_HUE = {
   tokovinin: '#6c7bd6',
   myDay: '#f0a23a',
   tasksList: '#3d8bff',
+  razbor: '#3d8bff',
   insights: '#e56fa8',
   principles: '#e8a93a',
   habits: '#ee7b52',
@@ -68,8 +72,10 @@ const SECTION_HUE = {
 // renders through here so both get the same double-click-to-rename UX.
 // `onDelete` is only passed for user-created duplicates; built-in sections
 // have no delete affordance, only rename.
-function RenamableNavLink({ to, Icon, iconClassName, hue, name, onRename, onDelete, renameHint, count, countAlert, countCornerNeutral, trailing, dropNewProject, dropSectionKey, dragHandleProps, dragging }) {
+function RenamableNavLink({ to, Icon, iconClassName, hue, name, onRename, onDelete, renameHint, count, countAlert, countCornerNeutral, trailing, dropNewProject, dropSectionKey, dragHandleProps, dragging, alsoActive }) {
   const { t } = useTranslation()
+  const { pathname } = useLocation()
+  const alsoOn = !!alsoActive && alsoActive.some((p) => pathname === p || pathname.startsWith(`${p}/`))
   const [editing, setEditing] = useState(false)
   const [value, setValue] = useState(name)
   const [confirmingDelete, setConfirmingDelete] = useState(false)
@@ -121,7 +127,7 @@ function RenamableNavLink({ to, Icon, iconClassName, hue, name, onRename, onDele
     >
       <NavLink
         to={to}
-        className={({ isActive }) => 'sidebar__link' + (hue ? ' sidebar__link--hue' : '') + (isActive ? ' active' : '')}
+        className={({ isActive }) => 'sidebar__link' + (hue ? ' sidebar__link--hue' : '') + (isActive || alsoOn ? ' active' : '')}
         style={hue ? { '--h': hue } : undefined}
         onDoubleClick={startEditing}
         title={renameHint}
@@ -310,6 +316,7 @@ export default function Sidebar() {
             countAlert={row.countAlert}
             countCornerNeutral={row.countCornerNeutral}
             dropSectionKey={row.dropSectionKey}
+            alsoActive={ALSO_ACTIVE[row.id]}
             dragHandleProps={bindNavHandle(row.id, getSectionTitle(row.section, sectionNameOverrides, t))}
             dragging={draggingNavId === row.id}
           />
