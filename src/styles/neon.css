@@ -293,7 +293,8 @@
 
 :root[data-skin='neon'] .mhome-today { background: linear-gradient(135deg, #3d8bff, #2550c4); box-shadow: 0 12px 30px -12px rgba(61, 139, 255, 0.75); }
 :root[data-skin='neon'] .mhome-today:active { transform: scale(0.98); box-shadow: 0 6px 18px -10px rgba(61, 139, 255, 0.75); }
-:root[data-skin='neon'] .mhome-tile__btn { box-shadow: 0 0 18px -2px color-mix(in srgb, var(--h) 60%, transparent); }
+:root[data-skin='neon'] .mhome-tile { background: linear-gradient(180deg, var(--panel2), var(--panel)); border-color: var(--line); }
+:root[data-skin='neon'] .mhome-tile__ic { box-shadow: 0 0 18px -2px color-mix(in srgb, var(--h) 60%, transparent); }
 
 /* Home header on every width. */
 :root[data-skin='neon'] .topbar.topbar--home { background: transparent; }

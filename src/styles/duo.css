@@ -401,9 +401,10 @@
 :root:not([data-theme='dark']) .mhome__hello h1 { font-weight: 900; color: var(--duo-ink); }
 :root:not([data-theme='dark']) .mhome-today { background: var(--duo-blue); box-shadow: 0 5px 0 var(--duo-blue-dark); }
 :root:not([data-theme='dark']) .mhome-today:active { box-shadow: 0 2px 0 var(--duo-blue-dark); }
-:root:not([data-theme='dark']) .mhome-tile__btn { box-shadow: 0 4px 0 color-mix(in srgb, var(--h) 68%, #000); font-weight: 900; }
-:root:not([data-theme='dark']) .mhome-tile:active .mhome-tile__btn { transform: translateY(3px); box-shadow: 0 1px 0 color-mix(in srgb, var(--h) 68%, #000); }
-:root:not([data-theme='dark']) .mhome-tile__desc { color: var(--duo-faint); }
+:root:not([data-theme='dark']) .mhome-tile { border: 2px solid var(--duo-line); border-bottom-width: 4px; }
+:root:not([data-theme='dark']) .mhome-tile:active { transform: translateY(2px); border-bottom-width: 2px; }
+:root:not([data-theme='dark']) .mhome-tile__ic { box-shadow: 0 3px 0 color-mix(in srgb, var(--h) 70%, #000); }
+:root:not([data-theme='dark']) .mhome-tile__name { font-weight: 900; color: var(--duo-ink); }
 
 /* Header title on every width. */
 :root:not([data-theme='dark']) .topbar__title { font-weight: 900; color: var(--duo-ink); }

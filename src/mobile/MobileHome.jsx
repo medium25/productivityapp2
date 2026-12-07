@@ -12,6 +12,8 @@ import { useReferenceInfoStore } from '../store/useReferenceInfoStore'
 import { useCustomSectionsStore } from '../store/useCustomSectionsStore'
 import { buildTodayRows } from '../features/tasks/todayRows'
 import { todayISO } from '../features/tasks/taskLogic'
+import { IconTasks } from '../icons/Icons'
+import { SIDEBAR_ICONS, SideIconSettings } from '../layout/sidebarIcons'
 import { useNavSections, SECTION_HUE } from '../layout/useNavSections'
 
 // Phone home screen (web version, picked by the user as variant 2): a «Мой день»
@@ -82,12 +84,12 @@ export default function MobileHome() {
       key: r.id,
       to: r.section.route,
       name: getSectionTitle(r.section, overrides, t),
-      desc: r.section.descKey ? t(r.section.descKey) : '',
+      Icon: SIDEBAR_ICONS[r.id] || r.section.Icon,
       hue: SECTION_HUE[r.id] || '#9aa3b5',
       meta: meta[r.id],
     })),
-    ...customSections.map((s) => ({ key: s.id, to: `/custom/${s.id}`, name: s.name, hue: '#9aa3b5' })),
-    { key: 'settings', to: '/settings', name: t('nav.settings'), hue: SECTION_HUE.settings },
+    ...customSections.map((s) => ({ key: s.id, to: `/custom/${s.id}`, name: s.name, Icon: IconTasks, hue: '#9aa3b5' })),
+    { key: 'settings', to: '/settings', name: t('nav.settings'), Icon: SideIconSettings, hue: SECTION_HUE.settings },
   ]
 
   return (
@@ -115,11 +117,9 @@ export default function MobileHome() {
       <div className="mhome-grid">
         {tiles.map((x) => (
           <Link key={x.key} to={x.to} className="mhome-tile" style={{ '--h': x.hue }}>
-            <span className="mhome-tile__btn">{x.name}</span>
-            <span className="mhome-tile__text">
-              {x.desc && <span className="mhome-tile__desc">{x.desc}</span>}
-              {x.meta && <span className="mhome-tile__meta">{x.meta}</span>}
-            </span>
+            <span className="mhome-tile__ic"><x.Icon size={20} /></span>
+            <span className="mhome-tile__name">{x.name}</span>
+            {x.meta && <span className="mhome-tile__meta">{x.meta}</span>}
           </Link>
         ))}
       </div>
