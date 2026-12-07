@@ -278,11 +278,11 @@ export default function FinanceOperationsTab({ monthKey }) {
       <div className="finance-type-columns">
         <div className="finance-type-column">
           <QuickAddForm type="expense" categories={categories} addTransaction={addTransaction} addCategory={addCategory} t={t} language={i18n.language} />
-          <TxTable type="expense" rows={expenseRows} {...tableProps} />
+          <div className="finance-tx-scroll"><TxTable type="expense" rows={expenseRows} {...tableProps} /></div>
         </div>
         <div className="finance-type-column">
           <QuickAddForm type="income" categories={categories} addTransaction={addTransaction} addCategory={addCategory} t={t} language={i18n.language} />
-          <TxTable type="income" rows={incomeRows} {...tableProps} />
+          <div className="finance-tx-scroll"><TxTable type="income" rows={incomeRows} {...tableProps} /></div>
         </div>
       </div>
 

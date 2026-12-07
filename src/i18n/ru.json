@@ -944,5 +944,33 @@
     "noteCount_few": "{{count}} записи",
     "noteCount_many": "{{count}} записей",
     "noteCount_other": "{{count}} записей"
+  },
+  "mobile": {
+    "home": "Домой",
+    "navLabel": "Навигация",
+    "quickAdd": "Быстро добавить",
+    "newTask": "Новая задача…",
+    "newIdea": "Новая идея…",
+    "add": "Добавить",
+    "added": "Добавлено: {{place}}",
+    "back": "Назад",
+    "greetNight": "Доброй ночи",
+    "greetMorning": "Доброе утро",
+    "greetDay": "Добрый день",
+    "greetEvening": "Добрый вечер",
+    "dayEmpty": "На сегодня пока пусто",
+    "dayDone": "Всё сделано 🎉",
+    "dayLeft_one": "Осталась {{count}} задача",
+    "dayLeft_few": "Осталось {{count}} задачи",
+    "dayLeft_many": "Осталось {{count}} задач",
+    "dayLeft_other": "Осталось {{count}} задач",
+    "ideaCount_one": "{{count}} идея",
+    "ideaCount_few": "{{count}} идеи",
+    "ideaCount_many": "{{count}} идей",
+    "ideaCount_other": "{{count}} идей",
+    "habitCount_one": "{{count}} привычка",
+    "habitCount_few": "{{count}} привычки",
+    "habitCount_many": "{{count}} привычек",
+    "habitCount_other": "{{count}} привычек"
   }
 }

@@ -907,5 +907,27 @@
   "razbor": {
     "taskCount_other": "{{count}} ta vazifa",
     "noteCount_other": "{{count}} ta yozuv"
+  },
+  "mobile": {
+    "home": "Bosh sahifa",
+    "navLabel": "Navigatsiya",
+    "quickAdd": "Tez qo‘shish",
+    "newTask": "Yangi vazifa…",
+    "newIdea": "Yangi g‘oya…",
+    "add": "Qo‘shish",
+    "added": "Qo‘shildi: {{place}}",
+    "back": "Orqaga",
+    "greetNight": "Xayrli tun",
+    "greetMorning": "Xayrli tong",
+    "greetDay": "Xayrli kun",
+    "greetEvening": "Xayrli kech",
+    "dayEmpty": "Bugun uchun hali hech narsa yo‘q",
+    "dayDone": "Hammasi bajarildi 🎉",
+    "dayLeft_one": "{{count}} ta vazifa qoldi",
+    "dayLeft_other": "{{count}} ta vazifa qoldi",
+    "ideaCount_one": "{{count}} ta g‘oya",
+    "ideaCount_other": "{{count}} ta g‘oya",
+    "habitCount_one": "{{count}} ta odat",
+    "habitCount_other": "{{count}} ta odat"
   }
 }

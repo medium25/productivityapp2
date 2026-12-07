@@ -23,6 +23,7 @@ export default function FinanceHistoryTab() {
     .sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0))
 
   return (
+    <div className="finance-tx-scroll">
     <table className="finance-history-table">
       <thead>
         <tr>
@@ -72,5 +73,6 @@ export default function FinanceHistoryTab() {
         })}
       </tbody>
     </table>
+    </div>
   )
 }

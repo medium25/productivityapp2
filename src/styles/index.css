@@ -10912,3 +10912,201 @@ body.kb-open .install-hint { display: none; }
 .rowcolors__swatch { width: 26px; height: 26px; padding: 0; border-radius: 50%; border: 2px solid transparent; background: var(--sw); cursor: pointer; }
 .rowcolors__swatch--on { border-color: var(--text); box-shadow: 0 0 0 2px var(--surface) inset; }
 @media (max-width: 480px) { .tasks-select-btn.rowcolors__btn { left: 10px; } .rowcolors__pop { left: 10px; } }
+
+/* ---- Phone layout, variant 2 (web version): home screen + bottom bar --------
+   MobileHome.jsx (/home): greeting, a «Мой день» card with the day's progress
+   ring, a tile for every section. MobileNav.jsx: bottom bar Домой · «+» · Мой
+   день, and the quick-add sheet behind «+». TopBar.jsx: «‹» + page title.
+   Everything below is phone-only; on wide screens these pieces stay hidden. */
+.mnav, .mquick, .topbar__m { display: none; }
+
+@media (max-width: 720px) {
+  /* The sidebar's job (getting around) moves to the home screen + bottom bar. */
+  .sidebar { display: none; }
+  body.kb-open .mnav { display: none; }
+
+  /* Header: back button + section title, sized for a thumb. */
+  .topbar {
+    height: calc(52px + env(safe-area-inset-top));
+    justify-content: flex-start;
+    gap: 6px;
+    padding-left: calc(6px + env(safe-area-inset-left));
+  }
+  .topbar__m { display: flex; align-items: center; gap: 2px; flex: 1; min-width: 0; }
+  .topbar__back {
+    width: 44px; height: 44px; flex: none;
+    display: grid; place-items: center;
+    border: 0; border-radius: 14px; background: transparent;
+    color: var(--accent); cursor: pointer;
+  }
+  .topbar__back:active { background: var(--surface-hover); }
+  .topbar__title {
+    margin: 0; min-width: 0;
+    font-size: 21px; font-weight: 800; letter-spacing: -0.2px; line-height: 1.15;
+    color: var(--text);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .topbar__timer-slot:empty { display: none; }
+  /* Home has its own big greeting: the header shrinks to the notch strip. */
+  .topbar.topbar--home { height: auto; min-height: env(safe-area-inset-top); border-bottom: 0; background: transparent; }
+
+  /* Bottom bar. */
+  .mnav {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-around;
+    flex: none;
+    padding: 6px calc(18px + env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) calc(18px + env(safe-area-inset-left));
+    background: var(--surface);
+    border-top: 1px solid var(--glass-border);
+    position: relative;
+    z-index: 5;
+  }
+  .mnav__tab {
+    width: 88px; min-height: 50px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    color: var(--text-muted); text-decoration: none;
+    font-size: 11.5px; font-weight: 700;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .mnav__ic { width: 54px; height: 30px; display: grid; place-items: center; border-radius: 12px; transition: background 0.15s; }
+  .mnav__tab--on { color: var(--accent); }
+  .mnav__tab--on .mnav__ic { background: color-mix(in srgb, var(--accent) 15%, transparent); }
+  .mnav__add {
+    width: 56px; height: 56px; margin-top: -14px;
+    display: grid; place-items: center;
+    border: 0; border-radius: 20px;
+    background: var(--success); color: #fff;
+    box-shadow: 0 5px 0 color-mix(in srgb, var(--success) 70%, #000), 0 10px 22px -8px rgba(0, 0, 0, 0.35);
+    cursor: pointer;
+    transition: transform 0.08s, box-shadow 0.08s;
+  }
+  .mnav__add:active { transform: translateY(4px); box-shadow: 0 1px 0 color-mix(in srgb, var(--success) 70%, #000); }
+  .page-content:has(.mhome) { padding-bottom: 28px; }
+
+  /* Quick add: a sheet over the keyboard. Always mounted (so the tap can focus
+     the field and iOS opens the keyboard); hidden by moving it off screen. */
+  .mquick { display: block; position: fixed; inset: 0; z-index: 1200; pointer-events: none; }
+  .mquick__dim { position: absolute; inset: 0; background: rgba(0, 0, 0, 0.4); opacity: 0; transition: opacity 0.2s; }
+  .mquick__sheet {
+    position: absolute; left: 0; right: 0; bottom: var(--kb, 0px);
+    padding: 10px calc(14px + env(safe-area-inset-right)) 12px calc(14px + env(safe-area-inset-left));
+    background: var(--surface);
+    border-radius: 24px 24px 0 0;
+    transform: translateY(110%);
+    transition: transform 0.24s ease-out;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  body:not(.kb-open) .mquick__sheet { padding-bottom: calc(12px + env(safe-area-inset-bottom)); }
+  .mquick--open { pointer-events: auto; }
+  .mquick--open .mquick__dim { opacity: 1; }
+  .mquick--open .mquick__sheet { transform: none; }
+  .mquick__grab { width: 40px; height: 4px; border-radius: 9px; background: var(--border); align-self: center; }
+  .mquick__input {
+    height: 50px; padding: 0 14px;
+    border: 2px solid var(--accent); border-radius: 14px;
+    background: var(--bg); color: var(--text);
+    font: inherit; font-size: 17px; font-weight: 600;
+    outline: none;
+  }
+  .mquick__row { display: flex; gap: 8px; align-items: center; }
+  .mquick__dests { flex: 1; display: flex; gap: 6px; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+  .mquick__dest {
+    flex: none; height: 40px; padding: 0 14px;
+    border: 1px solid var(--border); border-radius: 999px;
+    background: var(--control-bg); color: var(--text-muted);
+    font: inherit; font-size: 14px; font-weight: 700; white-space: nowrap; cursor: pointer;
+  }
+  .mquick__dest--on { background: color-mix(in srgb, var(--accent) 16%, transparent); border-color: var(--accent); color: var(--accent); }
+  .mquick__go {
+    width: 46px; height: 46px; flex: none;
+    display: grid; place-items: center;
+    border: 0; border-radius: 50%;
+    background: var(--accent); color: #fff; cursor: pointer;
+  }
+  .mquick__go:disabled { opacity: 0.35; }
+  .mtoast {
+    position: fixed; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom)); transform: translateX(-50%);
+    z-index: 1300; max-width: calc(100% - 32px);
+    padding: 10px 18px; border-radius: 999px;
+    background: var(--text); color: var(--bg);
+    font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    box-shadow: 0 8px 24px -8px rgba(0, 0, 0, 0.4);
+    animation: mtoast-in 0.2s ease-out;
+  }
+
+  /* Home screen. */
+  .mhome { max-width: 560px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+  .mhome__hello h1 { margin: 6px 0 0; font-size: 30px; font-weight: 800; letter-spacing: -0.4px; color: var(--text); }
+  .mhome__hello p { margin: 2px 0 0; font-size: 15px; color: var(--text-muted); font-weight: 600; }
+  .mhome__hello p::first-letter { text-transform: uppercase; }
+  .mhome-today {
+    display: flex; align-items: center; gap: 14px;
+    padding: 14px 16px; border-radius: 22px;
+    background: var(--accent); color: #fff; text-decoration: none;
+    box-shadow: 0 5px 0 color-mix(in srgb, var(--accent) 72%, #000);
+    -webkit-tap-highlight-color: transparent;
+  }
+  .mhome-today:active { transform: translateY(3px); box-shadow: 0 2px 0 color-mix(in srgb, var(--accent) 72%, #000); }
+  .mhome-ring { position: relative; width: 56px; height: 56px; flex: none; }
+  .mhome-ring svg { transform: rotate(-90deg); display: block; }
+  .mhome-ring circle { fill: none; stroke-width: 6; }
+  .mhome-ring__track { stroke: rgba(255, 255, 255, 0.28); }
+  .mhome-ring__fill { stroke: #fff; stroke-linecap: round; transition: stroke-dasharray 0.4s; }
+  .mhome-ring__num { position: absolute; inset: 0; display: grid; place-items: center; font-size: 14px; font-weight: 800; }
+  .mhome-today__text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .mhome-today__text b { font-size: 19px; font-weight: 800; }
+  .mhome-today__text small { font-size: 14px; opacity: 0.92; font-weight: 600; }
+  .mhome-today__go { font-size: 30px; line-height: 1; opacity: 0.8; }
+  .mhome-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .mhome-tile {
+    min-height: 96px; padding: 12px;
+    display: flex; flex-direction: column; align-items: flex-start; gap: 6px;
+    border: 1px solid var(--border); border-radius: 18px;
+    background: var(--surface); color: var(--text); text-decoration: none;
+    -webkit-tap-highlight-color: transparent;
+    transition: transform 0.08s;
+  }
+  .mhome-tile:active { transform: scale(0.97); }
+  .mhome-tile__ic { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 12px; background: var(--h); color: #fff; }
+  .mhome-tile__ic svg { width: 21px; height: 21px; }
+  .mhome-tile__name { font-size: 16px; font-weight: 800; line-height: 1.2; }
+  .mhome-tile__meta { font-size: 12.5px; color: var(--text-muted); font-weight: 600; margin-top: -3px; }
+  /* The header's «‹» replaces the pages' own back pills. */
+  .tasks-hub__back .page-back { display: none; }
+  .tasks-hub__back:has(> .page-back:only-child) { display: none; }
+
+  /* «Привычки»: exactly one week across the screen; the strip still swipes. */
+  .habits-datestrip { gap: 0; padding: 4px 0 12px; scroll-snap-type: x mandatory; scrollbar-width: none; }
+  .habits-datestrip::-webkit-scrollbar { display: none; }
+  .habits-day-cell { flex: 0 0 calc(100% / 7); display: flex; justify-content: center; scroll-snap-align: start; }
+  .habits-day__num { width: 38px; height: 38px; }
+
+  /* Hub cards («Разбор», «Данные»): one compact row each instead of a tall card. */
+  .hub-grid { grid-template-columns: 1fr; gap: 10px; }
+  .hub-card {
+    min-height: 0; padding: 12px 14px;
+    display: grid; grid-template-columns: 46px 1fr auto; align-items: center; column-gap: 14px;
+  }
+  .hub-card__tile { grid-row: 1 / span 2; width: 46px; height: 46px; border-radius: 14px; }
+  .hub-card__tile svg { width: 22px; height: 22px; }
+  .hub-card__name { margin: 0; font-size: 1.15rem; align-self: end; }
+  .hub-card__meta { margin: 0; font-size: 0.85rem; align-self: start; grid-column: 2; }
+  .hub-card__foot { grid-column: 3; grid-row: 1 / span 2; margin: 0; padding: 0; }
+  .hub-card__bar, .hub-card .hub-card__go { display: none !important; }
+  .hub-card .hub-card__arrow { display: grid !important; width: 34px; height: 34px; }
+  /* «Финансы»: the three balance windows side by side instead of a tall stack. */
+  .finance-balance-card { padding: 20px 14px 18px; }
+  .finance-balance-card__value { font-size: 2rem; }
+  .finance-balance-funds { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 18px; }
+  .finance-balance-fund { min-width: 0; }
+  .finance-balance-fund__head { padding: 7px 4px; font-size: 0.62rem; letter-spacing: 0.04em; }
+  .finance-balance-fund b { padding: 10px 4px 12px; font-size: 0.95rem; overflow-wrap: anywhere; }
+  /* «Операции»: expense and income forms one under the other, not side by side. */
+  .finance-type-columns { grid-template-columns: minmax(0, 1fr); }
+  .finance-add-row__selects { grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); }
+  /* Ledger tables keep their columns and scroll sideways in their own box. */
+  .finance-tx-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; border-radius: 10px; }
+  .finance-tx-scroll .finance-tx-table, .finance-tx-scroll .finance-history-table { min-width: 520px; }
+}
+@keyframes mtoast-in { from { opacity: 0; transform: translate(-50%, 8px); } }

@@ -28,6 +28,7 @@ const loaders = {
   SettingsPage: () => import('../pages/SettingsPage'),
   TokovininPage: () => import('../pages/TokovininPage'),
   TasksListPage: () => import('../pages/TasksListPage'),
+  MobileHome: () => import('../mobile/MobileHome'),
 }
 const FocusPage = lazy(loaders.FocusPage)
 const MyFocusPage = lazy(loaders.MyFocusPage)
@@ -53,6 +54,7 @@ const TrashPage = lazy(loaders.TrashPage)
 const SettingsPage = lazy(loaders.SettingsPage)
 const TokovininPage = lazy(loaders.TokovininPage)
 const TasksListPage = lazy(loaders.TasksListPage)
+const MobileHome = lazy(loaders.MobileHome)
 
 export function preloadPages() {
   Object.values(loaders).forEach((load) => load().catch(() => {}))
@@ -90,5 +92,6 @@ export const pageRoutes = (
       <Route path="/tokovinin" element={<TokovininPage />} />
       <Route path="/tasks" element={<TasksListPage />} />
       <Route path="/settings" element={<SettingsPage />} />
+      <Route path="/home" element={<MobileHome />} />
   </>
 )

@@ -215,6 +215,15 @@ export default function HabitsPage() {
 
   const dateStrip = useMemo(() => buildDateStrip(today), [today])
   const [selectedDate, setSelectedDate] = useState(today)
+  // The strip opens on this week (Monday at the left edge), not on its first
+  // day two weeks back — on a phone only one week fits across.
+  const stripRef = useRef(null)
+  useEffect(() => {
+    const strip = stripRef.current
+    const monday = strip?.children[STRIP_DAYS_BEFORE]
+    if (!monday) return
+    strip.scrollLeft += monday.getBoundingClientRect().left - strip.getBoundingClientRect().left - parseFloat(getComputedStyle(strip).paddingLeft || 0)
+  }, [today])
   const [newTitle, setNewTitle] = useState('')
   const [newRecurrence, setNewRecurrence] = useState('daily')
   const [newRecurrenceDays, setNewRecurrenceDays] = useState([])
@@ -315,7 +324,7 @@ export default function HabitsPage() {
         <div className="tasks-column tasks-column--habits">
 
           <div className="tasks-column__list">
-            <div className="habits-datestrip">
+            <div className="habits-datestrip" ref={stripRef}>
               {dateStrip.map((iso) => {
                 const d = new Date(`${iso}T00:00:00`)
                 const dowKey = WEEKDAY_KEYS[(d.getDay() + 6) % 7]

@@ -924,5 +924,27 @@
     "taskCount_other": "{{count}} tasks",
     "noteCount_one": "{{count}} note",
     "noteCount_other": "{{count}} notes"
+  },
+  "mobile": {
+    "home": "Home",
+    "navLabel": "Navigation",
+    "quickAdd": "Quick add",
+    "newTask": "New task…",
+    "newIdea": "New idea…",
+    "add": "Add",
+    "added": "Added: {{place}}",
+    "back": "Back",
+    "greetNight": "Good night",
+    "greetMorning": "Good morning",
+    "greetDay": "Good afternoon",
+    "greetEvening": "Good evening",
+    "dayEmpty": "Nothing for today yet",
+    "dayDone": "All done 🎉",
+    "dayLeft_one": "{{count}} task left",
+    "dayLeft_other": "{{count}} tasks left",
+    "ideaCount_one": "{{count}} idea",
+    "ideaCount_other": "{{count}} ideas",
+    "habitCount_one": "{{count}} habit",
+    "habitCount_other": "{{count}} habits"
   }
 }
