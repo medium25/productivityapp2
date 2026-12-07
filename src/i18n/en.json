@@ -842,7 +842,10 @@
     "toggle": "Split window",
     "close": "Back to one window",
     "sections": "Sections",
-    "pick": "Pick a section for the left half"
+    "pick": "Pick a section for the left half",
+    "dropHere": "Drag a section here",
+    "dropHint": "any tile below, or just click it",
+    "release": "Release — the section opens here"
   },
   "tokovinin": {
     "postOf": "Post {{n}} of {{total}}",

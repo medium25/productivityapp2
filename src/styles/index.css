@@ -11238,3 +11238,41 @@ body.kb-open .install-hint { display: none; }
 .htimer__custom input { flex: 1; min-width: 0; height: 38px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font: inherit; }
 .htimer__custom button { height: 38px; padding: 0 14px; border-radius: 12px; border: 0; background: var(--accent); color: var(--accent-contrast, #fff); font-weight: 800; }
 .htimer__custom button:disabled { opacity: 0.4; cursor: default; }
+
+/* Split window: the two halves above, the tray of section tiles below. */
+.split-wrap { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+.split-wrap > .split-view { flex: 1 1 0; min-height: 0; }
+.split-half { flex: 1; display: flex; flex-direction: column; min-height: 0; min-width: 0; position: relative; }
+.split-half > .page-content { max-width: none; margin: 0; }
+.split-half--target::after {
+  content: ""; position: absolute; inset: 6px; border-radius: 16px; pointer-events: none;
+  border: 2px dashed color-mix(in srgb, var(--accent) 55%, transparent);
+}
+.split-half--hot::after { border-style: solid; border-color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, transparent); }
+.split-empty {
+  min-height: 280px; height: 100%; display: grid; place-content: center; text-align: center; gap: 6px;
+  border: 2px dashed color-mix(in srgb, var(--accent) 40%, var(--border)); border-radius: 18px;
+  background: color-mix(in srgb, var(--accent) 6%, transparent); color: var(--accent);
+}
+.split-empty b { font-size: 1.15rem; font-weight: 800; }
+.split-empty span { font-size: 0.85rem; font-weight: 600; color: var(--text-muted); }
+.split-tray { flex: none; display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-top: 1px solid var(--border); background: var(--surface); overflow-x: auto; }
+.split-tile {
+  flex: none; display: inline-flex; align-items: center; gap: 8px; height: 46px; padding: 0 14px 0 8px;
+  border-radius: 14px; border: 1px solid color-mix(in srgb, var(--h) 45%, var(--border));
+  background: color-mix(in srgb, var(--h) 12%, var(--surface)); color: color-mix(in srgb, var(--h) 65%, var(--text));
+  font: inherit; font-weight: 800; font-size: 0.9rem; cursor: grab;
+}
+.split-tile:active { cursor: grabbing; }
+.split-tile i { width: 28px; height: 28px; border-radius: 9px; background: var(--h); }
+.split-tile:hover { border-color: var(--h); }
+@media (max-width: 720px) { .split-tray { display: none; } }
+
+/* Home header: today's date and the time, live (wide screens). */
+.hclock { display: none; }
+@media (min-width: 721px) {
+  .hclock { display: flex; align-items: baseline; gap: 14px; flex: 1; min-width: 0; padding-right: 16px; }
+  .hclock__date { font-size: 19px; font-weight: 700; color: var(--text-muted); white-space: nowrap; }
+  .hclock__date::first-letter { text-transform: uppercase; }
+  .hclock__time { font-size: 30px; font-weight: 900; letter-spacing: 0.5px; color: var(--text); font-variant-numeric: tabular-nums; }
+}

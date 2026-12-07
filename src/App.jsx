@@ -6,7 +6,7 @@ import { pageRoutes, preloadPages } from './layout/pageRoutes'
 import { useTranslation } from 'react-i18next'
 import MobileNav from './mobile/MobileNav'
 import TopBar from './layout/TopBar'
-import SplitPane, { SplitPaneBar, usePaneTitle } from './layout/SplitPane'
+import SplitPane, { SplitPaneBar, SplitTray, usePaneTitle } from './layout/SplitPane'
 import { useSplitViewStore } from './store/useSplitViewStore'
 import AuthPage from './features/auth/AuthPage'
 import ProjectCompletionPrompt from './features/tasks/ProjectCompletionPrompt'
@@ -71,12 +71,15 @@ function Layout() {
       <div className="main-column">
         <TopBar />
         {splitOpen ? (
-          <div className="split-view">
-            <div className="split-col"><SplitPane /></div>
-            <div className="split-col">
-              <SplitPaneBar title={rightTitle} />
-              <div className="page-content"><Suspense fallback={null}><Outlet /></Suspense></div>
+          <div className="split-wrap">
+            <div className="split-view">
+              <div className="split-col"><SplitPane /></div>
+              <div className="split-col">
+                <SplitPaneBar title={rightTitle} />
+                <div className="page-content"><Suspense fallback={null}><Outlet /></Suspense></div>
+              </div>
             </div>
+            <SplitTray />
           </div>
         ) : (
           <div className="page-content">

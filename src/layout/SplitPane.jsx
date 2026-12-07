@@ -1,9 +1,11 @@
-import { Suspense, useCallback, useMemo, useReducer } from 'react'
+import { Suspense, useCallback, useEffect, useMemo, useReducer, useState } from 'react'
 import { Routes, parsePath, UNSAFE_NavigationContext as NavigationContext, UNSAFE_LocationContext as LocationContext, UNSAFE_RouteContext as RouteContext } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { SECTIONS, getSectionTitle } from '../constants/sections'
 import { useSettingsStore } from '../store/useSettingsStore'
-import { SIDEBAR_ICONS, SideIconSettings } from './sidebarIcons'
+import { useCustomSectionsStore } from '../store/useCustomSectionsStore'
+import { useSplitViewStore } from '../store/useSplitViewStore'
+import { useNavSections, SECTION_HUE, EXTRA_HUES } from './useNavSections'
 import { pageRoutes } from './pageRoutes'
 
 // The left half of the split window. It renders the same pages as the main
@@ -42,40 +44,57 @@ function historyReducer(h, action) {
   }
 }
 
-// What the chooser offers, in the sidebar's order plus the two Tasks cards.
-function useChoices() {
-  const { t } = useTranslation()
-  const overrides = useSettingsStore((s) => s.sectionNameOverrides)
-  return useMemo(() => {
-    const byId = (id) => SECTIONS.find((s) => s.id === id)
-    const fromSection = (id, route) => {
-      const section = byId(id)
-      return section ? { id, route: route || section.route, title: getSectionTitle(section, overrides, t), Icon: SIDEBAR_ICONS[id] || section.Icon } : null
-    }
-    return [
-      fromSection('myFocus'),
-      fromSection('tasksList'),
-      fromSection('myDay'),
-      fromSection('referenceInfo'),
-      fromSection('insights'),
-      fromSection('principles'),
-      fromSection('habits'),
-      fromSection('tokovinin'),
-      fromSection('sport'),
-      fromSection('finance'),
-      fromSection('qaydlar'),
-      { id: 'settings', route: '/settings', title: t('nav.settings'), Icon: SideIconSettings },
-    ].filter(Boolean)
-  }, [overrides, t])
-}
-
 // Page title for the bar above a half, from its path (longest matching route).
 export function usePaneTitle(pathname) {
-  const choices = useChoices()
-  const hit = choices
-    .filter((c) => pathname === c.route || pathname.startsWith(c.route + '/'))
+  const { t } = useTranslation()
+  const overrides = useSettingsStore((s) => s.sectionNameOverrides)
+  const extra = { '/ideas': t('tasksList.ideasTitle'), '/settings': t('nav.settings'), '/completed': t('nav.completedGroup'), '/trash': t('nav.trashGroup'), '/home': t('mobile.home') }
+  if (extra[pathname]) return extra[pathname]
+  const hit = SECTIONS
+    .filter((sec) => pathname === sec.route || pathname.startsWith(sec.route + '/'))
     .sort((a, b) => b.route.length - a.route.length)[0]
-  return hit ? hit.title : ''
+  return hit ? getSectionTitle(hit, overrides, t) : ''
+}
+
+// The tray under the two halves: a tile per section. Drag one into the left half (or just click it).
+const ROUTE_TYPE = 'text/arkad-route'
+export function SplitTray() {
+  const { t } = useTranslation()
+  const overrides = useSettingsStore((s) => s.sectionNameOverrides)
+  const rows = useNavSections()
+  const customSections = useCustomSectionsStore((s) => s.sections)
+  const openInLeft = useSplitViewStore((s) => s.openInLeft)
+  const setDragging = useSplitViewStore((s) => s.setDragging)
+  const tiles = [
+    ...rows.map((r) => ({ key: r.id, route: r.section.route, name: getSectionTitle(r.section, overrides, t), hue: SECTION_HUE[r.id] || '#9aa3b5' })),
+    ...customSections.map((c, i) => ({ key: c.id, route: `/custom/${c.id}`, name: c.name, hue: EXTRA_HUES[i % EXTRA_HUES.length] })),
+    { key: 'settings', route: '/settings', name: t('nav.settings'), hue: SECTION_HUE.settings },
+  ]
+  return (
+    <div className="split-tray" role="list">
+      {tiles.map((x) => (
+        <button
+          key={x.key}
+          type="button"
+          role="listitem"
+          className="split-tile"
+          style={{ '--h': x.hue }}
+          draggable
+          onClick={() => openInLeft(x.route)}
+          onDragStart={(e) => {
+            e.dataTransfer.setData(ROUTE_TYPE, x.route)
+            e.dataTransfer.setData('text/plain', x.route)
+            e.dataTransfer.effectAllowed = 'copy'
+            setDragging(true)
+          }}
+          onDragEnd={() => setDragging(false)}
+        >
+          <i aria-hidden="true" />
+          <b>{x.name}</b>
+        </button>
+      ))}
+    </div>
+  )
 }
 
 export function SplitPaneBar({ title, onChoose, children }) {
@@ -93,7 +112,6 @@ export function SplitPaneBar({ title, onChoose, children }) {
 
 export default function SplitPane() {
   const { t } = useTranslation()
-  const choices = useChoices()
   const [history, dispatch] = useReducer(historyReducer, { entries: [], index: 0 })
 
   const navigator = useMemo(() => ({
@@ -113,8 +131,26 @@ export default function SplitPane() {
   const choose = useCallback((route) => navigator.push(route), [navigator])
   const title = usePaneTitle(location ? location.pathname : '')
 
+  // A tile picked or dropped in the tray opens its section here.
+  const request = useSplitViewStore((s) => s.request)
+  const dragging = useSplitViewStore((s) => s.dragging)
+  const setDragging = useSplitViewStore((s) => s.setDragging)
+  useEffect(() => { if (request) dispatch({ type: 'push', location: makeLocation(request.route) }) }, [request])
+  const [over, setOver] = useState(false)
+  const dropProps = {
+    onDragOver: (e) => { if (dragging) { e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; setOver(true) } },
+    onDragLeave: (e) => { if (!e.currentTarget.contains(e.relatedTarget)) setOver(false) },
+    onDrop: (e) => {
+      e.preventDefault()
+      setOver(false)
+      setDragging(false)
+      const route = e.dataTransfer.getData(ROUTE_TYPE) || e.dataTransfer.getData('text/plain')
+      if (route && route.startsWith('/')) choose(route)
+    },
+  }
+
   return (
-    <>
+    <div className={'split-half' + (dragging ? ' split-half--target' : '') + (over ? ' split-half--hot' : '')} {...dropProps}>
       <SplitPaneBar title={title} onChoose={location ? () => dispatch({ type: 'reset' }) : null} />
       <div className="page-content">
         {location ? (
@@ -126,19 +162,12 @@ export default function SplitPane() {
             </LocationContext.Provider>
           </NavigationContext.Provider>
         ) : (
-          <div className="split-chooser">
-            <p className="split-chooser__hint">{t('splitView.pick')}</p>
-            <div className="split-chooser__grid">
-              {choices.map(({ id, route, title: name, Icon }) => (
-                <button key={id} type="button" className="split-chooser__tile" onClick={() => choose(route)}>
-                  <Icon className="split-chooser__icon" />
-                  <span>{name}</span>
-                </button>
-              ))}
-            </div>
+          <div className="split-empty">
+            <b>{over ? t('splitView.release') : t('splitView.dropHere')}</b>
+            <span>{t('splitView.dropHint')}</span>
           </div>
         )}
       </div>
-    </>
+    </div>
   )
 }

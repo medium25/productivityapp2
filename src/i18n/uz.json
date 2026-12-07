@@ -827,7 +827,10 @@
     "toggle": "Oynani bo'lish",
     "close": "Bitta oynaga qaytish",
     "sections": "Bo'limlar",
-    "pick": "Chap yarmi uchun bo'limni tanlang"
+    "pick": "Chap yarmi uchun bo'limni tanlang",
+    "dropHere": "Bo'limni bu yerga sudrang",
+    "dropHint": "pastdagi istalgan plitka yoki shunchaki bosing",
+    "release": "Qo'yib yuboring — bo'lim shu yerda ochiladi"
   },
   "tokovinin": {
     "postOf": "{{total}} tadan {{n}}-post",
