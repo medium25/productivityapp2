@@ -49,7 +49,7 @@ export default function TopBar() {
   const label = splitOpen ? t('splitView.close') : t('splitView.toggle')
   return (
     <header className={'topbar' + (home ? ' topbar--home' : '')}>
-      {/* Phone only (CSS hides it on wide screens, where the sidebar is the way around). */}
+      {/* On every width: back to the parent page. */}
       {!home && (
         <div className="topbar__m">
           <button type="button" className="topbar__back" onClick={() => navigate(parentOf(pathname))} aria-label={t('mobile.back')}>

@@ -296,9 +296,11 @@
 :root[data-skin='neon'] .mhome-tile { background: linear-gradient(180deg, var(--panel2), var(--panel)); border-color: var(--line); }
 :root[data-skin='neon'] .mhome-tile__ic { box-shadow: 0 0 18px -2px color-mix(in srgb, var(--h) 60%, transparent); }
 
+/* Home header on every width. */
+:root[data-skin='neon'] .topbar.topbar--home { background: transparent; }
+
 /* Phone home screen + bottom bar (MobileHome.jsx / MobileNav.jsx): neon panels and glows. */
 @media (max-width: 720px) {
-  :root[data-skin='neon'] .topbar.topbar--home { background: transparent; }
   :root[data-skin='neon'] .mnav { background: rgba(7, 10, 16, 0.94); border-top-color: var(--line); }
   :root[data-skin='neon'] .mnav__tab--on { color: var(--neon-g); }
   :root[data-skin='neon'] .mnav__tab--on .mnav__ic { background: rgba(43, 255, 136, 0.12); filter: drop-shadow(0 0 6px rgba(43, 255, 136, 0.45)); }

@@ -4,7 +4,6 @@ import { LEGACY_ROUTINE_TITLES } from './features/tasks/dailyRoutineTasks'
 import { HashRouter, Routes, Route, Navigate, Outlet, useLocation } from 'react-router-dom'
 import { pageRoutes, preloadPages } from './layout/pageRoutes'
 import { useTranslation } from 'react-i18next'
-import Sidebar from './layout/Sidebar'
 import MobileNav from './mobile/MobileNav'
 import TopBar from './layout/TopBar'
 import SplitPane, { SplitPaneBar, usePaneTitle } from './layout/SplitPane'
@@ -68,7 +67,6 @@ function Layout() {
   return (
     <div className="app-shell">
       <div className="app-backdrop" aria-hidden="true" />
-      <Sidebar />
       <MobileNav />
       <div className="main-column">
         <TopBar />

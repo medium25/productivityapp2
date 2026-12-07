@@ -10937,7 +10937,7 @@ body.kb-open .install-hint { display: none; }
    ring, a tile for every section. MobileNav.jsx: bottom bar Домой · «+» · Мой
    день, and the quick-add sheet behind «+». TopBar.jsx: «‹» + page title.
    Everything below is phone-only; on wide screens these pieces stay hidden. */
-.mnav, .mquick, .topbar__m { display: none; }
+.mnav, .mquick { display: none; }
 
 /* Home screen (MobileHome.jsx): phone and wide screens share these rules. */
 .mhome { max-width: 560px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
@@ -10996,6 +10996,28 @@ body.kb-open .install-hint { display: none; }
 }
 
 
+/* The header's «‹» replaces the pages' own back pills. */
+.tasks-hub__back .page-back { display: none; }
+.tasks-hub__back:has(> .page-back:only-child) { display: none; }
+
+/* Header on every width: «‹» back button + page title (the sidebar is gone). */
+.topbar__m { display: flex; align-items: center; gap: 2px; flex: 1; min-width: 0; }
+.topbar__back {
+  width: 44px; height: 44px; flex: none;
+  display: grid; place-items: center;
+  border: 0; border-radius: 14px; background: transparent;
+  color: var(--accent); cursor: pointer;
+}
+.topbar__back:hover, .topbar__back:active { background: var(--surface-hover); }
+.topbar__title {
+  margin: 0; min-width: 0;
+  font-size: 21px; font-weight: 800; letter-spacing: -0.2px; line-height: 1.15;
+  color: var(--text);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.topbar__timer-slot:empty { display: none; }
+.topbar.topbar--home { border-bottom: 0; background: transparent; }
+
 @media (max-width: 720px) {
   /* The sidebar's job (getting around) moves to the home screen + bottom bar. */
   .sidebar { display: none; }
@@ -11008,21 +11030,6 @@ body.kb-open .install-hint { display: none; }
     gap: 6px;
     padding-left: calc(6px + env(safe-area-inset-left));
   }
-  .topbar__m { display: flex; align-items: center; gap: 2px; flex: 1; min-width: 0; }
-  .topbar__back {
-    width: 44px; height: 44px; flex: none;
-    display: grid; place-items: center;
-    border: 0; border-radius: 14px; background: transparent;
-    color: var(--accent); cursor: pointer;
-  }
-  .topbar__back:active { background: var(--surface-hover); }
-  .topbar__title {
-    margin: 0; min-width: 0;
-    font-size: 21px; font-weight: 800; letter-spacing: -0.2px; line-height: 1.15;
-    color: var(--text);
-    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-  }
-  .topbar__timer-slot:empty { display: none; }
   /* Home has its own big greeting: the header shrinks to the notch strip. */
   .topbar.topbar--home { height: auto; min-height: env(safe-area-inset-top); border-bottom: 0; background: transparent; }
 
@@ -11111,9 +11118,6 @@ body.kb-open .install-hint { display: none; }
     animation: mtoast-in 0.2s ease-out;
   }
 
-  /* The header's «‹» replaces the pages' own back pills. */
-  .tasks-hub__back .page-back { display: none; }
-  .tasks-hub__back:has(> .page-back:only-child) { display: none; }
 
   /* «Привычки»: exactly one week across the screen; the strip still swipes. */
   .habits-datestrip { gap: 0; padding: 4px 0 12px; scroll-snap-type: x mandatory; scrollbar-width: none; }
