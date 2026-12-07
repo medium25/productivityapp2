@@ -58,6 +58,20 @@ const TokovininPage = lazy(loaders.TokovininPage)
 const TasksListPage = lazy(loaders.TasksListPage)
 const MobileHome = lazy(loaders.MobileHome)
 
+// Warms the page behind a route (a tile / link the pointer is on), so opening it does not wait for its chunk.
+const ROUTE_LOADERS = [
+  ['/upcoming', 'UpcomingPage'], ['/tasks', 'TasksListPage'], ['/ideas', 'IdeasPage'], ['/razbor', 'RazborHubPage'],
+  ['/reference-info', 'ReferenceInfoPage'], ['/insights', 'InsightsPage'], ['/principles', 'PrinciplesPage'],
+  ['/habits', 'HabitsPage'], ['/finance', 'FinancePage'], ['/qaydlar', 'QaydlarHubPage'], ['/sport', 'SportPage'],
+  ['/focus', 'FocusPage'], ['/my-focus', 'MyFocusPage'], ['/tokovinin', 'TokovininPage'], ['/settings', 'SettingsPage'],
+  ['/sometime', 'SometimePage'], ['/projects', 'ProjectsPage'], ['/inbox', 'InboxPage'], ['/custom', 'GtdBoardPage'],
+  ['/completed', 'CompletedPage'], ['/trash', 'TrashPage'], ['/home', 'MobileHome'],
+]
+export function preloadRoute(path) {
+  const hit = ROUTE_LOADERS.find(([p]) => path === p || path.startsWith(p + '/'))
+  if (hit) loaders[hit[1]]().catch(() => {})
+}
+
 export function preloadPages() {
   Object.values(loaders).forEach((load) => load().catch(() => {}))
 }

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { startTransition, useMemo } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { SECTIONS, getSectionTitle } from '../constants/sections'
@@ -13,6 +13,7 @@ import { useCustomSectionsStore } from '../store/useCustomSectionsStore'
 import { buildTodayRows } from '../features/tasks/todayRows'
 import { todayISO } from '../features/tasks/taskLogic'
 import { useNavSections, SECTION_HUE, EXTRA_HUES } from '../layout/useNavSections'
+import { preloadRoute } from '../layout/pageRoutes'
 
 // Phone home screen (web version, picked by the user as variant 2): a «Мой день»
 // card with the day's progress, then a tile for every section in the sidebar's
@@ -44,77 +45,31 @@ function DayRing({ done, total }) {
   )
 }
 
-// One tile. On wide screens a double click on it renames the section (the same
-// names as the sidebar used to keep: sectionNameOverrides / custom sections); a
-// single click opens it after a short wait so the double click can win.
-const canRename = () => window.matchMedia('(min-width: 721px)').matches
-
+// One tile. It opens the section at once on press (the page is warmed up on pointer-down and
+// switched inside a React transition, so the home screen stays put until the page is ready,
+// instead of flashing blank). Renaming a section: double click its title in the page header
+// (see TopBar.jsx).
 function Tile({ x }) {
-  const { t } = useTranslation()
   const navigate = useNavigate()
-  const [editing, setEditing] = useState(false)
-  const [value, setValue] = useState(x.name)
-  const timer = useRef(null)
-  const inputRef = useRef(null)
-  useEffect(() => () => clearTimeout(timer.current), [])
-  useEffect(() => { if (editing) inputRef.current?.select() }, [editing])
-
-  const body = (nameNode) => (
-    <>
-      <span className="mhome-tile__ic" aria-hidden="true" />
-      <span className="mhome-tile__body">
-        {nameNode}
-        {x.meta && <span className="mhome-tile__meta">{x.meta}</span>}
-      </span>
-    </>
-  )
-
-  if (editing) {
-    const save = () => { x.onRename(value); setEditing(false) }
-    return (
-      <div className="mhome-tile mhome-tile--editing" style={{ '--h': x.hue }}>
-        {body(
-          <input
-            ref={inputRef}
-            className="mhome-tile__input"
-            value={value}
-            maxLength={30}
-            autoFocus
-            onChange={(e) => setValue(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter') save()
-              if (e.key === 'Escape') setEditing(false)
-            }}
-            onBlur={save}
-          />,
-        )}
-      </div>
-    )
-  }
-
-  if (!x.onRename) {
-    return <Link to={x.to} className="mhome-tile" style={{ '--h': x.hue }}>{body(<span className="mhome-tile__name">{x.name}</span>)}</Link>
-  }
+  const warm = () => { preloadRoute(x.to) }
   return (
     <Link
       to={x.to}
       className="mhome-tile"
       style={{ '--h': x.hue }}
+      onPointerEnter={warm}
+      onPointerDown={warm}
       onClick={(e) => {
-        if (!canRename() || e.metaKey || e.ctrlKey || e.shiftKey) return
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return
         e.preventDefault()
-        clearTimeout(timer.current)
-        timer.current = setTimeout(() => navigate(x.to), 250)
-      }}
-      onDoubleClick={(e) => {
-        if (!canRename()) return
-        e.preventDefault()
-        clearTimeout(timer.current)
-        setValue(x.name)
-        setEditing(true)
+        startTransition(() => navigate(x.to))
       }}
     >
-      {body(<span className="mhome-tile__name">{x.name}</span>)}
+      <span className="mhome-tile__ic" aria-hidden="true" />
+      <span className="mhome-tile__body">
+        <span className="mhome-tile__name">{x.name}</span>
+        {x.meta && <span className="mhome-tile__meta">{x.meta}</span>}
+      </span>
     </Link>
   )
 }
@@ -125,8 +80,6 @@ export default function MobileHome() {
   const myDayOn = useSettingsStore((s) => s.enabledSections.myDay !== false)
   const rows = useNavSections()
   const customSections = useCustomSectionsStore((s) => s.sections)
-  const setSectionName = useSettingsStore((s) => s.setSectionName)
-  const renameCustomSection = useCustomSectionsStore((s) => s.renameSection)
   const tasks = useTasksStore((s) => s.tasks)
   const projects = useTasksStore((s) => s.projects)
   const ideaCount = useIdeasStore((s) => s.ideas.length)
@@ -161,9 +114,8 @@ export default function MobileHome() {
       name: getSectionTitle(r.section, overrides, t),
       hue: SECTION_HUE[r.id] || '#9aa3b5',
       meta: meta[r.id],
-      onRename: (name) => setSectionName(r.id, name),
     })),
-    ...customSections.map((s, i) => ({ key: s.id, to: `/custom/${s.id}`, name: s.name, hue: EXTRA_HUES[i % EXTRA_HUES.length], onRename: (name) => renameCustomSection(s.id, name) })),
+    ...customSections.map((s, i) => ({ key: s.id, to: `/custom/${s.id}`, name: s.name, hue: EXTRA_HUES[i % EXTRA_HUES.length] })),
     { key: 'settings', to: '/settings', name: t('nav.settings'), hue: SECTION_HUE.settings },
   ]
 

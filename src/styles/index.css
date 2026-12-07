@@ -10973,9 +10973,9 @@ body.kb-open .install-hint { display: none; }
   border: 1px solid var(--border); border-radius: 18px;
   background: var(--surface); color: var(--text); text-decoration: none;
   -webkit-tap-highlight-color: transparent;
-  transition: transform 0.08s;
+  transition: transform 0.14s var(--spring-ease), box-shadow 0.14s ease, background-color 0.14s ease;
 }
-.mhome-tile:active { transform: scale(0.97); }
+.mhome-tile:active { transform: scale(0.965); transition-duration: 0.05s; }
 .mhome-tile__ic { flex: none; width: 44px; height: 44px; border-radius: 13px; background: var(--h); }
 .mhome-tile__body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .mhome-tile__name { font-size: 17px; font-weight: 800; line-height: 1.2; overflow-wrap: anywhere; }
@@ -11170,3 +11170,9 @@ body.kb-open .install-hint { display: none; }
   .finance-tx-scroll .finance-tx-table, .finance-tx-scroll .finance-history-table { min-width: 520px; }
 }
 @keyframes mtoast-in { from { opacity: 0; transform: translate(-50%, 8px); } }
+
+/* A page that has just opened settles in quickly (no waiting, just a short rise and fade). */
+@keyframes page-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.page-content > * { animation: page-in 0.18s var(--spring-ease) both; }
+@media (prefers-reduced-motion: reduce) { .page-content > * { animation: none; } }
+.topbar__title-input { border: 2px solid var(--accent); border-radius: 10px; background: var(--surface); padding: 2px 8px; font: inherit; font-size: 21px; font-weight: 800; outline: none; width: min(320px, 100%); }
