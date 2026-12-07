@@ -11008,7 +11008,8 @@ body.kb-open .install-hint { display: none; }
   .mhome-tile:hover { transform: translateY(-3px); }
   .mhome-tile__ic { width: 60px; height: 60px; border-radius: 17px; }
   .mhome-tile__name { font-size: 20px; }
-  .mhome-tile__meta { font-size: 14.5px; }
+  /* Wide screens: tiles show just the name (the small counts are only on the phone). */
+  .mhome-tile__meta { display: none; }
 }
 
 
