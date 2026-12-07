@@ -245,3 +245,155 @@
   background: #ffffff;
   box-shadow: none;
 }
+
+/* ---- Details ---- */
+
+/* «Идеи» keep their yellow ledge. */
+:root:not([data-theme='dark']) .tasks-column--bucket .tasks-column__header--ideas { border-bottom-color: var(--duo-yellow); }
+:root:not([data-theme='dark']) .tasks-column--bucket .tasks-column__header--ideas .tasks-column__header-title { color: #e5a400; }
+
+/* Habit rows: pending = white card with the grey ledge, done = filled in the habit's colour with a darker ledge. */
+:root:not([data-theme='dark']) .habits-row--pending {
+  background: #ffffff;
+  border: 2px solid var(--duo-line);
+  border-bottom-width: 4px;
+}
+:root:not([data-theme='dark']) .habits-row--done {
+  background: var(--habit-color, var(--duo-green));
+  border: 2px solid color-mix(in srgb, var(--habit-color, var(--duo-green)) 78%, #000);
+  border-bottom-width: 4px;
+}
+:root:not([data-theme='dark']) .habits-row__title { font-weight: 800; }
+:root:not([data-theme='dark']) .habits-row--pending .habits-toggle-btn {
+  background: #ffffff;
+  border: 2px solid var(--duo-line);
+  box-shadow: 0 3px 0 var(--duo-line);
+}
+:root:not([data-theme='dark']) .habits-row--done .habits-toggle-btn { box-shadow: 0 3px 0 color-mix(in srgb, var(--habit-color, var(--duo-green)) 70%, #000); }
+:root:not([data-theme='dark']) .habits-toggle-btn:active { transform: translateY(3px); box-shadow: none; }
+:root:not([data-theme='dark']) .habits-day__num { font-weight: 800; }
+
+/* Chat bubbles: their colour, with a soft ledge. */
+:root:not([data-theme='dark']) .insights-chat__bubble:not(.insights-chat__bubble--media) {
+  border-bottom: 3px solid rgba(0, 0, 0, 0.12);
+  border-radius: 18px;
+}
+
+/* Segmented switches (language, theme…): white pebble on grey, the chosen one blue. */
+:root:not([data-theme='dark']) .segmented { background: #f1f1f1; border: 2px solid var(--duo-line); border-radius: 14px; }
+:root:not([data-theme='dark']) .segmented__item { font-weight: 800; border-radius: 10px; }
+:root:not([data-theme='dark']) .segmented__item.active { background: #ffffff; color: var(--duo-blue); box-shadow: 0 2px 0 var(--duo-line); }
+
+/* Sport: day cards with the ledge; today's in red. */
+:root:not([data-theme='dark']) .sport-day-card {
+  border: 2px solid var(--duo-line);
+  border-bottom-width: 4px;
+  border-radius: 18px;
+}
+:root:not([data-theme='dark']) .sport-day-card--today {
+  border-color: var(--duo-red);
+  box-shadow: none;
+}
+:root:not([data-theme='dark']) .sport-day-card__name { font-weight: 800; }
+
+/* Finance was drawn in graphite on both themes; on the light theme it becomes white cards. */
+:root:not([data-theme='dark']) .finance-balance-card {
+  background: #ffffff;
+  border: 2px solid var(--duo-line);
+  border-bottom-width: 5px;
+  border-radius: 22px;
+  box-shadow: none;
+}
+:root:not([data-theme='dark']) .finance-balance-card__label { color: var(--duo-faint); font-weight: 800; }
+:root:not([data-theme='dark']) .finance-balance-card__value { color: var(--duo-ink); font-weight: 800; }
+:root:not([data-theme='dark']) .finance-balance-fund {
+  background: #ffffff;
+  border: 2px solid color-mix(in srgb, var(--fc) 45%, var(--duo-line));
+  border-bottom-width: 4px;
+  border-radius: 16px;
+}
+:root:not([data-theme='dark']) .finance-balance-fund--cash { --fc: var(--duo-green); }
+:root:not([data-theme='dark']) .finance-balance-fund--card { --fc: var(--duo-blue); }
+:root:not([data-theme='dark']) .finance-balance-fund--usd { --fc: var(--duo-orange); }
+:root:not([data-theme='dark']) .finance-balance-fund__head {
+  background: color-mix(in srgb, var(--fc) 14%, #ffffff);
+  color: color-mix(in srgb, var(--fc) 85%, #000);
+  border-bottom: 2px solid color-mix(in srgb, var(--fc) 30%, var(--duo-line));
+}
+:root:not([data-theme='dark']) .finance-balance-fund b { color: var(--duo-ink); }
+:root:not([data-theme='dark']) .finance-balance-fund--negative b { color: var(--duo-red); }
+:root:not([data-theme='dark']) .finance-exchange { background: #f7f7f7; border: 2px solid var(--duo-line); }
+:root:not([data-theme='dark']) .finance-exchange__word { color: var(--duo-mute); }
+:root:not([data-theme='dark']) .finance-exchange__input { background: #ffffff; border: 2px solid var(--duo-line); color: var(--duo-ink); }
+
+/* Tables (budget, history, operations): white with a grey outline and ledge, light grey header. */
+:root:not([data-theme='dark']) .finance-budget-table,
+:root:not([data-theme='dark']) .finance-history-table,
+:root:not([data-theme='dark']) .finance-tx-table {
+  background: #ffffff;
+  color: var(--duo-ink);
+  border: 2px solid var(--duo-line);
+  border-bottom-width: 4px;
+  border-radius: 16px;
+  box-shadow: none;
+}
+:root:not([data-theme='dark']) .finance-budget-table th,
+:root:not([data-theme='dark']) .finance-history-table th,
+:root:not([data-theme='dark']) .finance-tx-table th { background: #f7f7f7; color: var(--duo-faint); font-weight: 800; }
+:root:not([data-theme='dark']) .finance-budget-table th:first-child { color: var(--duo-mute); }
+:root:not([data-theme='dark']) .finance-tx-table--expense th { color: var(--duo-red); border-bottom: 2px solid color-mix(in srgb, var(--duo-red) 40%, transparent); }
+:root:not([data-theme='dark']) .finance-tx-table--income th { color: var(--duo-green-dark); border-bottom: 2px solid color-mix(in srgb, var(--duo-green) 40%, transparent); }
+:root:not([data-theme='dark']) .finance-budget-table td,
+:root:not([data-theme='dark']) .finance-history-table td,
+:root:not([data-theme='dark']) .finance-tx-table td { color: var(--duo-ink); border-top: 2px solid #f1f1f1; }
+:root:not([data-theme='dark']) .finance-budget-row td,
+:root:not([data-theme='dark']) .finance-budget-row--alt td,
+:root:not([data-theme='dark']) .finance-tx-table tbody tr:nth-child(odd) td { background: #ffffff; }
+:root:not([data-theme='dark']) .finance-budget-row:hover td,
+:root:not([data-theme='dark']) .finance-tx-table tr:hover td { background: #f7f7f7; }
+:root:not([data-theme='dark']) .finance-budget-table .finance-plan-field { background: #f7f7f7; border: 2px solid var(--duo-line); color: var(--duo-ink); }
+:root:not([data-theme='dark']) .finance-budget-table .finance-plan-field:focus-within { border-color: var(--duo-blue-line); box-shadow: none; }
+:root:not([data-theme='dark']) .finance-budget-table .finance-chip { background: #f7f7f7; border: 2px solid var(--duo-line); color: var(--duo-ink); }
+:root:not([data-theme='dark']) .finance-budget-table .finance-chip--zero { color: var(--duo-faint); }
+:root:not([data-theme='dark']) .finance-budget-table .finance-chip--ok { background: #d7ffb8; border-color: var(--duo-green); color: var(--duo-green-dark); }
+:root:not([data-theme='dark']) .finance-budget-table .finance-chip--over { background: #ffdfe0; border-color: var(--duo-red); color: var(--duo-red-dark); }
+:root:not([data-theme='dark']) .finance-budget-table .finance-mini-bar-track { background: var(--duo-line); }
+:root:not([data-theme='dark']) .finance-budget-table .finance-mini-bar-fill { background: var(--duo-green); }
+:root:not([data-theme='dark']) .finance-budget-table .finance-mini-bar-fill--over { background: var(--duo-red); }
+:root:not([data-theme='dark']) .finance-budget-table .finance-budget-expand-row td { background: #fafafa; }
+:root:not([data-theme='dark']) .finance-budget-table .finance-budget-expand-item,
+:root:not([data-theme='dark']) .finance-history-table .finance-budget-expand-item { color: var(--duo-ink); }
+:root:not([data-theme='dark']) .finance-budget-table .finance-budget-expand-item:hover,
+:root:not([data-theme='dark']) .finance-history-table .finance-budget-expand-item:hover { background: #f1f1f1; }
+:root:not([data-theme='dark']) .finance-budget-table .finance-budget-total td { background: #f7f7f7; border-top: 2px solid var(--duo-line); }
+:root:not([data-theme='dark']) .finance-budget-table .finance-total-cell small { color: var(--duo-faint); }
+:root:not([data-theme='dark']) .finance-budget-table .finance-total-cell b { color: var(--duo-ink); }
+:root:not([data-theme='dark']) .finance-budget-table .finance-total-pill { background: #d7ffb8; color: var(--duo-green-dark); }
+:root:not([data-theme='dark']) .finance-budget-table .finance-total-pill--negative { background: #ffdfe0; color: var(--duo-red-dark); }
+:root:not([data-theme='dark']) .finance-tx-table .finance-tx-amount--expense { color: var(--duo-red); }
+
+/* Operation entry rows. */
+:root:not([data-theme='dark']) .finance-add-row,
+:root:not([data-theme='dark']) .finance-add-row--expense,
+:root:not([data-theme='dark']) .finance-add-row--income {
+  background: #ffffff;
+  border: 2px solid var(--duo-line);
+  border-bottom-width: 4px;
+  border-radius: 16px;
+}
+:root:not([data-theme='dark']) .finance-add-row--expense .finance-add-row__label { color: var(--duo-red); }
+:root:not([data-theme='dark']) .finance-add-row--income .finance-add-row__label { color: var(--duo-green-dark); }
+:root:not([data-theme='dark']) .finance-add-row input,
+:root:not([data-theme='dark']) .finance-add-row select,
+:root:not([data-theme='dark']) .finance-add-row .finance-date__trigger,
+:root:not([data-theme='dark']) .finance-add-row .finance-category-picker__trigger { background: #f7f7f7; border: 2px solid var(--duo-line); color: var(--duo-ink); }
+:root:not([data-theme='dark']) .finance-add-row input::placeholder { color: var(--duo-faint); }
+:root:not([data-theme='dark']) .finance-add-row button { background: #ffffff; border: 2px solid var(--duo-line); color: var(--duo-ink); box-shadow: 0 2px 0 var(--duo-line); }
+:root:not([data-theme='dark']) .finance-add-row .finance-funds__btn { background: #f7f7f7; color: var(--duo-mute); box-shadow: none; }
+:root:not([data-theme='dark']) .finance-tx-meta__fund { background: #f7f7f7; border: 2px solid var(--duo-line); color: var(--duo-mute); }
+:root:not([data-theme='dark']) .finance-add-row .finance-date__pop,
+:root:not([data-theme='dark']) .finance-add-row .finance-category-picker__menu { background: #ffffff; border: 2px solid var(--duo-line); color: var(--duo-ink); }
+:root:not([data-theme='dark']) .finance-add-row .finance-date__day,
+:root:not([data-theme='dark']) .finance-add-row .finance-category-picker__option { color: var(--duo-ink); }
+:root:not([data-theme='dark']) .finance-add-row .finance-date__day:hover,
+:root:not([data-theme='dark']) .finance-add-row .finance-category-picker__option:hover { background: #f1f1f1; }
