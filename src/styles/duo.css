@@ -1,0 +1,247 @@
+/* Light theme in the style of Duolingo (per user request): white page, rounded heavy type,
+   flat cards with a 2px grey outline and a thicker "ledge" at the bottom, chunky 3D buttons
+   (solid colour + darker bottom shadow that presses in), bright Duolingo colours.
+   Everything here is scoped to the light theme — the dark (neon) theme is untouched. */
+
+:root:not([data-theme='dark']) {
+  --duo-green: #58cc02;
+  --duo-green-dark: #58a700;
+  --duo-blue: #1cb0f6;
+  --duo-blue-dark: #1899d6;
+  --duo-blue-soft: #ddf4ff;
+  --duo-blue-line: #84d8ff;
+  --duo-red: #ff4b4b;
+  --duo-red-dark: #ea2b2b;
+  --duo-orange: #ff9600;
+  --duo-yellow: #ffc800;
+  --duo-line: #e5e5e5;
+  --duo-ink: #4b4b4b;
+  --duo-mute: #777777;
+  --duo-faint: #afafaf;
+
+  --bg: #ffffff;
+  --surface: #ffffff;
+  --surface-hover: #f7f7f7;
+  --control-bg: #f1f1f1;
+  --border: var(--duo-line);
+  --text: var(--duo-ink);
+  --text-muted: var(--duo-mute);
+  --accent: var(--duo-blue);
+  --accent-rgb: 28, 176, 246;
+  --accent-contrast: #ffffff;
+  --success: var(--duo-green);
+  --success-rgb: 88, 204, 2;
+  --danger: var(--duo-red);
+  --warning: var(--duo-orange);
+  --lime: var(--duo-green);
+  --radius: 16px;
+  --radius-sm: 12px;
+  --radius-card: 16px;
+  --glass-bg: #ffffff;
+  --glass-bg-strong: #ffffff;
+  --glass-border: var(--duo-line);
+  --glass-highlight: #ffffff;
+  --glass-shadow: none;
+  --glass-blur: none;
+}
+
+/* Type: rounded and heavy (SF Pro Rounded on the Mac app, Nunito in other browsers). */
+:root:not([data-theme='dark']) body {
+  font-family: ui-rounded, 'SF Pro Rounded', 'Nunito', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  font-weight: 600;
+  background: #ffffff;
+  color: var(--duo-ink);
+}
+:root:not([data-theme='dark']) .app-backdrop { display: none; }
+
+/* Top bar and sidebar: plain white with a 2px grey rule. */
+:root:not([data-theme='dark']) .topbar { background: #ffffff; border-bottom: 2px solid var(--duo-line); }
+:root:not([data-theme='dark']) .sidebar { background: #ffffff; border-right: 2px solid var(--duo-line); }
+
+/* Sidebar buttons: flat, the open one light blue with a blue outline (Duolingo's nav). */
+:root:not([data-theme='dark']) .sidebar__link.sidebar__link--hue {
+  background: transparent;
+  border: 2px solid transparent;
+  box-shadow: none;
+  color: var(--duo-mute);
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+:root:not([data-theme='dark']) .sidebar__link.sidebar__link--hue:hover {
+  background: #f7f7f7;
+  border-color: transparent;
+  color: var(--duo-ink);
+}
+:root:not([data-theme='dark']) .sidebar__link.sidebar__link--hue.active {
+  background: var(--duo-blue-soft);
+  border-color: var(--duo-blue-line);
+  color: var(--duo-blue);
+}
+
+/* Column headers («Сегодня», «Задачи», «Идеи»): a card with the ledge in the section colour. */
+:root:not([data-theme='dark']) .tasks-column--bucket .tasks-column__header {
+  border: 2px solid var(--duo-line);
+  border-bottom: 4px solid var(--duo-blue);
+  border-radius: 16px 16px 0 0;
+  background: #ffffff;
+}
+:root:not([data-theme='dark']) .tasks-column__header-title {
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+/* Task rows: their own colour, outlined in a deeper shade of it, with the bottom ledge. */
+:root:not([data-theme='dark']) .timed-row:not(.timed-row--done) .timed-row__body {
+  border: 2px solid color-mix(in srgb, currentColor 28%, transparent);
+  border-bottom-width: 4px;
+  border-radius: 16px;
+  font-weight: 700;
+}
+:root:not([data-theme='dark']) .timed-row--done .timed-row__body { border-radius: 16px; }
+:root:not([data-theme='dark']) .timed-row__title { font-weight: 800; }
+
+/* Done circle: a white pebble with a grey ledge; green when done, red when failed. */
+:root:not([data-theme='dark']) .timed-row__done-btn {
+  width: 28px;
+  height: 28px;
+  border: 2px solid var(--duo-line);
+  background: #ffffff;
+  box-shadow: 0 3px 0 var(--duo-line);
+}
+:root:not([data-theme='dark']) .timed-row__done-btn:active { transform: translateY(3px); box-shadow: none; }
+:root:not([data-theme='dark']) .timed-row__done-btn--done,
+:root:not([data-theme='dark']) .timed-row--lead .timed-row__done-btn--done {
+  background: var(--duo-green);
+  border-color: var(--duo-green);
+  color: #ffffff;
+  box-shadow: 0 3px 0 var(--duo-green-dark);
+}
+:root:not([data-theme='dark']) .timed-row__done-btn--failed {
+  background: var(--duo-red);
+  border-color: var(--duo-red);
+  color: #ffffff;
+  box-shadow: 0 3px 0 var(--duo-red-dark);
+}
+
+/* Small round buttons inside rows and headers: the same pebble look. */
+:root:not([data-theme='dark']) .plus-btn,
+:root:not([data-theme='dark']) .tasks-select-btn {
+  border: 2px solid var(--duo-line);
+  background: #ffffff;
+  box-shadow: 0 3px 0 var(--duo-line);
+  color: var(--duo-mute);
+}
+:root:not([data-theme='dark']) .tasks-select-btn--on {
+  background: var(--duo-blue);
+  border-color: var(--duo-blue);
+  color: #ffffff;
+  box-shadow: 0 3px 0 var(--duo-blue-dark);
+}
+
+/* «Добавить задачу» slot: dashed grey card. */
+:root:not([data-theme='dark']) .timed-add-slot {
+  border: 2px dashed var(--duo-line);
+  border-radius: 16px;
+  background: #ffffff;
+  color: var(--duo-faint);
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+:root:not([data-theme='dark']) .timed-add-slot:hover { border-color: var(--duo-blue-line); color: var(--duo-blue); background: var(--duo-blue-soft); }
+
+/* Primary actions: Duolingo's green 3D button. */
+:root:not([data-theme='dark']) .timed-ghost__add,
+:root:not([data-theme='dark']) .task-modal__footer button.primary,
+:root:not([data-theme='dark']) .rowcolors__modes button.on {
+  background: var(--duo-green);
+  border: 0;
+  border-radius: 14px;
+  color: #ffffff;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  box-shadow: 0 4px 0 var(--duo-green-dark);
+}
+:root:not([data-theme='dark']) .timed-ghost__add:active,
+:root:not([data-theme='dark']) .task-modal__footer button.primary:active { transform: translateY(4px); box-shadow: none; }
+:root:not([data-theme='dark']) .timed-ghost__add:disabled { background: #e5e5e5; color: var(--duo-faint); box-shadow: 0 4px 0 #cecece; }
+
+/* Secondary buttons in dialogs: white with the grey ledge. */
+:root:not([data-theme='dark']) .task-modal__footer button:not(.primary) {
+  background: #ffffff;
+  border: 2px solid var(--duo-line);
+  border-radius: 14px;
+  color: var(--duo-blue);
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  box-shadow: 0 2px 0 var(--duo-line);
+}
+
+/* Dialogs and popovers: white card, grey outline, no blur. */
+:root:not([data-theme='dark']) .task-modal,
+:root:not([data-theme='dark']) .rowcolors__pop,
+:root:not([data-theme='dark']) .result-pop {
+  border: 2px solid var(--duo-line);
+  border-radius: 20px;
+  box-shadow: 0 4px 0 var(--duo-line);
+}
+
+/* Text fields: soft grey with a 2px outline that turns blue on focus. */
+:root:not([data-theme='dark']) input[type='text'],
+:root:not([data-theme='dark']) input[type='number'],
+:root:not([data-theme='dark']) textarea.insights-chat__input {
+  border-radius: 12px;
+}
+:root:not([data-theme='dark']) .timed-inline,
+:root:not([data-theme='dark']) .insights-chat__input {
+  border: 2px solid var(--duo-line);
+  background: #f7f7f7;
+}
+:root:not([data-theme='dark']) .timed-inline:focus,
+:root:not([data-theme='dark']) .insights-chat__input:focus { border-color: var(--duo-blue-line); background: #ffffff; }
+
+/* Big section cards (Разбор, Данные): white with the coloured tile and the grey ledge;
+   «Открыть» becomes a Duolingo button in the card's colour. */
+:root:not([data-theme='dark']) .hub-card {
+  border: 2px solid var(--duo-line);
+  border-bottom-width: 5px;
+  border-radius: 22px;
+  background: #ffffff;
+}
+:root:not([data-theme='dark']) .hub-card:hover { transform: none; box-shadow: none; background: #f7f7f7; }
+:root:not([data-theme='dark']) .hub-card:active { transform: translateY(3px); border-bottom-width: 2px; }
+:root:not([data-theme='dark']) .hub-card__tile { border-radius: 16px; box-shadow: 0 4px 0 color-mix(in srgb, var(--c) 70%, #000); }
+:root:not([data-theme='dark']) .hub-card__name { color: var(--duo-ink); }
+:root:not([data-theme='dark']) .hub-card__bar { height: 14px; background: var(--duo-line); }
+:root:not([data-theme='dark']) .hub-card__bar > span { background: var(--c); }
+:root:not([data-theme='dark']) .hub-card__arrow { display: none; }
+:root:not([data-theme='dark']) .hub-card__go {
+  display: inline-block;
+  padding: 9px 16px;
+  border-radius: 14px;
+  background: var(--c);
+  color: #ffffff;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  box-shadow: 0 4px 0 color-mix(in srgb, var(--c) 70%, #000);
+}
+
+/* Habits list rows: white cards with the grey ledge. */
+:root:not([data-theme='dark']) .habits-row {
+  border: 2px solid var(--duo-line);
+  border-bottom-width: 4px;
+  border-radius: 16px;
+  background: #ffffff;
+}
+
+/* Settings blocks: white cards with the grey ledge. */
+:root:not([data-theme='dark']) .settings-block {
+  border: 2px solid var(--duo-line);
+  border-bottom-width: 4px;
+  border-radius: 18px;
+  background: #ffffff;
+  box-shadow: none;
+}
