@@ -137,6 +137,13 @@ function cycleResults(task) {
   return [...Array(7 - last.length).fill('none'), ...last]
 }
 
+// The ✓ and ✕ in the done circle: drawn the same way (one box, one stroke width) so they match in size and weight.
+const ResultIcon = ({ kind }) => (
+  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    {kind === 'check' ? <path d="M5 12.5l4.5 4.5L19 7" /> : <path d="M6.5 6.5l11 11M17.5 6.5l-11 11" />}
+  </svg>
+)
+
 // Six-dot grip (per user pick, variant B): marks a card as draggable.
 const DragGrip = () => (
   <span className="drag-grip" aria-hidden="true"><i /><i /><i /><i /><i /><i /></span>
@@ -184,7 +191,7 @@ function TimedRow({ task, number, role, plinks, linkPrev, linkNext, onToggleDone
             aria-label={done ? (task.failed ? 'Провал' : 'Выполнено') : 'Выполнить'}
             title={role?.kind === 'parent' && !done ? t('tasksList.projectReady') : undefined}
           >
-            {done ? (task.failed ? '✕' : '✓') : ''}
+            {done ? (task.failed ? <ResultIcon kind="x" /> : <ResultIcon kind="check" />) : null}
           </button>
         )}
       </span>
