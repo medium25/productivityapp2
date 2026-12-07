@@ -10,6 +10,7 @@ import { useSettingsStore } from '../store/useSettingsStore'
 // a section goes back to the home screen (see mobile/MobileHome.jsx).
 const PARENTS = [
   ['/tasks', '/razbor'],
+  ['/ideas', '/razbor'],
   ['/reference-info', '/razbor'],
   ['/qaydlar/', '/qaydlar'],
   ['/sport/', '/sport'],
@@ -24,7 +25,7 @@ const parentOf = (pathname) => (PARENTS.find(([p]) => pathname === p || (p.endsW
 function usePageTitle(pathname) {
   const { t } = useTranslation()
   const overrides = useSettingsStore((s) => s.sectionNameOverrides)
-  const extra = { '/settings': t('nav.settings'), '/completed': t('nav.completedGroup'), '/trash': t('nav.trashGroup') }
+  const extra = { '/ideas': t('tasksList.ideasTitle'), '/settings': t('nav.settings'), '/completed': t('nav.completedGroup'), '/trash': t('nav.trashGroup') }
   if (extra[pathname]) return extra[pathname]
   const hit = SECTIONS
     .filter((s) => pathname === s.route || pathname.startsWith(s.route + '/'))

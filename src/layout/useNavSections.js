@@ -15,7 +15,7 @@ import { useSettingsStore } from '../store/useSettingsStore'
 const ACTIONS_IDS = ['razbor', 'myDay', 'habits', 'tokovinin']
 
 // «Разбор» also counts as the current section on the two pages it opens.
-export const ALSO_ACTIVE = { razbor: ['/tasks', '/reference-info'] }
+export const ALSO_ACTIVE = { razbor: ['/tasks', '/ideas', '/reference-info'] }
 
 // Which sections a task can be dragged onto to move it there (see
 // useDragReorder.js's onCrossDropSection, taskLogic.js's

@@ -16,6 +16,7 @@ const loaders = {
   ReferenceInfoPage: () => import('../pages/ReferenceInfoPage'),
   QaydlarHubPage: () => import('../pages/QaydlarHubPage'),
   RazborHubPage: () => import('../pages/RazborHubPage'),
+  IdeasPage: () => import('../pages/IdeasPage'),
   QaydlarPage: () => import('../pages/QaydlarPage'),
   PrinciplesPage: () => import('../pages/PrinciplesPage'),
   GtdBoardPage: () => import('../pages/GtdBoardPage'),
@@ -42,6 +43,7 @@ const InsightsPage = lazy(loaders.InsightsPage)
 const ReferenceInfoPage = lazy(loaders.ReferenceInfoPage)
 const QaydlarHubPage = lazy(loaders.QaydlarHubPage)
 const RazborHubPage = lazy(loaders.RazborHubPage)
+const IdeasPage = lazy(loaders.IdeasPage)
 const QaydlarPage = lazy(loaders.QaydlarPage)
 const PrinciplesPage = lazy(loaders.PrinciplesPage)
 const GtdBoardPage = lazy(loaders.GtdBoardPage)
@@ -70,6 +72,7 @@ export const pageRoutes = (
       <Route path="/sport" element={<SportPage />} />
       <Route path="/qaydlar" element={<QaydlarHubPage />} />
       <Route path="/razbor" element={<RazborHubPage />} />
+      <Route path="/ideas" element={<IdeasPage />} />
       <Route path="/qaydlar/notes" element={<QaydlarPage collection="notes" />} />
       <Route path="/qaydlar/notes/:cardId" element={<QaydlarNotePage collection="notes" />} />
       <Route path="/qaydlar/knowledge" element={<QaydlarPage collection="knowledge" />} />

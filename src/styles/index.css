@@ -3263,6 +3263,7 @@ h1, h2, h3 { letter-spacing: -0.015em; }
 .tasks-column--ideas {
   margin-top: 18px;
 }
+.tasks-board--vstack > .tasks-column--ideas:first-child { margin-top: 0; }
 
 /* Date-bucket column header (Overdue/Today/Tomorrow, see UpcomingPage.jsx's
    BucketColumn) — icon + label + a count badge, replacing the old plain

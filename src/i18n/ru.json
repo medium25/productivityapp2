@@ -944,7 +944,11 @@
     "noteCount_one": "{{count}} запись",
     "noteCount_few": "{{count}} записи",
     "noteCount_many": "{{count}} записей",
-    "noteCount_other": "{{count}} записей"
+    "noteCount_other": "{{count}} записей",
+    "ideaCount_one": "{{count}} идея",
+    "ideaCount_few": "{{count}} идеи",
+    "ideaCount_many": "{{count}} идей",
+    "ideaCount_other": "{{count}} идей"
   },
   "mobile": {
     "home": "Домой",

@@ -907,7 +907,8 @@
   },
   "razbor": {
     "taskCount_other": "{{count}} ta vazifa",
-    "noteCount_other": "{{count}} ta yozuv"
+    "noteCount_other": "{{count}} ta yozuv",
+    "ideaCount_other": "{{count}} ta g'oya"
   },
   "mobile": {
     "home": "Bosh sahifa",

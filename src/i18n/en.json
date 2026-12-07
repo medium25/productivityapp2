@@ -924,7 +924,9 @@
     "taskCount_one": "{{count}} task",
     "taskCount_other": "{{count}} tasks",
     "noteCount_one": "{{count}} note",
-    "noteCount_other": "{{count}} notes"
+    "noteCount_other": "{{count}} notes",
+    "ideaCount_one": "{{count}} idea",
+    "ideaCount_other": "{{count}} ideas"
   },
   "mobile": {
     "home": "Home",
