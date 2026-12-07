@@ -12,6 +12,7 @@ export function buildTodayRows(tasks, projects, today) {
   const onMap = new Set(projects.flatMap((p) => p.flow || []))
   tasks.forEach((task) => {
     if (task.projectId && !onMap.has(task.id)) return
+    if (task.cleared) return // a day emptied by hand on the activity map, not a task
     // Done tasks stay until the day rolls over: only those completed today remain visible.
     if (task.status === 'done') {
       if (!task.completedAt || isoFromDate(new Date(task.completedAt)) !== today) return

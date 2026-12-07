@@ -159,6 +159,7 @@ export default function HabitsPage() {
   const updateHabit = useHabitsStore((s) => s.updateHabit)
   const deleteHabit = useHabitsStore((s) => s.deleteHabit)
   const toggleCompletion = useHabitsStore((s) => s.toggleCompletion)
+  const setDayMark = useHabitsStore((s) => s.setDayMark)
   const reorderHabits = useHabitsStore((s) => s.reorderHabits)
   const tasks = useTasksStore((s) => s.tasks)
   const addTask = useTasksStore((s) => s.addTask)
@@ -394,7 +395,7 @@ export default function HabitsPage() {
                             t={t}
                             locale={i18n.language || 'ru'}
                             onMark={(iso) => toggleCompletion(habit.id, iso)}
-                            onToggleDay={(iso) => toggleCompletion(habit.id, iso)}
+                            onSetDayMark={(iso, mark) => setDayMark(habit.id, iso, mark)}
                             onDismiss={() => dismissMiss(habit.title, missedIso)}
                           />
                         )

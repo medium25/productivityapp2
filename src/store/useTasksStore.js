@@ -349,6 +349,29 @@ export const useTasksStore = create(
           })
         },
 
+        // Switches an already finished task between success and failure (the circle's second tap).
+        // A repeating task's next occurrence already carries the finished one's cycle dot: it follows.
+        setTaskResult: (id, result) => {
+          const failed = result === 'failed'
+          const target = get().tasks.find((t) => t.id === id)
+          if (!target || target.status !== 'done') return
+          snapshotForUndo()
+          set((state) => {
+            const key = seriesKey(target)
+            const recurring = target.recurrence && target.recurrence !== 'none'
+            let fixed = false
+            const tasks = state.tasks.map((t) => {
+              if (t.id === id) return { ...t, failed }
+              if (recurring && !fixed && t.status === 'active' && seriesKey(t) === key && (t.cycleLog || []).length && String(t.createdAt || '') >= String(target.completedAt || '')) {
+                fixed = true
+                return { ...t, cycleLog: [...t.cycleLog.slice(0, -1), failed ? 'missed' : 'done'] }
+              }
+              return t
+            })
+            return { tasks }
+          })
+        },
+
         // Manual order of «Мой день»: every listed row gets its place in `dayOrder`,
         // whatever its kind — repeating and one-step tasks can sit in any order
         // (see buildTodayRows). Rows with no dayOrder yet follow the ordered ones.

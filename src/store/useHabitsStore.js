@@ -3,6 +3,15 @@ import { persist } from 'zustand/middleware'
 import { createFirestoreStorage } from '../firebase/firestoreStorage'
 import { COLOR_PALETTE } from '../constants/colorPalette'
 
+// Ticking a day done drops its failed / cleared mark.
+const withoutMarks = (h, dateIso) => {
+  const failures = { ...(h.failures || {}) }
+  const cleared = { ...(h.cleared || {}) }
+  delete failures[dateIso]
+  delete cleared[dateIso]
+  return { failures, cleared }
+}
+
 // The Habits section (see HabitsPage.jsx) — a small, separate list from the
 // main tasks store since a habit isn't a one-off task: it repeats every day
 // forever and tracks a per-day done/not-done map instead of a single
@@ -83,7 +92,25 @@ export const useHabitsStore = create(
           const completions = { ...h.completions }
           if (completions[dateIso]) delete completions[dateIso]
           else completions[dateIso] = true
-          return { ...h, completions }
+          return { ...h, completions, ...withoutMarks(h, dateIso) }
+        }),
+      })),
+
+      // One day's mark on the activity map: 'done' (green), 'failed' (red), 'cleared' (empty even if the
+      // habit was due) or null (no mark at all). A day has exactly one of them.
+      setDayMark: (id, dateIso, mark) => set((state) => ({
+        habits: state.habits.map((h) => {
+          if (h.id !== id) return h
+          const completions = { ...h.completions }
+          delete completions[dateIso]
+          const failures = { ...(h.failures || {}) }
+          delete failures[dateIso]
+          const cleared = { ...(h.cleared || {}) }
+          delete cleared[dateIso]
+          if (mark === 'done') completions[dateIso] = true
+          else if (mark === 'failed') failures[dateIso] = true
+          else if (mark === 'cleared') cleared[dateIso] = true
+          return { ...h, completions, failures, cleared }
         }),
       })),
 
@@ -96,7 +123,7 @@ export const useHabitsStore = create(
           const completions = { ...h.completions }
           if (done) completions[dateIso] = true
           else delete completions[dateIso]
-          return { ...h, completions }
+          return { ...h, completions, ...(done ? withoutMarks(h, dateIso) : null) }
         }),
       })),
     }),

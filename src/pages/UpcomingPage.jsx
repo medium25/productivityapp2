@@ -142,19 +142,9 @@ const DragGrip = () => (
   <span className="drag-grip" aria-hidden="true"><i /><i /><i /><i /><i /><i /></span>
 )
 
-function TimedRow({ task, number, role, plinks, linkPrev, linkNext, onToggleDone, onEdit, onSetCycle, onSetTitle, seriesFor, seenMiss, onDismissMiss, onMarkMissed, onToggleDay, selecting, selected, onSelect, dragHandleProps, dragging }) {
+function TimedRow({ task, number, role, plinks, linkPrev, linkNext, onToggleDone, onSetResult, onEdit, onSetCycle, onSetTitle, seriesFor, seenMiss, onDismissMiss, onMarkMissed, onSetDayMark, selecting, selected, onSelect, dragHandleProps, dragging }) {
   const [editing, setEditing] = useState(null)
   const [cycleOpen, setCycleOpen] = useState(false)
-  const [resultOpen, setResultOpen] = useState(false)
-  const actionsRef = useRef(null)
-  useEffect(() => {
-    if (!resultOpen) return undefined
-    const onDown = (e) => { if (!actionsRef.current?.contains(e.target)) setResultOpen(false) }
-    const onKey = (e) => { if (e.key === 'Escape') setResultOpen(false) }
-    document.addEventListener('pointerdown', onDown)
-    document.addEventListener('keydown', onKey)
-    return () => { document.removeEventListener('pointerdown', onDown); document.removeEventListener('keydown', onKey) }
-  }, [resultOpen])
   const closeCycle = useCallback(() => setCycleOpen(false), [])
   const done = task.status === 'done'
   const stop = () => setEditing(null)
@@ -174,7 +164,7 @@ function TimedRow({ task, number, role, plinks, linkPrev, linkNext, onToggleDone
       onClick={selecting ? () => onSelect(task.id) : undefined}
       {...(selecting ? null : dragHandleProps)}
     >
-      <span className="timed-row__actions" ref={actionsRef}>
+      <span className="timed-row__actions">
         {role?.kind === 'parent' && role.locked ? (
           <button
             type="button"
@@ -189,24 +179,13 @@ function TimedRow({ task, number, role, plinks, linkPrev, linkNext, onToggleDone
           <button
             type="button"
             className={'timed-row__done-btn' + (done ? (task.failed ? ' timed-row__done-btn--failed' : ' timed-row__done-btn--done') : '') + (role?.kind === 'parent' && !done ? ' timed-row__done-btn--ready' : '')}
-            onClick={() => { if (done) onToggleDone(task.id); else setResultOpen((v) => !v) }}
-            aria-label={done ? 'Выполнено' : 'Выполнить'}
-            aria-haspopup={done ? undefined : 'menu'}
-            aria-expanded={done ? undefined : resultOpen}
+            // Round and round: empty → green (success) → red (failed) → empty.
+            onClick={() => { if (!done || task.failed) onToggleDone(task.id); else onSetResult(task.id, 'failed') }}
+            aria-label={done ? (task.failed ? 'Провал' : 'Выполнено') : 'Выполнить'}
             title={role?.kind === 'parent' && !done ? t('tasksList.projectReady') : undefined}
           >
             {done ? (task.failed ? '✕' : '✓') : ''}
           </button>
-        )}
-        {resultOpen && !done && (
-          <div className="result-pop" role="menu" onPointerDown={(e) => e.stopPropagation()}>
-            <button type="button" role="menuitem" className="result-pop__btn result-pop__btn--ok" onClick={() => { setResultOpen(false); onToggleDone(task.id, 'success') }}>
-              <span aria-hidden="true">✓</span>{t('tasksActivity.resultSuccess')}
-            </button>
-            <button type="button" role="menuitem" className="result-pop__btn result-pop__btn--fail" onClick={() => { setResultOpen(false); onToggleDone(task.id, 'failed') }}>
-              <span aria-hidden="true">✕</span>{t('tasksActivity.resultFail')}
-            </button>
-          </div>
         )}
       </span>
       <span className="timed-row__body" style={{ background: color.bg, color: color.text, '--h': color.hue, '--row-bg-light': color.bg }}>
@@ -244,7 +223,7 @@ function TimedRow({ task, number, role, plinks, linkPrev, linkNext, onToggleDone
               locale={i18n.language || 'ru'}
               color={color.border}
               onMark={(iso) => onMarkMissed(task, series, iso)}
-              onToggleDay={(iso) => onToggleDay(task, series, iso)}
+              onSetDayMark={(iso, mark) => onSetDayMark(task, series, iso, mark)}
               onDismiss={() => onDismissMiss(task.title, missedIso)}
             />
           )
@@ -492,6 +471,8 @@ export default function UpcomingPage() {
   const addHabit = useHabitsStore((s) => s.addHabit)
   const setHabitCompletion = useHabitsStore((s) => s.setCompletion)
   const toggleHabitCompletion = useHabitsStore((s) => s.toggleCompletion)
+  const setHabitDayMark = useHabitsStore((s) => s.setDayMark)
+  const setTaskResult = useTasksStore((s) => s.setTaskResult)
   const convertTaskToProject = useTasksStore((s) => s.convertToProject)
   const reorderDay = useTasksStore((s) => s.reorderDay)
   // Re-read at local midnight / on refocus so an unfinished Today task falls
@@ -543,14 +524,21 @@ export default function UpcomingPage() {
   const seriesFor = (task) => {
     const habit = isHabitTask(task) ? findLinkedHabit(habits, task.title) : null
     const completions = { ...(habit?.completions || {}) }
+    const failures = { ...(habit?.failures || {}) }
+    const cleared = { ...(habit?.cleared || {}) }
     let created = (habit?.createdAt || task.createdAt || `${todayISO()}T00:00:00`).slice(0, 10)
     tasks.forEach((x) => {
       if (x.title !== task.title || !x.recurrence || x.recurrence === 'none' || x.status === 'trashed') return
       const c = (x.createdAt || '').slice(0, 10)
       if (c && c < created) created = c
-      if (x.status === 'done' && x.completedAt && !x.failed) completions[isoFromDate(new Date(x.completedAt))] = true
+      if (x.status === 'done' && x.completedAt) {
+        const day = isoFromDate(new Date(x.completedAt))
+        if (x.cleared) cleared[day] = true
+        else if (x.failed) failures[day] = true
+        else completions[day] = true
+      }
     })
-    return { id: habit?.id || task.id, title: task.title, createdAt: `${created}T00:00:00`, completions, recurrence: task.recurrence, recurrenceDays: task.recurrenceDays }
+    return { id: habit?.id || task.id, title: task.title, createdAt: `${created}T00:00:00`, completions, failures, cleared, recurrence: task.recurrence, recurrenceDays: task.recurrenceDays }
   }
   // Marks a missed day done: on the linked habit when there is one, otherwise as a finished copy of the task.
   const markMissed = (task, series, iso) => {
@@ -562,15 +550,22 @@ export default function UpcomingPage() {
       whenDate: iso, status: 'done', completedAt: `${iso}T12:00:00`,
     })
   }
-  // Ticks or unticks any day on the activity map by hand: the linked habit's day, or a finished copy of the task
-  // (unticking sends that copy to the trash, which can be restored).
-  const toggleDay = (task, series, iso) => {
+  // Sets one day on the activity map by hand — green (done), red (failed), empty — on the linked habit, and for a
+  // plain repeating task as a finished copy of it (earlier copies of that day are sent to the trash first).
+  const setDayMark = (task, series, iso, mark) => {
     const habit = isHabitTask(task) ? findLinkedHabit(habits, task.title) : null
-    if (habit) { toggleHabitCompletion(habit.id, iso); return }
-    if (!series.completions[iso]) { markMissed(task, series, iso); return }
+    if (habit) setHabitDayMark(habit.id, iso, mark)
     tasks.forEach((x) => {
       if (x.title === task.title && x.recurrence && x.recurrence !== 'none' && x.status === 'done' && x.completedAt && isoFromDate(new Date(x.completedAt)) === iso) deleteTask(x.id)
     })
+    if (!habit && mark && !(mark === 'cleared' && iso >= todayISO())) {
+      addTask({
+        title: task.title, stage: 'tasks', projectId: task.projectId, createdIn: task.createdIn,
+        recurrence: task.recurrence, recurrenceDays: task.recurrenceDays,
+        whenDate: iso, status: 'done', completedAt: `${iso}T12:00:00`,
+        failed: mark === 'failed', cleared: mark === 'cleared',
+      })
+    }
   }
   const taskProps = {
     projects,
@@ -579,12 +574,25 @@ export default function UpcomingPage() {
     seenMiss,
     onDismissMiss: dismissMiss,
     onMarkMissed: markMissed,
-    onToggleDay: toggleDay,
-    onToggleDone: (id, result) => {
+    onSetDayMark: setDayMark,
+    onToggleDone: (id) => {
       const task = tasks.find((t) => t.id === id)
-      toggleTaskDone(id, result)
-      // A failed finish is not a done day: the linked habit stays unticked.
-      if (task && result !== 'failed') syncHabitForTask(task, task.status !== 'done', { habits, setCompletion: setHabitCompletion })
+      toggleTaskDone(id)
+      if (!task) return
+      const habit = isHabitTask(task) ? findLinkedHabit(habits, task.title) : null
+      if (task.status === 'done' && task.failed) {
+        // Back to empty from red: the habit's red mark goes too.
+        if (habit) setHabitDayMark(habit.id, todayISO(), null)
+      } else {
+        syncHabitForTask(task, task.status !== 'done', { habits, setCompletion: setHabitCompletion })
+      }
+    },
+    // Green → red: the task stays finished but counts as a miss; its habit's day turns red too.
+    onSetResult: (id, result) => {
+      const task = tasks.find((t) => t.id === id)
+      setTaskResult(id, result)
+      const habit = task && isHabitTask(task) ? findLinkedHabit(habits, task.title) : null
+      if (habit && result === 'failed') setHabitDayMark(habit.id, todayISO(), 'failed')
     },
     onEdit: openEdit,
     onEditDeadline: setPendingDateTask,
