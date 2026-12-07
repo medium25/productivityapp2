@@ -1,4 +1,4 @@
-import { memo, useCallback, useEffect, useMemo, useLayoutEffect, useRef, useState } from 'react'
+import { memo, useCallback, useEffect, useMemo, useLayoutEffect, useReducer, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLocation } from 'react-router-dom'
 import { useInsightsStore } from '../../store/useInsightsStore'
@@ -514,6 +514,14 @@ function persistScroll(key, listEl) {
   }
 }
 
+// Only the newest messages are drawn; older ones are added when the list is scrolled to
+// the top (or by the «show older» button). A chat with hundreds of messages is thousands of
+// DOM nodes, and the browser re-checks all of them on every key typed in the composer —
+// invisible on a computer, but it made typing crawl on an old iPhone.
+const WINDOW_START = 50
+const WINDOW_STEP = 80
+const chatWindowMemory = new Map() // per chat, this app session: how many messages were shown last time
+
 export default function InsightsChat({ useStore = useInsightsStore, variant = 'insights' }) {
   const { t, i18n } = useTranslation()
   const messages = useStore((s) => s.messages)
@@ -710,6 +718,31 @@ export default function InsightsChat({ useStore = useInsightsStore, variant = 'i
   const prevMessagesLengthRef = useRef(0)
   const scrollKey = useStore.storageName || variant
   const restoredRef = useRef(false)
+  // How many of the oldest messages are left out (see WINDOW_START). Decided once, when the chat
+  // first has messages: the usual window, widened to include the message the reader had scrolled
+  // to last time. New messages join at the end, so the window only grows while the chat is open.
+  const hiddenRef = useRef(null)
+  const [, redraw] = useReducer((n) => n + 1, 0)
+  if (hiddenRef.current === null && messages.length > 0) {
+    let hide = Math.max(0, messages.length - (chatWindowMemory.get(scrollKey) ?? WINDOW_START))
+    const saved = chatScrollMemory.has(scrollKey) ? null : loadSavedScroll(scrollKey)
+    if (saved && !saved.atBottom && saved.anchor) {
+      const at = messages.findIndex((m) => m.id === saved.anchor)
+      if (at >= 0) hide = Math.min(hide, Math.max(0, at - 20))
+    }
+    hiddenRef.current = hide
+  }
+  const hiddenCount = Math.min(hiddenRef.current ?? 0, messages.length)
+  const shownMessages = useMemo(() => (hiddenCount > 0 ? messages.slice(hiddenCount) : messages), [messages, hiddenCount])
+  const growRef = useRef(null) // list size just before older messages were added — keeps the reader's place
+  const showOlder = () => {
+    const el = listRef.current
+    if (!el || hiddenCount === 0) return
+    growRef.current = { height: el.scrollHeight, top: el.scrollTop }
+    hiddenRef.current = Math.max(0, hiddenCount - WINDOW_STEP)
+    chatWindowMemory.set(scrollKey, messages.length - hiddenRef.current)
+    redraw()
+  }
   useLayoutEffect(() => {
     const el = listRef.current
     if (!el) return
@@ -739,9 +772,17 @@ export default function InsightsChat({ useStore = useInsightsStore, variant = 'i
     prevMessagesLengthRef.current = messages.length
   }, [messages.length, scrollKey])
 
+  useLayoutEffect(() => {
+    const el = listRef.current
+    const grow = growRef.current
+    growRef.current = null
+    if (el && grow) el.scrollTop = grow.top + (el.scrollHeight - grow.height)
+  }, [hiddenCount])
+
   const persistTimerRef = useRef(null)
   const rememberScroll = (e) => {
     const el = e.currentTarget
+    if (el.scrollTop < 200 && hiddenCount > 0 && !growRef.current) showOlder()
     chatScrollMemory.set(scrollKey, {
       top: el.scrollTop,
       atBottom: el.scrollHeight - el.scrollTop - el.clientHeight < 40,
@@ -867,7 +908,7 @@ export default function InsightsChat({ useStore = useInsightsStore, variant = 'i
   // group (so it reads as "sent" this morning) — same message objects,
   // flagged so MessageBubble can tint them, not separate stored copies.
   const groups = useMemo(() => {
-    let list = groupByDay(messages)
+    let list = groupByDay(shownMessages)
     if (reminderMessages.length > 0) {
       const todayDateKey = new Date().toISOString().slice(0, 10)
       const todayIndex = list.findIndex((g) => g.dateKey === todayDateKey)
@@ -878,7 +919,7 @@ export default function InsightsChat({ useStore = useInsightsStore, variant = 'i
       }
     }
     return list
-  }, [messages, reminderMessages])
+  }, [shownMessages, reminderMessages])
   // Checkbox stayed removed everywhere per that earlier request ("галочки
   // убери во всех чатах где есть") except Insights, brought back here per a
   // later, narrower request — clicking it strikes the bubble through via
@@ -1009,6 +1050,11 @@ export default function InsightsChat({ useStore = useInsightsStore, variant = 'i
           <EmptyStateCelebration message={t('insights.emptyGeneric')} />
         ) : (
           <>
+            {hiddenCount > 0 && (
+              <button type="button" className="insights-chat__older" onClick={showOlder}>
+                {t('insights.showOlder', { count: hiddenCount })}
+              </button>
+            )}
             {allProcessed && <EmptyStateCelebration message={t('insights.allProcessed')} compact />}
             {messageList}
           </>

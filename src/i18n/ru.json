@@ -738,7 +738,8 @@
     "cancelSelect": "Отмена",
     "selectedCount": "Выбрано: {{count}}",
     "deleteSelected": "Удалить выбранные",
-    "repeatCount": "Повторён раз: {{count}}"
+    "repeatCount": "Повторён раз: {{count}}",
+    "showOlder": "Показать ранние сообщения ({{count}})"
   },
   "habits": {
     "mapTitle": "Карта активности «{{name}}»",

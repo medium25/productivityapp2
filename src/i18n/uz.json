@@ -709,7 +709,8 @@
     "cancelSelect": "Bekor qilish",
     "selectedCount": "Tanlandi: {{count}}",
     "deleteSelected": "Tanlanganlarni oʻchirish",
-    "repeatCount": "Takrorlangan: {{count}} marta"
+    "repeatCount": "Takrorlangan: {{count}} marta",
+    "showOlder": "Oldingi xabarlarni ko‘rsatish ({{count}})"
   },
   "habits": {
     "mapTitle": "«{{name}}» faollik xaritasi",

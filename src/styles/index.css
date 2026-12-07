@@ -5133,6 +5133,24 @@ h1, h2, h3 { letter-spacing: -0.015em; }
   padding: 10px;
   display: flex;
   flex-direction: column;
+  /* Older messages are added above the reader (see showOlder in InsightsChat.jsx), which keeps
+     the place by hand; the browser's own scroll anchoring would shift it a second time. */
+  overflow-anchor: none;
+}
+
+.insights-chat__older {
+  flex: none;
+  align-self: center;
+  margin: 2px 0 8px;
+  padding: 8px 16px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--accent);
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
 }
 
 /* Bubble color picker (per user request — Инсайты/Дневник/Входящие all

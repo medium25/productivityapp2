@@ -724,7 +724,8 @@
     "cancelSelect": "Cancel",
     "selectedCount": "{{count}} selected",
     "deleteSelected": "Delete selected",
-    "repeatCount": "Repeated {{count}} times"
+    "repeatCount": "Repeated {{count}} times",
+    "showOlder": "Show earlier messages ({{count}})"
   },
   "habits": {
     "mapTitle": "Activity map of “{{name}}”",
