@@ -558,21 +558,38 @@ export default function UpcomingPage() {
     })
   }
   // Sets one day on the activity map by hand — green (done), red (failed), empty — on the linked habit, and for a
-  // plain repeating task as a finished copy of it (earlier copies of that day are sent to the trash first).
+  // plain repeating task on its own history: a finished copy of the task per day. Existing records are changed in
+  // place, never sent to the trash: today's record is the row shown in «Мой день», it must stay there.
   const setDayMark = (task, series, iso, mark) => {
     const habit = isHabitTask(task) ? findLinkedHabit(habits, task.title) : null
     if (habit) setHabitDayMark(habit.id, iso, mark)
-    tasks.forEach((x) => {
-      if (x.title === task.title && x.recurrence && x.recurrence !== 'none' && x.status === 'done' && x.completedAt && isoFromDate(new Date(x.completedAt)) === iso) deleteTask(x.id)
+    const sameSeries = (x) => x.title === task.title && x.recurrence && x.recurrence !== 'none'
+    const copies = tasks.filter((x) => sameSeries(x) && x.status === 'done' && x.completedAt && isoFromDate(new Date(x.completedAt)) === iso)
+    const [copy, ...extra] = copies
+    extra.forEach((x) => deleteTask(x.id))
+    const isToday = iso === todayISO()
+    const live = isToday ? tasks.find((x) => sameSeries(x) && x.status === 'active' && (x.deadline || x.whenDate) === iso) : null
+    const newCopy = (fields) => addTask({
+      title: task.title, stage: 'tasks', projectId: task.projectId, createdIn: task.createdIn,
+      recurrence: task.recurrence, recurrenceDays: task.recurrenceDays,
+      whenDate: iso, status: 'done', completedAt: `${iso}T12:00:00`, ...fields,
     })
-    if (!habit && mark && !(mark === 'cleared' && iso >= todayISO())) {
-      addTask({
-        title: task.title, stage: 'tasks', projectId: task.projectId, createdIn: task.createdIn,
-        recurrence: task.recurrence, recurrenceDays: task.recurrenceDays,
-        whenDate: iso, status: 'done', completedAt: `${iso}T12:00:00`,
-        failed: mark === 'failed', cleared: mark === 'cleared',
-      })
+    if (mark === 'done' || mark === 'failed') {
+      const failed = mark === 'failed'
+      if (copy) {
+        if (isToday) setTaskResult(copy.id, failed ? 'failed' : 'success')
+        else updateTask(copy.id, { failed, cleared: false })
+        if (isToday && copy.cleared) updateTask(copy.id, { cleared: false })
+      } else if (live) toggleTaskDone(live.id, failed ? 'failed' : undefined)
+      else newCopy({ failed, cleared: false })
+      return
     }
+    // The day is empty (cleared, or no mark at all).
+    if (copy) {
+      if (isToday) toggleTaskDone(copy.id) // today's row is reopened, it stays in the list
+      else if (mark === 'cleared') updateTask(copy.id, { failed: false, cleared: true })
+      else deleteTask(copy.id)
+    } else if (mark === 'cleared' && !isToday) newCopy({ failed: false, cleared: true })
   }
   const taskProps = {
     projects,
