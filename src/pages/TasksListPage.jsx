@@ -7,7 +7,8 @@ import { useDragReorder } from '../features/tasks/useDragReorder'
 import ChecklistEditor from '../features/tasks/ChecklistEditor'
 import { getProjectColor, todayISO, isTaskLine, isTaskLineDone, taskLineText, toggleTaskLineInText } from '../features/tasks/taskLogic'
 import { syncHabitForTask } from '../features/tasks/habitTaskSync'
-import { ROW_PALETTE } from '../features/tasks/rowPalette'
+import { pickRowColor } from '../features/tasks/rowPalette'
+import { useSettingsStore } from '../store/useSettingsStore'
 import { brightTagColor, projectRowColors, projectRole, groupProjectRows, projectLinks } from '../features/tasks/projectParent'
 import ProjectPickerModal from '../features/tasks/ProjectPickerModal'
 import ProjectPathModal from '../features/tasks/ProjectPathModal'
@@ -60,7 +61,8 @@ function TaskRow({ task, number, role, links, onPlus, inMyDay, project, onToggle
   const [editing, setEditing] = useState(false)
   const [value, setValue] = useState(task.title)
   const done = task.status === 'done'
-  const color = role ? projectRowColors(role.project) : ROW_PALETTE[(number - 1) % ROW_PALETTE.length]
+  const rowColors = useSettingsStore((s) => s.rowColors)
+  const color = role ? projectRowColors(role.project) : pickRowColor(rowColors, { recurring: false, number })
   const stop = (e) => e.stopPropagation() // taps on buttons must not start a row drag
 
   const commit = () => {
@@ -177,7 +179,8 @@ function IdeaRow({ idea, number, onSetTitle, onDelete, onPromote, dragHandleProp
   const { t } = useTranslation()
   const [editing, setEditing] = useState(false)
   const [value, setValue] = useState(idea.title)
-  const color = ROW_PALETTE[(number - 1) % ROW_PALETTE.length]
+  const rowColors = useSettingsStore((s) => s.rowColors)
+  const color = pickRowColor(rowColors, { recurring: false, number })
   const stop = (e) => e.stopPropagation()
 
   const commit = () => {

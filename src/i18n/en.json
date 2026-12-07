@@ -795,7 +795,12 @@
     "insertHere": "Insert a task here",
     "addSlotHint": "Add a task",
     "resultSuccess": "Success",
-    "resultFail": "Failed"
+    "resultFail": "Failed",
+    "rowColors": "Task colours",
+    "rowColorsMulti": "Multicolour",
+    "rowColorsDuo": "Two colours",
+    "rowColorsRepeating": "Habits and repeating tasks",
+    "rowColorsOneStep": "One-step tasks"
   },
   "projectsPage": {
     "empty": "No projects yet — create one on the Data page.",

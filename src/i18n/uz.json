@@ -780,7 +780,12 @@
     "insertHere": "Bu yerga vazifa qo‘shish",
     "addSlotHint": "Vazifa qo‘shish",
     "resultSuccess": "Muvaffaqiyatli",
-    "resultFail": "Muvaffaqiyatsiz"
+    "resultFail": "Muvaffaqiyatsiz",
+    "rowColors": "Vazifa ranglari",
+    "rowColorsMulti": "Rang-barang",
+    "rowColorsDuo": "Ikki rangli",
+    "rowColorsRepeating": "Odatlar va takrorlanuvchilar",
+    "rowColorsOneStep": "Bir qadamli vazifalar"
   },
   "projectsPage": {
     "empty": "Hozircha loyihalar yo‘q — Ma’lumotlar sahifasida yarating.",

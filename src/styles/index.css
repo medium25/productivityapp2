@@ -10858,3 +10858,31 @@ body.kb-open .install-hint { display: none; }
 .plusmenu__manage { display: block; width: calc(100% - 12px); margin: 6px 6px 4px; height: 34px; border: 0; border-radius: 10px; cursor: pointer; font: inherit; font-size: 0.8rem; font-weight: 800; color: var(--text-muted); background: color-mix(in srgb, var(--text) 7%, transparent); }
 /* Same size as every other circle, so rows stay symmetric. */
 .timed-row__done-btn--lock { width: 24px; height: 24px; font-size: 0.5rem; padding: 0; }
+
+/* «Мой день» header: the palette button (left) and its popover — colour mode and, for two colours, the pair. */
+.tasks-select-btn.rowcolors__btn { right: auto; left: 14px; }
+.rowcolors__pop {
+  position: absolute;
+  left: 14px;
+  top: calc(100% + 8px);
+  z-index: 70;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 270px;
+  padding: 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+  text-align: left;
+}
+.rowcolors__modes { display: flex; gap: 6px; padding: 4px; border-radius: 999px; background: var(--control-bg); }
+.rowcolors__modes button { flex: 1; height: 32px; border: 0; border-radius: 999px; background: none; color: inherit; font: inherit; font-size: 0.82rem; font-weight: 700; cursor: pointer; }
+.rowcolors__modes button.on { background: var(--accent); color: var(--accent-contrast, #fff); }
+.rowcolors__group { display: flex; flex-direction: column; gap: 8px; }
+.rowcolors__label { font-size: 0.78rem; font-weight: 700; color: var(--text-muted); }
+.rowcolors__swatches { display: flex; flex-wrap: wrap; gap: 8px; }
+.rowcolors__swatch { width: 26px; height: 26px; padding: 0; border-radius: 50%; border: 2px solid transparent; background: var(--sw); cursor: pointer; }
+.rowcolors__swatch--on { border-color: var(--text); box-shadow: 0 0 0 2px var(--surface) inset; }
+@media (max-width: 480px) { .tasks-select-btn.rowcolors__btn { left: 10px; } .rowcolors__pop { left: 10px; } }

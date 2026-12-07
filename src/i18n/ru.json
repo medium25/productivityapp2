@@ -809,7 +809,12 @@
     "insertHere": "Добавить задачу сюда",
     "addSlotHint": "Добавить задачу",
     "resultSuccess": "Успешно",
-    "resultFail": "Провал"
+    "resultFail": "Провал",
+    "rowColors": "Цвета задач",
+    "rowColorsMulti": "Разноцветный",
+    "rowColorsDuo": "Двуцветный",
+    "rowColorsRepeating": "Привычки и повторяющиеся",
+    "rowColorsOneStep": "Одношаговые задачи"
   },
   "projectsPage": {
     "empty": "Проектов пока нет — создай на странице Данные.",

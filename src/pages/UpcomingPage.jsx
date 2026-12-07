@@ -12,7 +12,9 @@ import { isoFromDate, todayISO, nextRecurringDate, recursOnDate } from '../featu
 import { ROUTINE_TASKS } from '../features/tasks/dailyRoutineTasks'
 import { syncHabitForTask, spawnHabitForTask, findLinkedHabit, isHabitTask } from '../features/tasks/habitTaskSync'
 import { IconFocus, IconClock } from '../icons/Icons'
-import { ROW_PALETTE } from '../features/tasks/rowPalette'
+import { pickRowColor } from '../features/tasks/rowPalette'
+import RowColorsButton from '../features/tasks/RowColorsButton'
+import { useSettingsStore } from '../store/useSettingsStore'
 import { CYCLE_ICON, CyclePicker } from '../features/tasks/CyclePicker'
 import { buildTodayRows } from '../features/tasks/todayRows'
 import { projectRowColors, projectRole, projectLinks, groupProjectRows } from '../features/tasks/projectParent'
@@ -157,7 +159,8 @@ function TimedRow({ task, number, role, plinks, linkPrev, linkNext, onToggleDone
   const stop = () => setEditing(null)
   const startEdit = (what) => (e) => { e.stopPropagation(); setEditing(what) }
 
-  const color = role ? projectRowColors(role.project) : ROW_PALETTE[(number - 1) % ROW_PALETTE.length]
+  const rowColors = useSettingsStore((s) => s.rowColors)
+  const color = role ? projectRowColors(role.project) : pickRowColor(rowColors, { recurring: isRecurring(task), number })
 
   const results = isRecurring(task) ? cycleResults(task) : null
   const { t, i18n } = useTranslation()
@@ -300,6 +303,7 @@ function BucketColumn({ icon: Icon, title, tone, rows: baseRows, language, taskP
   return (
     <div className="tasks-column tasks-column--bucket">
       <div className={'tasks-column__header tasks-column__header--' + tone}>
+        {tone === 'today' && <RowColorsButton />}
         <span className="tasks-column__header-title tasks-column__header-title--center"><Icon size={15} />{title}</span>
         {onDeleteMany && rows.length > 0 && (
           <button type="button" className={'tasks-select-btn' + (selecting ? ' tasks-select-btn--on' : '')} onClick={() => (selecting ? exitSelect() : setSelecting(true))} title={selecting ? t('tasksList.selectDone') : t('tasksList.select')} aria-label={selecting ? t('tasksList.selectDone') : t('tasksList.select')}>

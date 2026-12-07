@@ -7,7 +7,8 @@ import { useDragReorder } from '../features/tasks/useDragReorder'
 import { buildTodayRows, splitHabits } from '../features/tasks/todayRows'
 import { isHabitTask } from '../features/tasks/habitTaskSync'
 import MissedHabitBell, { lastMissedDay } from '../features/tasks/MissedHabitBell'
-import { ROW_PALETTE } from '../features/tasks/rowPalette'
+import { useSettingsStore } from '../store/useSettingsStore'
+import { pickRowColor } from '../features/tasks/rowPalette'
 import EmptyStateCelebration from '../features/tasks/EmptyStateCelebration'
 import { syncTaskForHabit, spawnTaskForHabit } from '../features/tasks/habitTaskSync'
 import { COLOR_PALETTE } from '../constants/colorPalette'
@@ -160,6 +161,7 @@ export default function HabitsPage() {
   const deleteHabit = useHabitsStore((s) => s.deleteHabit)
   const toggleCompletion = useHabitsStore((s) => s.toggleCompletion)
   const setDayMark = useHabitsStore((s) => s.setDayMark)
+  const rowColors = useSettingsStore((s) => s.rowColors)
   const reorderHabits = useHabitsStore((s) => s.reorderHabits)
   const tasks = useTasksStore((s) => s.tasks)
   const addTask = useTasksStore((s) => s.addTask)
@@ -369,7 +371,7 @@ export default function HabitsPage() {
                       data-linked={linkedIds.has(habit.id) ? '' : undefined}
                       style={linkedIds.has(habit.id)
                         // Same colour as its row in «Мой день»: bright hue on the dark theme, the row's border colour on light.
-                        ? { '--habit-color': ROW_PALETTE[rowIndex.get(habit.id) % ROW_PALETTE.length].border, '--hc-dark': ROW_PALETTE[rowIndex.get(habit.id) % ROW_PALETTE.length].hue }
+                        ? { '--habit-color': pickRowColor(rowColors, { recurring: true, number: rowIndex.get(habit.id) + 1 }).border, '--hc-dark': pickRowColor(rowColors, { recurring: true, number: rowIndex.get(habit.id) + 1 }).hue }
                         : { '--habit-color': habit.color || COLOR_PALETTE[0] }}
                       onClick={() => startEdit(habit)}
                       onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') startEdit(habit) }}
