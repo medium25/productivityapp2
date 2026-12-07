@@ -1,4 +1,4 @@
-import { memo, useEffect, useMemo, useLayoutEffect, useRef, useState } from 'react'
+import { memo, useCallback, useEffect, useMemo, useLayoutEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLocation } from 'react-router-dom'
 import { useInsightsStore } from '../../store/useInsightsStore'
@@ -638,8 +638,37 @@ export default function InsightsChat({ useStore = useInsightsStore, variant = 'i
   // so the draft survives a device switch too, same as any real message.
   // Insights and Reference Info each use their own `useStore`, so this
   // already keeps their drafts separate without any variant branching.
-  const draft = useStore((s) => s.draft)
-  const setDraft = useStore((s) => s.setDraft)
+  // Typing goes into local state at once and reaches the store a moment after the last key
+  // (and on send / leaving the page): a store update on every key made the whole persisted
+  // chat document churn and lagged typing on phones.
+  const storeDraft = useStore((s) => s.draft)
+  const storeSetDraft = useStore((s) => s.setDraft)
+  const [draft, setDraftLocal] = useState(storeDraft)
+  const syncedDraftRef = useRef(storeDraft)
+  const draftTimerRef = useRef(null)
+  const pendingDraftRef = useRef(null)
+  useEffect(() => {
+    // The stored draft changed elsewhere (loaded from the cloud, another device) — show it.
+    if (storeDraft !== syncedDraftRef.current) {
+      syncedDraftRef.current = storeDraft
+      setDraftLocal(storeDraft)
+    }
+  }, [storeDraft])
+  const flushDraft = useCallback(() => {
+    clearTimeout(draftTimerRef.current)
+    if (pendingDraftRef.current === null) return
+    const v = pendingDraftRef.current
+    pendingDraftRef.current = null
+    syncedDraftRef.current = v
+    storeSetDraft(v)
+  }, [storeSetDraft])
+  const setDraft = useCallback((v) => {
+    setDraftLocal(v)
+    pendingDraftRef.current = v
+    clearTimeout(draftTimerRef.current)
+    draftTimerRef.current = setTimeout(flushDraft, 600)
+  }, [flushDraft])
+  useEffect(() => () => flushDraft(), [flushDraft])
 
   const [uploading, setUploading] = useState(false)
   const [mediaError, setMediaError] = useState('')
@@ -760,6 +789,7 @@ export default function InsightsChat({ useStore = useInsightsStore, variant = 'i
     }
     if (value) addTextMessage(value)
     setDraft('')
+    flushDraft()
   }
 
   // Notion-style autoformat, per user request — typing "--" anywhere in the
@@ -833,20 +863,22 @@ export default function InsightsChat({ useStore = useInsightsStore, variant = 'i
     startVoiceRecording(location.pathname, addVoiceMessage)
   }
 
-  let groups = groupByDay(messages)
   // Today's reminder batch renders a second time, inline in today's own
   // group (so it reads as "sent" this morning) — same message objects,
   // flagged so MessageBubble can tint them, not separate stored copies.
-  if (reminderMessages.length > 0) {
-    const todayDateKey = new Date().toISOString().slice(0, 10)
-    const reminderItems = reminderMessages
-    const todayIndex = groups.findIndex((g) => g.dateKey === todayDateKey)
-    if (todayIndex >= 0) {
-      groups = groups.map((g, i) => (i === todayIndex ? { ...g, items: [...reminderItems, ...g.items] } : g))
-    } else {
-      groups = [...groups, { dateKey: todayDateKey, items: reminderItems }]
+  const groups = useMemo(() => {
+    let list = groupByDay(messages)
+    if (reminderMessages.length > 0) {
+      const todayDateKey = new Date().toISOString().slice(0, 10)
+      const todayIndex = list.findIndex((g) => g.dateKey === todayDateKey)
+      if (todayIndex >= 0) {
+        list = list.map((g, i) => (i === todayIndex ? { ...g, items: [...reminderMessages, ...g.items] } : g))
+      } else {
+        list = [...list, { dateKey: todayDateKey, items: reminderMessages }]
+      }
     }
-  }
+    return list
+  }, [messages, reminderMessages])
   // Checkbox stayed removed everywhere per that earlier request ("галочки
   // убери во всех чатах где есть") except Insights, brought back here per a
   // later, narrower request — clicking it strikes the bubble through via
@@ -856,6 +888,46 @@ export default function InsightsChat({ useStore = useInsightsStore, variant = 'i
   // Wishes/Inbox, here as a banner above the still-visible history instead
   // of replacing it, since "done" doesn't remove a message from the chat).
   const allProcessed = showCheckbox && reminderMessages.length > 0 && reminderMessages.every((m) => m.done)
+
+  // The message list is built once per change of the messages / selection / colours, not on every
+  // key typed in the composer — with hundreds of messages that rebuild was what lagged typing.
+  const bubbleColors = useMemo(() => ({
+    normal: chatBubbleColors[`${variant}:normal`],
+    task: chatBubbleColors[`${variant}:task`],
+    reminder: chatBubbleColors[`${variant}:reminder`],
+  }), [chatBubbleColors, variant])
+  const messageList = useMemo(() => (
+            groups.map((group) => (
+            <div key={group.dateKey}>
+              <div className="insights-chat__day-divider">
+                <span>{formatDateBadge(group.dateKey, t, i18n.language)}</span>
+              </div>
+              {group.items.map((message) => {
+                const isReminder = !!message._reminderKey
+                return (
+                  <div key={message._reminderKey || message.id} data-mkey={message._reminderKey || message.id}>
+                    <MessageBubble
+                      message={message}
+                      isReminder={isReminder}
+                      onEdit={(text) => editMessage(message.id, text)}
+                      onDelete={() => deleteMessage(message.id)}
+                      onToggleDone={() => (isReminder ? toggleReview(message.id, reviewToday) : toggleMessageDone(message.id))}
+                      onToggleTaskLine={(lineIndex) => editMessage(message.id, toggleTaskLineInText(message.text, lineIndex))}
+                      showCheckbox={showCheckbox && isReminder}
+                      bubbleColors={bubbleColors}
+                      selecting={selecting}
+                      selected={selectedIds.has(message.id)}
+                      onToggleSelected={() => toggleSelected(message.id)}
+                      onStartSelect={() => startSelecting(message.id)}
+                    />
+                  </div>
+                )
+              })}
+            </div>
+            ))
+    // Handlers inside only reach stable store actions or functional state updates.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  ), [groups, showCheckbox, bubbleColors, selecting, selectedIds, reviewToday, t, i18n.language])
 
   return (
     <div className={'insights-chat' + (variant !== 'insights' ? ` insights-chat--${variant}` : '')}>
@@ -938,38 +1010,7 @@ export default function InsightsChat({ useStore = useInsightsStore, variant = 'i
         ) : (
           <>
             {allProcessed && <EmptyStateCelebration message={t('insights.allProcessed')} compact />}
-            {groups.map((group) => (
-            <div key={group.dateKey}>
-              <div className="insights-chat__day-divider">
-                <span>{formatDateBadge(group.dateKey, t, i18n.language)}</span>
-              </div>
-              {group.items.map((message) => {
-                const isReminder = !!message._reminderKey
-                return (
-                  <div key={message._reminderKey || message.id} data-mkey={message._reminderKey || message.id}>
-                    <MessageBubble
-                      message={message}
-                      isReminder={isReminder}
-                      onEdit={(text) => editMessage(message.id, text)}
-                      onDelete={() => deleteMessage(message.id)}
-                      onToggleDone={() => (isReminder ? toggleReview(message.id, reviewToday) : toggleMessageDone(message.id))}
-                      onToggleTaskLine={(lineIndex) => editMessage(message.id, toggleTaskLineInText(message.text, lineIndex))}
-                      showCheckbox={showCheckbox && isReminder}
-                      bubbleColors={{
-                        normal: chatBubbleColors[`${variant}:normal`],
-                        task: chatBubbleColors[`${variant}:task`],
-                        reminder: chatBubbleColors[`${variant}:reminder`],
-                      }}
-                      selecting={selecting}
-                      selected={selectedIds.has(message.id)}
-                      onToggleSelected={() => toggleSelected(message.id)}
-                      onStartSelect={() => startSelecting(message.id)}
-                    />
-                  </div>
-                )
-              })}
-            </div>
-            ))}
+            {messageList}
           </>
         )}
       </div>
