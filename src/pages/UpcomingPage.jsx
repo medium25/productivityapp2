@@ -141,8 +141,8 @@ function cycleResults(task) {
 
 // The ✓ and ✕ in the done circle: drawn the same way (one box, one stroke width) so they match in size and weight.
 const ResultIcon = ({ kind }) => (
-  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    {kind === 'check' ? <path d="M4.5 12.5l5 5L19.5 7" /> : <path d="M6 6l12 12M18 6L6 18" />}
+  <svg viewBox="3 3 18 18" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    {kind === 'check' ? <path d="M5 12.5l4.5 4.5L19 7.5" /> : <path d="M6 6l12 12M18 6L6 18" />}
   </svg>
 )
 
