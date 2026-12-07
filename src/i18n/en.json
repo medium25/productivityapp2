@@ -793,7 +793,9 @@
     "conflictAfter": "Place after it",
     "addBtn": "Add",
     "insertHere": "Insert a task here",
-    "addSlotHint": "Add a task"
+    "addSlotHint": "Add a task",
+    "resultSuccess": "Success",
+    "resultFail": "Failed"
   },
   "projectsPage": {
     "empty": "No projects yet — create one on the Data page.",

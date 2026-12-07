@@ -132,7 +132,7 @@ const isRecurring = (task) => !!task.recurrence && task.recurrence !== 'none'
 // today counts its own result as the newest dot.
 function cycleResults(task) {
   const log = [...(task.cycleLog || [])]
-  if (task.status === 'done') log.push('done')
+  if (task.status === 'done') log.push(task.failed ? 'missed' : 'done')
   const last = log.slice(-7)
   return [...Array(7 - last.length).fill('none'), ...last]
 }
@@ -145,6 +145,16 @@ const DragGrip = () => (
 function TimedRow({ task, number, role, plinks, linkPrev, linkNext, onToggleDone, onEdit, onSetCycle, onSetTitle, seriesFor, seenMiss, onDismissMiss, onMarkMissed, onToggleDay, selecting, selected, onSelect, dragHandleProps, dragging }) {
   const [editing, setEditing] = useState(null)
   const [cycleOpen, setCycleOpen] = useState(false)
+  const [resultOpen, setResultOpen] = useState(false)
+  const actionsRef = useRef(null)
+  useEffect(() => {
+    if (!resultOpen) return undefined
+    const onDown = (e) => { if (!actionsRef.current?.contains(e.target)) setResultOpen(false) }
+    const onKey = (e) => { if (e.key === 'Escape') setResultOpen(false) }
+    document.addEventListener('pointerdown', onDown)
+    document.addEventListener('keydown', onKey)
+    return () => { document.removeEventListener('pointerdown', onDown); document.removeEventListener('keydown', onKey) }
+  }, [resultOpen])
   const closeCycle = useCallback(() => setCycleOpen(false), [])
   const done = task.status === 'done'
   const stop = () => setEditing(null)
@@ -158,13 +168,13 @@ function TimedRow({ task, number, role, plinks, linkPrev, linkNext, onToggleDone
   return (
     <>
     <div
-      className={'timed-row timed-row--lead' + (done ? ' timed-row--done' : '') + (linkPrev ? ' timed-row--link-prev' : '') + (linkNext ? ' timed-row--link-next' : '') + (dragging ? ' timed-row--dragging' : '') + (selecting ? ' timed-row--selecting' : '') + (selected ? ' timed-row--selected' : '') + (plinks?.prev ? ' timed-row--plink-prev' : '') + (plinks?.next ? ' timed-row--plink-next' : '')}
+      className={'timed-row timed-row--lead' + (done ? ' timed-row--done' : '') + (done && task.failed ? ' timed-row--failed' : '') + (linkPrev ? ' timed-row--link-prev' : '') + (linkNext ? ' timed-row--link-next' : '') + (dragging ? ' timed-row--dragging' : '') + (selecting ? ' timed-row--selecting' : '') + (selected ? ' timed-row--selected' : '') + (plinks?.prev ? ' timed-row--plink-prev' : '') + (plinks?.next ? ' timed-row--plink-next' : '')}
       style={{ minHeight: 34, ...(role ? { '--proj-line': color.line } : null) }}
       onDoubleClick={selecting ? undefined : (e) => { if (!e.target.closest('button, input')) onEdit(task) }}
       onClick={selecting ? () => onSelect(task.id) : undefined}
       {...(selecting ? null : dragHandleProps)}
     >
-      <span className="timed-row__actions">
+      <span className="timed-row__actions" ref={actionsRef}>
         {role?.kind === 'parent' && role.locked ? (
           <button
             type="button"
@@ -178,13 +188,25 @@ function TimedRow({ task, number, role, plinks, linkPrev, linkNext, onToggleDone
         ) : (
           <button
             type="button"
-            className={'timed-row__done-btn' + (done ? ' timed-row__done-btn--done' : '') + (role?.kind === 'parent' && !done ? ' timed-row__done-btn--ready' : '')}
-            onClick={() => onToggleDone(task.id)}
+            className={'timed-row__done-btn' + (done ? (task.failed ? ' timed-row__done-btn--failed' : ' timed-row__done-btn--done') : '') + (role?.kind === 'parent' && !done ? ' timed-row__done-btn--ready' : '')}
+            onClick={() => { if (done) onToggleDone(task.id); else setResultOpen((v) => !v) }}
             aria-label={done ? 'Выполнено' : 'Выполнить'}
+            aria-haspopup={done ? undefined : 'menu'}
+            aria-expanded={done ? undefined : resultOpen}
             title={role?.kind === 'parent' && !done ? t('tasksList.projectReady') : undefined}
           >
-            {done ? '✓' : ''}
+            {done ? (task.failed ? '✕' : '✓') : ''}
           </button>
+        )}
+        {resultOpen && !done && (
+          <div className="result-pop" role="menu" onPointerDown={(e) => e.stopPropagation()}>
+            <button type="button" role="menuitem" className="result-pop__btn result-pop__btn--ok" onClick={() => { setResultOpen(false); onToggleDone(task.id, 'success') }}>
+              <span aria-hidden="true">✓</span>{t('tasksActivity.resultSuccess')}
+            </button>
+            <button type="button" role="menuitem" className="result-pop__btn result-pop__btn--fail" onClick={() => { setResultOpen(false); onToggleDone(task.id, 'failed') }}>
+              <span aria-hidden="true">✕</span>{t('tasksActivity.resultFail')}
+            </button>
+          </div>
         )}
       </span>
       <span className="timed-row__body" style={{ background: color.bg, color: color.text, '--h': color.hue, '--row-bg-light': color.bg }}>
@@ -526,7 +548,7 @@ export default function UpcomingPage() {
       if (x.title !== task.title || !x.recurrence || x.recurrence === 'none' || x.status === 'trashed') return
       const c = (x.createdAt || '').slice(0, 10)
       if (c && c < created) created = c
-      if (x.status === 'done' && x.completedAt) completions[isoFromDate(new Date(x.completedAt))] = true
+      if (x.status === 'done' && x.completedAt && !x.failed) completions[isoFromDate(new Date(x.completedAt))] = true
     })
     return { id: habit?.id || task.id, title: task.title, createdAt: `${created}T00:00:00`, completions, recurrence: task.recurrence, recurrenceDays: task.recurrenceDays }
   }
@@ -558,10 +580,11 @@ export default function UpcomingPage() {
     onDismissMiss: dismissMiss,
     onMarkMissed: markMissed,
     onToggleDay: toggleDay,
-    onToggleDone: (id) => {
+    onToggleDone: (id, result) => {
       const task = tasks.find((t) => t.id === id)
-      toggleTaskDone(id)
-      if (task) syncHabitForTask(task, task.status !== 'done', { habits, setCompletion: setHabitCompletion })
+      toggleTaskDone(id, result)
+      // A failed finish is not a done day: the linked habit stays unticked.
+      if (task && result !== 'failed') syncHabitForTask(task, task.status !== 'done', { habits, setCompletion: setHabitCompletion })
     },
     onEdit: openEdit,
     onEditDeadline: setPendingDateTask,

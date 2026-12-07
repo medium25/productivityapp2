@@ -778,7 +778,9 @@
     "conflictAfter": "Undan keyin qo‘yish",
     "addBtn": "Qo‘shish",
     "insertHere": "Bu yerga vazifa qo‘shish",
-    "addSlotHint": "Vazifa qo‘shish"
+    "addSlotHint": "Vazifa qo‘shish",
+    "resultSuccess": "Muvaffaqiyatli",
+    "resultFail": "Muvaffaqiyatsiz"
   },
   "projectsPage": {
     "empty": "Hozircha loyihalar yo‘q — Ma’lumotlar sahifasida yarating.",

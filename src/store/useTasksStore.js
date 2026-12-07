@@ -156,7 +156,10 @@ export const useTasksStore = create(
         // finished or just want to add the next task. Un-checking a task
         // inside an already-completed project reopens it automatically (no
         // prompt needed that direction — it's obviously no longer "all done").
-        toggleTaskDone: (id) => {
+        // `result` is how finishing went: 'failed' closes the task as a miss (struck out like a
+        // finished one, but counted as a missed day, not a done one); anything else is a success.
+        toggleTaskDone: (id, result) => {
+          const failed = result === 'failed'
           const target = get().tasks.find((t) => t.id === id)
           if (!target) return
 
@@ -173,7 +176,7 @@ export const useTasksStore = create(
             let spawnedId = null
             const tasks = state.tasks.map((t) => (
               t.id === id
-                ? { ...t, status: nowDone ? 'done' : 'active', completedAt: nowDone ? new Date().toISOString() : null }
+                ? { ...t, status: nowDone ? 'done' : 'active', completedAt: nowDone ? new Date().toISOString() : null, failed: nowDone && failed }
                 : t
             ))
 
@@ -201,9 +204,10 @@ export const useTasksStore = create(
                   deadline: nextDeadline,
                   status: 'active',
                   completedAt: null,
+                  failed: false,
                   createdAt: new Date().toISOString(),
                   // Result history for the cycle dots (last 7 occurrences).
-                  cycleLog: [...(target.cycleLog || []), 'done'].slice(-7),
+                  cycleLog: [...(target.cycleLog || []), failed ? 'missed' : 'done'].slice(-7),
                   // The next occurrence starts without a time: it is allocated anew that day.
                   estimateMinutes: null,
                   startMinute: null,

@@ -807,7 +807,9 @@
     "conflictAfter": "Поставить после неё",
     "addBtn": "Добавить",
     "insertHere": "Добавить задачу сюда",
-    "addSlotHint": "Добавить задачу"
+    "addSlotHint": "Добавить задачу",
+    "resultSuccess": "Успешно",
+    "resultFail": "Провал"
   },
   "projectsPage": {
     "empty": "Проектов пока нет — создай на странице Данные.",
