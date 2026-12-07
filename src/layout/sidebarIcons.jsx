@@ -128,6 +128,16 @@ export function SideIconNotes(props) {
   )
 }
 
+// Главная — house
+export function SideIconHome(props) {
+  return (
+    <Glyph {...props}>
+      <path {...fillProps} d="M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5H15v-6h-6v6H5.5A1.5 1.5 0 0 1 4 19z" />
+      <path d="M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5H15v-6h-6v6H5.5A1.5 1.5 0 0 1 4 19z" />
+    </Glyph>
+  )
+}
+
 // Настройки — gear
 export function SideIconSettings(props) {
   return (

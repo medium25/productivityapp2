@@ -3,6 +3,7 @@
     "name": "Productivity"
   },
   "nav": {
+    "home": "Home",
     "settings": "Settings",
     "openSidebar": "Show menu",
     "collapseSidebar": "Collapse menu",

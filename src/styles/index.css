@@ -10939,6 +10939,63 @@ body.kb-open .install-hint { display: none; }
    Everything below is phone-only; on wide screens these pieces stay hidden. */
 .mnav, .mquick, .topbar__m { display: none; }
 
+/* Home screen (MobileHome.jsx): phone and wide screens share these rules. */
+.mhome { max-width: 560px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+.mhome__hello h1 { margin: 6px 0 0; font-size: 30px; font-weight: 800; letter-spacing: -0.4px; color: var(--text); }
+.mhome__hello p { margin: 2px 0 0; font-size: 15px; color: var(--text-muted); font-weight: 600; }
+.mhome__hello p::first-letter { text-transform: uppercase; }
+.mhome-today {
+  display: flex; align-items: center; gap: 14px;
+  padding: 14px 16px; border-radius: 22px;
+  background: var(--accent); color: #fff; text-decoration: none;
+  box-shadow: 0 5px 0 color-mix(in srgb, var(--accent) 72%, #000);
+  -webkit-tap-highlight-color: transparent;
+}
+.mhome-today:active { transform: translateY(3px); box-shadow: 0 2px 0 color-mix(in srgb, var(--accent) 72%, #000); }
+.mhome-ring { position: relative; width: 56px; height: 56px; flex: none; }
+.mhome-ring svg { transform: rotate(-90deg); display: block; }
+.mhome-ring circle { fill: none; stroke-width: 6; }
+.mhome-ring__track { stroke: rgba(255, 255, 255, 0.28); }
+.mhome-ring__fill { stroke: #fff; stroke-linecap: round; transition: stroke-dasharray 0.4s; }
+.mhome-ring__num { position: absolute; inset: 0; display: grid; place-items: center; font-size: 14px; font-weight: 800; }
+.mhome-today__text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.mhome-today__text b { font-size: 19px; font-weight: 800; }
+.mhome-today__text small { font-size: 14px; opacity: 0.92; font-weight: 600; }
+.mhome-today__go { font-size: 30px; line-height: 1; opacity: 0.8; }
+.mhome-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.mhome-tile {
+  min-height: 96px; padding: 12px;
+  display: flex; flex-direction: column; align-items: flex-start; gap: 6px;
+  border: 1px solid var(--border); border-radius: 18px;
+  background: var(--surface); color: var(--text); text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.08s;
+}
+.mhome-tile:active { transform: scale(0.97); }
+.mhome-tile__ic { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 12px; background: var(--h); color: #fff; }
+.mhome-tile__ic svg { width: 21px; height: 21px; }
+.mhome-tile__name { font-size: 16px; font-weight: 800; line-height: 1.2; }
+.mhome-tile__meta { font-size: 12.5px; color: var(--text-muted); font-weight: 600; margin-top: -3px; }
+
+/* Wide screens (the Mac app): the same tiles, roomier, as the start page. */
+@media (min-width: 721px) {
+  .mhome { max-width: 1040px; padding: 8px 8px 40px; gap: 22px; }
+  .mhome__hello h1 { font-size: 38px; }
+  .mhome__hello p { font-size: 17px; }
+  .mhome-today { padding: 20px 26px; border-radius: 26px; gap: 20px; }
+  .mhome-ring, .mhome-ring svg { width: 72px; height: 72px; }
+  .mhome-today__text b { font-size: 24px; }
+  .mhome-today__text small { font-size: 16px; }
+  .mhome-grid { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; }
+  .mhome-tile { min-height: 150px; padding: 20px; gap: 10px; border-radius: 22px; transition: transform 0.12s; }
+  .mhome-tile:hover { transform: translateY(-3px); }
+  .mhome-tile__ic { width: 48px; height: 48px; border-radius: 15px; }
+  .mhome-tile__ic svg { width: 26px; height: 26px; }
+  .mhome-tile__name { font-size: 19px; margin-top: auto; }
+  .mhome-tile__meta { font-size: 14px; margin-top: -6px; }
+}
+
+
 @media (max-width: 720px) {
   /* The sidebar's job (getting around) moves to the home screen + bottom bar. */
   .sidebar { display: none; }
@@ -11054,43 +11111,6 @@ body.kb-open .install-hint { display: none; }
     animation: mtoast-in 0.2s ease-out;
   }
 
-  /* Home screen. */
-  .mhome { max-width: 560px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
-  .mhome__hello h1 { margin: 6px 0 0; font-size: 30px; font-weight: 800; letter-spacing: -0.4px; color: var(--text); }
-  .mhome__hello p { margin: 2px 0 0; font-size: 15px; color: var(--text-muted); font-weight: 600; }
-  .mhome__hello p::first-letter { text-transform: uppercase; }
-  .mhome-today {
-    display: flex; align-items: center; gap: 14px;
-    padding: 14px 16px; border-radius: 22px;
-    background: var(--accent); color: #fff; text-decoration: none;
-    box-shadow: 0 5px 0 color-mix(in srgb, var(--accent) 72%, #000);
-    -webkit-tap-highlight-color: transparent;
-  }
-  .mhome-today:active { transform: translateY(3px); box-shadow: 0 2px 0 color-mix(in srgb, var(--accent) 72%, #000); }
-  .mhome-ring { position: relative; width: 56px; height: 56px; flex: none; }
-  .mhome-ring svg { transform: rotate(-90deg); display: block; }
-  .mhome-ring circle { fill: none; stroke-width: 6; }
-  .mhome-ring__track { stroke: rgba(255, 255, 255, 0.28); }
-  .mhome-ring__fill { stroke: #fff; stroke-linecap: round; transition: stroke-dasharray 0.4s; }
-  .mhome-ring__num { position: absolute; inset: 0; display: grid; place-items: center; font-size: 14px; font-weight: 800; }
-  .mhome-today__text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-  .mhome-today__text b { font-size: 19px; font-weight: 800; }
-  .mhome-today__text small { font-size: 14px; opacity: 0.92; font-weight: 600; }
-  .mhome-today__go { font-size: 30px; line-height: 1; opacity: 0.8; }
-  .mhome-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .mhome-tile {
-    min-height: 96px; padding: 12px;
-    display: flex; flex-direction: column; align-items: flex-start; gap: 6px;
-    border: 1px solid var(--border); border-radius: 18px;
-    background: var(--surface); color: var(--text); text-decoration: none;
-    -webkit-tap-highlight-color: transparent;
-    transition: transform 0.08s;
-  }
-  .mhome-tile:active { transform: scale(0.97); }
-  .mhome-tile__ic { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 12px; background: var(--h); color: #fff; }
-  .mhome-tile__ic svg { width: 21px; height: 21px; }
-  .mhome-tile__name { font-size: 16px; font-weight: 800; line-height: 1.2; }
-  .mhome-tile__meta { font-size: 12.5px; color: var(--text-muted); font-weight: 600; margin-top: -3px; }
   /* The header's «‹» replaces the pages' own back pills. */
   .tasks-hub__back .page-back { display: none; }
   .tasks-hub__back:has(> .page-back:only-child) { display: none; }

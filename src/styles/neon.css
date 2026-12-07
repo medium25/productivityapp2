@@ -291,6 +291,11 @@
 :root[data-skin='neon'] .habits-row[data-linked] { --habit-color: var(--hc-dark); }
 
 
+:root[data-skin='neon'] .mhome-today { background: linear-gradient(135deg, #3d8bff, #2550c4); box-shadow: 0 12px 30px -12px rgba(61, 139, 255, 0.75); }
+:root[data-skin='neon'] .mhome-today:active { transform: scale(0.98); box-shadow: 0 6px 18px -10px rgba(61, 139, 255, 0.75); }
+:root[data-skin='neon'] .mhome-tile { background: linear-gradient(180deg, var(--panel2), var(--panel)); border-color: var(--line); }
+:root[data-skin='neon'] .mhome-tile__ic { box-shadow: 0 0 18px -2px color-mix(in srgb, var(--h) 60%, transparent); }
+
 /* Phone home screen + bottom bar (MobileHome.jsx / MobileNav.jsx): neon panels and glows. */
 @media (max-width: 720px) {
   :root[data-skin='neon'] .topbar.topbar--home { background: transparent; }
@@ -299,10 +304,6 @@
   :root[data-skin='neon'] .mnav__tab--on .mnav__ic { background: rgba(43, 255, 136, 0.12); filter: drop-shadow(0 0 6px rgba(43, 255, 136, 0.45)); }
   :root[data-skin='neon'] .mnav__add { background: var(--neon-g); color: #04140a; box-shadow: 0 0 0 1px rgba(43, 255, 136, 0.5), 0 8px 26px -6px rgba(43, 255, 136, 0.6); }
   :root[data-skin='neon'] .mnav__add:active { transform: scale(0.95); box-shadow: 0 0 14px rgba(43, 255, 136, 0.5); }
-  :root[data-skin='neon'] .mhome-today { background: linear-gradient(135deg, #3d8bff, #2550c4); box-shadow: 0 12px 30px -12px rgba(61, 139, 255, 0.75); }
-  :root[data-skin='neon'] .mhome-today:active { transform: scale(0.98); box-shadow: 0 6px 18px -10px rgba(61, 139, 255, 0.75); }
-  :root[data-skin='neon'] .mhome-tile { background: linear-gradient(180deg, var(--panel2), var(--panel)); border-color: var(--line); }
-  :root[data-skin='neon'] .mhome-tile__ic { box-shadow: 0 0 18px -2px color-mix(in srgb, var(--h) 60%, transparent); }
   :root[data-skin='neon'] .mquick__sheet { background: var(--panel); border-top: 1px solid var(--line2); }
   :root[data-skin='neon'] .mquick__input { background: #070a10; }
 }

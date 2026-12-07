@@ -3,6 +3,7 @@
     "name": "Продуктивность"
   },
   "nav": {
+    "home": "Главная",
     "settings": "Настройки",
     "openSidebar": "Показать меню",
     "collapseSidebar": "Свернуть меню",

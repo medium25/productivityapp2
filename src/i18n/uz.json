@@ -3,6 +3,7 @@
     "name": "Samaradorlik"
   },
   "nav": {
+    "home": "Bosh sahifa",
     "settings": "Sozlamalar",
     "openSidebar": "Menyuni ko'rsatish",
     "collapseSidebar": "Menyuni yig'ish",

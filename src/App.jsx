@@ -152,8 +152,8 @@ export default function App() {
     <HashRouter>
       <Routes>
         <Route element={<Layout />}>
-          {/* A phone opens on the home screen (see mobile/MobileHome.jsx). */}
-          <Route index element={<Navigate to={matchMedia('(max-width: 720px)').matches ? '/home' : '/focus'} replace />} />
+          {/* The app opens on the tile home screen (see mobile/MobileHome.jsx). */}
+          <Route index element={<Navigate to="/home" replace />} />
           {pageRoutes}
         </Route>
       </Routes>

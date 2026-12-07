@@ -6,7 +6,7 @@ import { useSettingsStore } from '../store/useSettingsStore'
 import { useCustomSectionsStore } from '../store/useCustomSectionsStore'
 import { useDragReorder } from '../features/tasks/useDragReorder'
 import { IconTasks } from '../icons/Icons'
-import { SIDEBAR_ICONS, SideIconSettings } from './sidebarIcons'
+import { SIDEBAR_ICONS, SideIconSettings, SideIconHome } from './sidebarIcons'
 import { useNavSections, ALSO_ACTIVE, SECTION_HUE } from './useNavSections'
 
 
@@ -175,6 +175,13 @@ export default function Sidebar() {
   return (
     <aside className="sidebar">
       <nav className="sidebar__nav">
+        {/* Back to the tile home screen (the app's start page). */}
+        <div className="sidebar__custom-row">
+          <NavLink to="/home" className={({ isActive }) => 'sidebar__link sidebar__link--hue' + (isActive ? ' active' : '')} style={{ '--h': '#58cc02' }}>
+            <span className="sidebar__ic"><SideIconHome className="sidebar__icon" /></span>
+            <span className="sidebar__label">{t('nav.home')}</span>
+          </NavLink>
+        </div>
         {/* No more group-label headers (per user request) and no Inbox row
             (per user request — its /inbox route still works, just nothing
             links to it from here anymore). Projects isn't a sidebar
