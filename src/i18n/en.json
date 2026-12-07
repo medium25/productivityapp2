@@ -960,6 +960,7 @@
     "custom": "Your minutes",
     "start": "Start",
     "plus5": "+5 min",
-    "reset": "Reset"
+    "reset": "Reset",
+    "timeUp": "Time!"
   }
 }

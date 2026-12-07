@@ -10984,7 +10984,10 @@ body.kb-open .install-hint { display: none; }
 
 /* Wide screens (the Mac app): the same tiles, roomier, as the start page. */
 @media (min-width: 721px) {
-  .mhome { max-width: 1040px; padding: 8px 8px 40px; gap: 22px; }
+  /* The home screen fills the whole window: full width, and the tiles share the full height. */
+  .page-content:has(> .mhome) { max-width: none; padding: 20px 28px 28px; }
+  .mhome { max-width: none; width: 100%; min-height: calc(100dvh - var(--topbar-height) - 48px); padding: 0; gap: 20px; }
+  .mhome-grid { flex: 1 1 auto; grid-auto-rows: minmax(104px, 1fr); }
   .mhome__hello h1 { font-size: 38px; }
   .mhome__hello p { font-size: 17px; }
   .mhome-today { padding: 20px 26px; border-radius: 26px; gap: 20px; }
@@ -11192,26 +11195,32 @@ body.kb-open .install-hint { display: none; }
 /* Wide screens: no greeting on the home screen (the header carries the timer and the split button only). */
 @media (min-width: 721px) { .mhome__hello { display: none; } }
 
-/* Header timer — before the split-window button (wide screens). */
+/* Header timer — before the split-window button (wide screens). Empty: a plain square button. Counting: a wide
+   plate with the time and a thin strip along its bottom that shrinks as the time passes. Finished: the plate
+   flashes yellow and red and says «Время!». */
 .htimer { display: none; position: relative; }
 @media (min-width: 721px) {
   .htimer { display: inline-flex; margin-right: 10px; }
   .htimer__btn {
-    display: inline-flex; align-items: center; gap: 8px; height: 51px; min-width: 51px; padding: 0 14px;
+    display: inline-flex; align-items: center; gap: 10px; height: 51px; width: 51px; padding: 0;
     justify-content: center; border-radius: 15px; border: 1px solid var(--border); background: var(--surface);
-    color: var(--text-muted); cursor: pointer; font: inherit;
+    color: var(--text-muted); cursor: pointer; font: inherit; position: relative; overflow: hidden;
   }
   .htimer__btn:hover { color: var(--text); border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); }
-  .htimer__btn svg { width: 30px; height: 30px; }
-  .htimer__btn--run { color: var(--accent); border-color: var(--accent); }
+  .htimer__btn svg { width: 28px; height: 28px; flex: none; }
+  .htimer__btn--bar { width: auto; padding: 0 20px; }
   .htimer__time { font-size: 22px; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -0.2px; }
-  .htimer__btn--done { color: #fff; border-color: var(--danger); background: var(--danger); animation: htimer-blink 0.8s ease-in-out infinite; }
+  .htimer__btn--run { color: var(--text); border-color: var(--accent); }
+  .htimer__strip { position: absolute; left: 0; bottom: 0; height: 5px; width: calc((100 - var(--p)) * 1%); background: var(--accent); transition: width 0.3s linear; }
+  .htimer__btn--done { color: #2b2000; border-color: transparent; animation: htimer-flash 0.7s ease-in-out infinite alternate; }
+  .htimer__btn--done svg { animation: htimer-wiggle 0.9s ease-in-out infinite; transform-origin: 50% 10%; }
 }
-@keyframes htimer-blink {
-  0%, 100% { opacity: 1; transform: scale(1); box-shadow: 0 0 0 0 color-mix(in srgb, var(--danger) 55%, transparent); }
-  50% { opacity: 0.35; transform: scale(1.06); box-shadow: 0 0 0 10px color-mix(in srgb, var(--danger) 0%, transparent); }
+@keyframes htimer-flash { from { background: #ffc800; color: #2b2000; } to { background: var(--danger); color: #fff; } }
+@keyframes htimer-wiggle {
+  0%, 100% { transform: rotate(0); } 15% { transform: rotate(18deg); } 30% { transform: rotate(-16deg); }
+  45% { transform: rotate(12deg); } 60% { transform: rotate(-10deg); } 75% { transform: rotate(0); }
 }
-@media (prefers-reduced-motion: reduce) { .htimer__btn--done { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .htimer__btn--done, .htimer__btn--done svg { animation: none; } }
 .htimer__pop {
   position: absolute; right: 0; top: calc(100% + 10px); z-index: 80; width: 280px;
   display: flex; flex-direction: column; gap: 12px; padding: 16px;

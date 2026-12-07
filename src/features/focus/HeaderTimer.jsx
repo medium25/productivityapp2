@@ -37,6 +37,12 @@ function beep() {
   } catch { /* no audio available */ }
 }
 
+const BellIcon = () => (
+  <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M6 9a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7M10 20a2 2 0 0 0 4 0" />
+  </svg>
+)
+
 const TimerIcon = () => (
   <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
     <circle cx="12" cy="13.5" r="7.5" />
@@ -48,6 +54,7 @@ export default function HeaderTimer() {
   const { t } = useTranslation()
   const endsAt = useQuickTimerStore((s) => s.endsAt)
   const finished = useQuickTimerStore((s) => s.finished)
+  const totalSec = useQuickTimerStore((s) => s.totalSec)
   const start = useQuickTimerStore((s) => s.start)
   const addMinutes = useQuickTimerStore((s) => s.addMinutes)
   const markFinished = useQuickTimerStore((s) => s.markFinished)
@@ -104,19 +111,27 @@ export default function HeaderTimer() {
 
   const remaining = running ? (endsAt - now) / 1000 : 0
   const label = finished ? t('headerTimer.done') : t('headerTimer.title')
+  // The ring shows what is left: `--p` is the share already spent.
+  const spent = finished ? 100 : totalSec > 0 ? Math.min(100, Math.max(0, (1 - remaining / totalSec) * 100)) : 0
+  const active = running || finished
 
   return (
     <span className="htimer" ref={ref}>
+      {/* Empty: a plain square button with the timer icon. Counting: a wide plate with the time and a thin
+          strip along the bottom that shrinks as time passes. Finished: the plate flashes yellow ↔ red and
+          says «Время!» until you press it. */}
       <button
         type="button"
-        className={'htimer__btn' + (running ? ' htimer__btn--run' : '') + (finished ? ' htimer__btn--done' : '')}
+        className={active ? 'htimer__btn htimer__btn--bar' + (finished ? ' htimer__btn--done' : ' htimer__btn--run') : 'htimer__btn'}
         onClick={onMain}
         title={label}
         aria-label={label}
         aria-expanded={open}
+        style={active ? { '--p': spent } : undefined}
       >
-        <TimerIcon />
-        {(running || finished) && <span className="htimer__time">{finished ? '0:00' : fmt(remaining)}</span>}
+        {finished ? <BellIcon /> : <TimerIcon />}
+        {active && <span className="htimer__time">{finished ? t('headerTimer.timeUp') : fmt(remaining)}</span>}
+        {running && <i className="htimer__strip" aria-hidden="true" />}
       </button>
       {open && (
         <div className="htimer__pop" role="dialog" aria-label={t('headerTimer.title')}>

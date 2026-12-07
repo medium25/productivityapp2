@@ -942,6 +942,7 @@
     "custom": "Daqiqa kiriting",
     "start": "Boshlash",
     "plus5": "+5 daq",
-    "reset": "Tozalash"
+    "reset": "Tozalash",
+    "timeUp": "Vaqt!"
   }
 }
