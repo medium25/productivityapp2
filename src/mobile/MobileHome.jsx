@@ -14,6 +14,7 @@ import { buildTodayRows } from '../features/tasks/todayRows'
 import { todayISO } from '../features/tasks/taskLogic'
 import { useNavSections, SECTION_HUE, EXTRA_HUES } from '../layout/useNavSections'
 import { preloadRoute } from '../layout/pageRoutes'
+import { greetingKey } from './greeting'
 
 // Phone home screen (web version, picked by the user as variant 2): a «Мой день»
 // card with the day's progress, then a tile for every section in the sidebar's
@@ -22,13 +23,6 @@ import { preloadRoute } from '../layout/pageRoutes'
 // The same rows the «Задачи» page lists (see RazborHubPage.jsx).
 const isTasksListRow = (x) => x.status === 'active' && x.createdIn !== 'myday'
   && !(x.recurrence && x.recurrence !== 'none' && x.stage !== 'tasks')
-
-function greetingKey(hour) {
-  if (hour < 5) return 'mobile.greetNight'
-  if (hour < 12) return 'mobile.greetMorning'
-  if (hour < 18) return 'mobile.greetDay'
-  return 'mobile.greetEvening'
-}
 
 function DayRing({ done, total }) {
   const pct = total ? done / total : 0

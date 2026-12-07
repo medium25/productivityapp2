@@ -11189,3 +11189,13 @@ body.kb-open .install-hint { display: none; }
   .topbar__split-btn svg { width: 30px; height: 30px; }
 }
 
+/* Wide screens: the greeting and the date sit in the header, level with the split-window button
+   (on a phone the home screen keeps its own greeting header). */
+.topbar__hello { display: none; }
+@media (min-width: 721px) {
+  .mhome__hello { display: none; }
+  .topbar__hello { display: flex; flex-direction: column; justify-content: center; flex: 1; min-width: 0; gap: 1px; }
+  .topbar__hello b { font-size: 26px; font-weight: 900; line-height: 1.1; letter-spacing: -0.3px; color: var(--text); }
+  .topbar__hello small { font-size: 14px; font-weight: 600; line-height: 1.2; color: var(--text-muted); }
+  .topbar__hello small::first-letter { text-transform: uppercase; }
+}
