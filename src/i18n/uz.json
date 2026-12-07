@@ -944,5 +944,23 @@
     "plus5": "+5 daq",
     "reset": "Tozalash",
     "timeUp": "Vaqt!"
+  },
+  "praise": {
+    "hm": "{{h}} soat {{m}} daq",
+    "h": "{{h}} soat",
+    "m": "{{m}} daq",
+    "days_other": "{{count}} kun",
+    "timer": "Kecha taymer bilan {{time}} ishladingiz",
+    "timerLong": "Kecha taymer bilan {{time}} ishladingiz — ajoyib e'tibor",
+    "tasks_other": "Kecha {{count}} ta vazifani bajardingiz",
+    "tasksMany_other": "Kecha {{count}} ta vazifani bajardingiz — samarali kun",
+    "habitsAll": "Kecha barcha odatlarni bajardingiz",
+    "streak": "«{{name}}» odatida ketma-ket {{days}}",
+    "quran": "Kecha {{time}} Qur'on tingladingiz",
+    "insights_other": "Kecha {{count}} ta insight yozdingiz",
+    "diary_other": "Kecha kundalikka {{count}} ta yozuv qildingiz",
+    "workout": "Kecha mashq qildingiz — davom eting",
+    "run": "Kecha {{km}} km yugurdingiz",
+    "week_other": "Bu hafta {{count}} ta vazifani bajardingiz"
   }
 }

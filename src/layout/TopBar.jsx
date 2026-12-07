@@ -5,6 +5,7 @@ import { useSplitViewStore } from '../store/useSplitViewStore'
 import FloatingTimerWidget from '../features/focus/FloatingTimerWidget'
 import VoiceRecorderWidget from '../features/tasks/VoiceRecorderWidget'
 import HeaderTimer from '../features/focus/HeaderTimer'
+import HomeBanner from '../features/home/HomeBanner'
 import { SECTIONS, getSectionTitle } from '../constants/sections'
 import { useSettingsStore } from '../store/useSettingsStore'
 import { useCustomSectionsStore } from '../store/useCustomSectionsStore'
@@ -103,6 +104,7 @@ export default function TopBar() {
           <PageTitle title={title} rename={rename} />
         </div>
       )}
+      {home && <HomeBanner />}
       <div className="topbar__timer-slot">
         <FloatingTimerWidget />
         <VoiceRecorderWidget />

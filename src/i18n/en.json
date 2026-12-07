@@ -962,5 +962,29 @@
     "plus5": "+5 min",
     "reset": "Reset",
     "timeUp": "Time!"
+  },
+  "praise": {
+    "hm": "{{h}} h {{m}} min",
+    "h": "{{h}} h",
+    "m": "{{m}} min",
+    "days_one": "{{count}} day",
+    "days_other": "{{count}} days",
+    "timer": "Yesterday you worked with the timer for {{time}}",
+    "timerLong": "Yesterday you worked with the timer for {{time}} — great focus",
+    "tasks_one": "Yesterday you finished {{count}} task",
+    "tasks_other": "Yesterday you finished {{count}} tasks",
+    "tasksMany_one": "Yesterday you finished {{count}} task — a productive day",
+    "tasksMany_other": "Yesterday you finished {{count}} tasks — a productive day",
+    "habitsAll": "Yesterday you did all your habits",
+    "streak": "You are on {{days}} in a row with the habit «{{name}}»",
+    "quran": "Yesterday you listened to the Quran for {{time}}",
+    "insights_one": "Yesterday you noted {{count}} insight",
+    "insights_other": "Yesterday you noted {{count}} insights",
+    "diary_one": "Yesterday you wrote {{count}} diary entry",
+    "diary_other": "Yesterday you wrote {{count}} diary entries",
+    "workout": "Yesterday you worked out — keep it up",
+    "run": "Yesterday you ran {{km}} km",
+    "week_one": "This week you finished {{count}} task",
+    "week_other": "This week you finished {{count}} tasks"
   }
 }
