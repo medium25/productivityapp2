@@ -104,11 +104,11 @@ export default function TopBar() {
           <PageTitle title={title} rename={rename} />
         </div>
       )}
-      {home && <HomeClock />}
       <div className="topbar__timer-slot">
         <FloatingTimerWidget />
         <VoiceRecorderWidget />
       </div>
+      {home && <HomeClock />}
       <HeaderTimer />
       <button
         type="button"

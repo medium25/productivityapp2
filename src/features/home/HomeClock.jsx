@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
-// Today's date and the time, ticking every second — the line in the home screen's header (wide screens).
+// The time, ticking every second — a button-sized plate in the home screen's header, next to the timer (wide screens).
 export default function HomeClock() {
   const { i18n } = useTranslation()
   const [now, setNow] = useState(() => new Date())
@@ -15,13 +15,6 @@ export default function HomeClock() {
     tick()
     return () => clearTimeout(timer)
   }, [])
-  const lang = i18n.language || 'ru'
-  const date = now.toLocaleDateString(lang, { weekday: 'long', day: 'numeric', month: 'long' })
-  const time = now.toLocaleTimeString(lang, { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false })
-  return (
-    <div className="hclock" aria-label={`${date}, ${time}`}>
-      <span className="hclock__date">{date}</span>
-      <b className="hclock__time">{time}</b>
-    </div>
-  )
+  const time = now.toLocaleTimeString(i18n.language || 'ru', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false })
+  return <div className="hclock" aria-label={time}>{time}</div>
 }

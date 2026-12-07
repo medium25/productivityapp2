@@ -11268,11 +11268,12 @@ body.kb-open .install-hint { display: none; }
 .split-tile:hover { border-color: var(--h); }
 @media (max-width: 720px) { .split-tray { display: none; } }
 
-/* Home header: today's date and the time, live (wide screens). */
+/* Home header: the time, live, as a plate the size of the other header buttons (wide screens). */
 .hclock { display: none; }
 @media (min-width: 721px) {
-  .hclock { display: flex; align-items: baseline; gap: 14px; flex: 1; min-width: 0; padding-right: 16px; }
-  .hclock__date { font-size: 19px; font-weight: 700; color: var(--text-muted); white-space: nowrap; }
-  .hclock__date::first-letter { text-transform: uppercase; }
-  .hclock__time { font-size: 30px; font-weight: 900; letter-spacing: 0.5px; color: var(--text); font-variant-numeric: tabular-nums; }
+  .hclock {
+    display: inline-flex; align-items: center; justify-content: center; height: 51px; padding: 0 18px; margin-right: 10px;
+    border-radius: 15px; border: 1px solid var(--border); background: var(--surface); color: var(--text);
+    font-size: 22px; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: 0.3px;
+  }
 }
