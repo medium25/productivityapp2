@@ -296,6 +296,13 @@
 :root[data-skin='neon'] .mhome-tile { background: linear-gradient(180deg, var(--panel2), var(--panel)); border-color: var(--line); }
 :root[data-skin='neon'] .mhome-tile__ic { box-shadow: 0 0 18px -2px color-mix(in srgb, var(--h) 60%, transparent); }
 
+/* «Мой день» on wide screens: a dark panel like the tiles. */
+@media (min-width: 721px) {
+  :root[data-skin='neon'] .mhome-today { background: linear-gradient(180deg, var(--panel2), var(--panel)); color: var(--text); border: 1px solid var(--line); box-shadow: none; }
+  :root[data-skin='neon'] .mhome-today:active { transform: none; box-shadow: none; }
+  :root[data-skin='neon'] .mhome-today__go { color: #3d8bff; }
+}
+
 /* Home header on every width. */
 :root[data-skin='neon'] .topbar.topbar--home { background: transparent; }
 

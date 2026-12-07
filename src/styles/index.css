@@ -10962,6 +10962,8 @@ body.kb-open .install-hint { display: none; }
 .mhome-today__text b { font-size: 19px; font-weight: 800; }
 .mhome-today__text small { font-size: 14px; opacity: 0.92; font-weight: 600; }
 .mhome-today__go { font-size: 30px; line-height: 1; opacity: 0.8; }
+.mhome-today__head { display: contents; }
+.mhome-today__count, .mhome-today__bar { display: none; }
 .mhome-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
 @media (min-width: 560px) { .mhome-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 /* A tile: a plain coloured square (no glyph) with the name and the count to its right. */
@@ -10978,6 +10980,7 @@ body.kb-open .install-hint { display: none; }
 .mhome-tile__body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .mhome-tile__name { font-size: 17px; font-weight: 800; line-height: 1.2; overflow-wrap: anywhere; }
 .mhome-tile__meta { font-size: 13px; color: var(--text-muted); font-weight: 600; }
+.mhome-tile__input { width: 100%; min-width: 0; box-sizing: border-box; padding: 4px 8px; border: 2px solid var(--accent); border-radius: 10px; background: var(--surface); color: var(--text); font: inherit; font-size: 17px; font-weight: 800; outline: none; }
 
 /* Wide screens (the Mac app): the same tiles, roomier, as the start page. */
 @media (min-width: 721px) {
@@ -10988,6 +10991,18 @@ body.kb-open .install-hint { display: none; }
   .mhome-ring, .mhome-ring svg { width: 72px; height: 72px; }
   .mhome-today__text b { font-size: 24px; }
   .mhome-today__text small { font-size: 16px; }
+  /* «Мой день» on wide screens: a calm panel with a progress bar — done = green, left = red. */
+  .mhome-today { background: var(--surface); color: var(--text); border: 1px solid var(--border); box-shadow: none; padding: 18px 26px; }
+  .mhome-today:active { transform: none; box-shadow: none; }
+  .mhome-ring { display: none; }
+  .mhome-today__text { gap: 0; }
+  .mhome-today__head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+  .mhome-today__count { display: inline; font-size: 16px; font-weight: 700; color: var(--text-muted); }
+  .mhome-today__bar { display: block; height: 12px; margin: 12px 0 10px; border-radius: 8px; background: #ff5a67; overflow: hidden; }
+  .mhome-today__bar i { display: block; height: 100%; border-radius: 8px; background: #3ccf6e; transition: width 0.4s; }
+  .mhome-today__bar--empty { background: var(--border); }
+  .mhome-today__text small { opacity: 1; color: var(--text-muted); }
+  .mhome-today__go { color: var(--accent); opacity: 1; }
   .mhome-grid { gap: 16px; }
   .mhome-tile { min-height: 104px; padding: 18px 22px; gap: 18px; border-radius: 22px; transition: transform 0.12s; }
   .mhome-tile:hover { transform: translateY(-3px); }

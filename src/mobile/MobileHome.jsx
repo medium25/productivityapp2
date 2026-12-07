@@ -1,5 +1,5 @@
-import { useMemo } from 'react'
-import { Link } from 'react-router-dom'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { SECTIONS, getSectionTitle } from '../constants/sections'
 import { useSettingsStore } from '../store/useSettingsStore'
@@ -44,12 +44,90 @@ function DayRing({ done, total }) {
   )
 }
 
+// One tile. On wide screens a double click on it renames the section (the same
+// names as the sidebar used to keep: sectionNameOverrides / custom sections); a
+// single click opens it after a short wait so the double click can win.
+const canRename = () => window.matchMedia('(min-width: 721px)').matches
+
+function Tile({ x }) {
+  const { t } = useTranslation()
+  const navigate = useNavigate()
+  const [editing, setEditing] = useState(false)
+  const [value, setValue] = useState(x.name)
+  const timer = useRef(null)
+  const inputRef = useRef(null)
+  useEffect(() => () => clearTimeout(timer.current), [])
+  useEffect(() => { if (editing) inputRef.current?.select() }, [editing])
+
+  const body = (nameNode) => (
+    <>
+      <span className="mhome-tile__ic" aria-hidden="true" />
+      <span className="mhome-tile__body">
+        {nameNode}
+        {x.meta && <span className="mhome-tile__meta">{x.meta}</span>}
+      </span>
+    </>
+  )
+
+  if (editing) {
+    const save = () => { x.onRename(value); setEditing(false) }
+    return (
+      <div className="mhome-tile mhome-tile--editing" style={{ '--h': x.hue }}>
+        {body(
+          <input
+            ref={inputRef}
+            className="mhome-tile__input"
+            value={value}
+            maxLength={30}
+            autoFocus
+            onChange={(e) => setValue(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') save()
+              if (e.key === 'Escape') setEditing(false)
+            }}
+            onBlur={save}
+          />,
+        )}
+      </div>
+    )
+  }
+
+  if (!x.onRename) {
+    return <Link to={x.to} className="mhome-tile" style={{ '--h': x.hue }}>{body(<span className="mhome-tile__name">{x.name}</span>)}</Link>
+  }
+  return (
+    <Link
+      to={x.to}
+      className="mhome-tile"
+      style={{ '--h': x.hue }}
+      title={canRename() ? t('nav.renameSectionHint') : undefined}
+      onClick={(e) => {
+        if (!canRename() || e.metaKey || e.ctrlKey || e.shiftKey) return
+        e.preventDefault()
+        clearTimeout(timer.current)
+        timer.current = setTimeout(() => navigate(x.to), 250)
+      }}
+      onDoubleClick={(e) => {
+        if (!canRename()) return
+        e.preventDefault()
+        clearTimeout(timer.current)
+        setValue(x.name)
+        setEditing(true)
+      }}
+    >
+      {body(<span className="mhome-tile__name">{x.name}</span>)}
+    </Link>
+  )
+}
+
 export default function MobileHome() {
   const { t, i18n } = useTranslation()
   const overrides = useSettingsStore((s) => s.sectionNameOverrides)
   const myDayOn = useSettingsStore((s) => s.enabledSections.myDay !== false)
   const rows = useNavSections()
   const customSections = useCustomSectionsStore((s) => s.sections)
+  const setSectionName = useSettingsStore((s) => s.setSectionName)
+  const renameCustomSection = useCustomSectionsStore((s) => s.renameSection)
   const tasks = useTasksStore((s) => s.tasks)
   const projects = useTasksStore((s) => s.projects)
   const ideaCount = useIdeasStore((s) => s.ideas.length)
@@ -84,8 +162,9 @@ export default function MobileHome() {
       name: getSectionTitle(r.section, overrides, t),
       hue: SECTION_HUE[r.id] || '#9aa3b5',
       meta: meta[r.id],
+      onRename: (name) => setSectionName(r.id, name),
     })),
-    ...customSections.map((s) => ({ key: s.id, to: `/custom/${s.id}`, name: s.name, hue: '#9aa3b5' })),
+    ...customSections.map((s) => ({ key: s.id, to: `/custom/${s.id}`, name: s.name, hue: '#9aa3b5', onRename: (name) => renameCustomSection(s.id, name) })),
     { key: 'settings', to: '/settings', name: t('nav.settings'), hue: SECTION_HUE.settings },
   ]
 
@@ -100,7 +179,14 @@ export default function MobileHome() {
         <Link to={myDay.route} className="mhome-today">
           <DayRing done={doneToday} total={todayRows.length} />
           <span className="mhome-today__text">
-            <b>{getSectionTitle(myDay, overrides, t)}</b>
+            <span className="mhome-today__head">
+              <b>{getSectionTitle(myDay, overrides, t)}</b>
+              <span className="mhome-today__count">{doneToday}/{todayRows.length}</span>
+            </span>
+            {/* Wide screens only (CSS): done = green, what is left = red. */}
+            <span className={'mhome-today__bar' + (todayRows.length === 0 ? ' mhome-today__bar--empty' : '')} aria-hidden="true">
+              <i style={{ width: todayRows.length ? `${(doneToday / todayRows.length) * 100}%` : '0%' }} />
+            </span>
             <small>
               {todayRows.length === 0 ? t('mobile.dayEmpty')
                 : left === 0 ? t('mobile.dayDone')
@@ -112,15 +198,7 @@ export default function MobileHome() {
       )}
 
       <div className="mhome-grid">
-        {tiles.map((x) => (
-          <Link key={x.key} to={x.to} className="mhome-tile" style={{ '--h': x.hue }}>
-            <span className="mhome-tile__ic" aria-hidden="true" />
-            <span className="mhome-tile__body">
-              <span className="mhome-tile__name">{x.name}</span>
-              {x.meta && <span className="mhome-tile__meta">{x.meta}</span>}
-            </span>
-          </Link>
-        ))}
+        {tiles.map((x) => <Tile key={x.key} x={x} />)}
       </div>
     </div>
   )
