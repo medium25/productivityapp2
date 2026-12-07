@@ -32,8 +32,13 @@ function keyboard() {
   const vv = window.visualViewport
   if (!vv) return
   const root = document.documentElement
+  // Written only when it changes: a new value on the root restyles the whole page,
+  // and iOS fires these events many times a second while typing.
+  let last = null
   const update = () => {
-    const kb = Math.max(0, window.innerHeight - vv.height - vv.offsetTop)
+    const kb = Math.round(Math.max(0, window.innerHeight - vv.height - vv.offsetTop))
+    if (kb === last) return
+    last = kb
     root.style.setProperty('--kb', `${kb}px`)
     document.body.classList.toggle('kb-open', kb > 120)
   }

@@ -243,6 +243,41 @@ const IdeaBulb = ({ size = 15 }) => (
   </svg>
 )
 
+// The quick-add row under a list. It keeps its own text, so a key typed here
+// re-renders only this row — not the whole page with every task and idea, which
+// made typing lag badly on a phone. Enter adds and keeps the field open for the next one.
+function AddRow({ onAdd, onClose, placeholder, addLabel, cancelLabel }) {
+  const [draft, setDraft] = useState('')
+  const ref = useRef(null)
+  useEffect(() => { ref.current?.focus() }, [])
+  const submit = () => {
+    const title = cleanTitle(draft)
+    if (!title) return
+    onAdd(title)
+    setDraft('')
+    ref.current?.focus()
+  }
+  return (
+    <div className="timed-row timed-ghost timed-ghost--simple">
+      <span className="timed-row__title">
+        <ChecklistEditor
+          ref={ref}
+          className="timed-ghost__title"
+          value={draft}
+          onChange={setDraft}
+          placeholder={placeholder}
+          onConfirm={submit}
+          onCancel={onClose}
+        />
+      </span>
+      <button type="button" className="timed-ghost__add timed-ghost__add--inline" disabled={!cleanTitle(draft)} onClick={submit}>
+        {addLabel}
+      </button>
+      <button type="button" className="timed-ghost__cancel" onClick={onClose} aria-label={cancelLabel} title={cancelLabel}>×</button>
+    </div>
+  )
+}
+
 export default function TasksListPage() {
   const { t } = useTranslation()
   const tasks = useTasksStore((s) => s.tasks)
@@ -350,8 +385,6 @@ export default function TasksListPage() {
   }, [selecting])
 
   const [adding, setAdding] = useState(false)
-  const [draft, setDraft] = useState('')
-  const draftRef = useRef(null)
 
   // Project pop-up for an existing task (opened from its «+» / project dot).
   const [picker, setPicker] = useState(null) // { task }
@@ -365,31 +398,14 @@ export default function TasksListPage() {
     if (project) pick(project.id)
   }
 
-  useEffect(() => { if (adding) draftRef.current?.focus() }, [adding])
-  // Quick add: Enter creates the task at once (no project) and keeps the field open for the next one.
-  const submitDraft = () => {
-    const title = cleanTitle(draft)
-    if (!title) return
-    addTask({ title, stage: 'tasks', projectId: null, createdIn: 'tasks' })
-    setDraft('')
-    draftRef.current?.focus()
-  }
+  // Quick add (see AddRow): a task made here has no project.
+  const submitDraft = (title) => addTask({ title, stage: 'tasks', projectId: null, createdIn: 'tasks' })
   const closePicker = () => setPicker(null)
-  const finishAdd = () => { setDraft(''); setAdding(false) }
+  const finishAdd = () => setAdding(false)
 
   // «Идеи»: the second list under the tasks — its own quick-add field and drag order.
   const [addingIdea, setAddingIdea] = useState(false)
-  const [ideaDraft, setIdeaDraft] = useState('')
-  const ideaDraftRef = useRef(null)
-  useEffect(() => { if (addingIdea) ideaDraftRef.current?.focus() }, [addingIdea])
-  const submitIdea = () => {
-    const title = cleanTitle(ideaDraft)
-    if (!title) return
-    addIdea(title)
-    setIdeaDraft('')
-    ideaDraftRef.current?.focus()
-  }
-  const finishIdea = () => { setIdeaDraft(''); setAddingIdea(false) }
+  const finishIdea = () => setAddingIdea(false)
   const promoteIdea = (idea) => {
     addTask({ title: idea.title, stage: 'tasks', projectId: null, createdIn: 'tasks' })
     deleteIdea(idea.id)
@@ -489,23 +505,13 @@ export default function TasksListPage() {
                 </div>
               ))}
               {adding ? (
-                <div className="timed-row timed-ghost timed-ghost--simple">
-                  <span className="timed-row__title">
-                    <ChecklistEditor
-                      ref={draftRef}
-                      className="timed-ghost__title"
-                      value={draft}
-                      onChange={setDraft}
-                      placeholder={t('tasks.gtd.inboxQuickAddPlaceholder')}
-                      onConfirm={submitDraft}
-                      onCancel={finishAdd}
-                    />
-                  </span>
-                  <button type="button" className="timed-ghost__add timed-ghost__add--inline" disabled={!cleanTitle(draft)} onClick={submitDraft}>
-                    {t('tasksActivity.addBtn')}
-                  </button>
-                  <button type="button" className="timed-ghost__cancel" onClick={finishAdd} aria-label={t('tasks.cancel')} title={t('tasks.cancel')}>×</button>
-                </div>
+                <AddRow
+                  onAdd={submitDraft}
+                  onClose={finishAdd}
+                  placeholder={t('tasks.gtd.inboxQuickAddPlaceholder')}
+                  addLabel={t('tasksActivity.addBtn')}
+                  cancelLabel={t('tasks.cancel')}
+                />
               ) : (
                 <button type="button" className="timed-add-slot" onClick={() => setAdding(true)}>
                   {t('tasksList.addTask')}
@@ -535,23 +541,13 @@ export default function TasksListPage() {
                 </div>
               ))}
               {addingIdea ? (
-                <div className="timed-row timed-ghost timed-ghost--simple">
-                  <span className="timed-row__title">
-                    <ChecklistEditor
-                      ref={ideaDraftRef}
-                      className="timed-ghost__title"
-                      value={ideaDraft}
-                      onChange={setIdeaDraft}
-                      placeholder={t('tasks.gtd.inboxQuickAddPlaceholder')}
-                      onConfirm={submitIdea}
-                      onCancel={finishIdea}
-                    />
-                  </span>
-                  <button type="button" className="timed-ghost__add timed-ghost__add--inline" disabled={!cleanTitle(ideaDraft)} onClick={submitIdea}>
-                    {t('tasksActivity.addBtn')}
-                  </button>
-                  <button type="button" className="timed-ghost__cancel" onClick={finishIdea} aria-label={t('tasks.cancel')} title={t('tasks.cancel')}>×</button>
-                </div>
+                <AddRow
+                  onAdd={addIdea}
+                  onClose={finishIdea}
+                  placeholder={t('tasks.gtd.inboxQuickAddPlaceholder')}
+                  addLabel={t('tasksActivity.addBtn')}
+                  cancelLabel={t('tasks.cancel')}
+                />
               ) : (
                 <button type="button" className="timed-add-slot" onClick={() => setAddingIdea(true)}>
                   {t('tasksList.addIdea')}
