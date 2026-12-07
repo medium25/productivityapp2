@@ -11238,18 +11238,3 @@ body.kb-open .install-hint { display: none; }
 .htimer__custom input { flex: 1; min-width: 0; height: 38px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font: inherit; }
 .htimer__custom button { height: 38px; padding: 0 14px; border-radius: 12px; border: 0; background: var(--accent); color: var(--accent-contrast, #fff); font-weight: 800; }
 .htimer__custom button:disabled { opacity: 0.4; cursor: default; }
-
-/* Home header: the greeting / yesterday's achievements line (wide screens), fading from one to the next. */
-.hbanner { display: none; }
-@media (min-width: 721px) {
-  .hbanner { display: flex; align-items: center; flex: 1; min-width: 0; padding-right: 16px; }
-  .hbanner__text {
-    font-size: 21px; font-weight: 800; letter-spacing: -0.2px; color: var(--text);
-    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-    animation: hb-in 0.45s var(--spring-ease) both;
-  }
-  .hbanner__text--out { animation: hb-out 0.38s ease-in both; }
-}
-@keyframes hb-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-@keyframes hb-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(-8px); } }
-@media (prefers-reduced-motion: reduce) { .hbanner__text, .hbanner__text--out { animation: none; } }
