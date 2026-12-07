@@ -950,5 +950,16 @@
     "ideaCount_other": "{{count}} ideas",
     "habitCount_one": "{{count}} habit",
     "habitCount_other": "{{count}} habits"
+  },
+  "headerTimer": {
+    "title": "Timer",
+    "done": "Time is up — press to silence",
+    "pick": "How long?",
+    "restart": "Start again",
+    "minShort": "{{n}} min",
+    "custom": "Your minutes",
+    "start": "Start",
+    "plus5": "+5 min",
+    "reset": "Reset"
   }
 }

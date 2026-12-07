@@ -932,5 +932,16 @@
     "ideaCount_other": "{{count}} ta g‘oya",
     "habitCount_one": "{{count}} ta odat",
     "habitCount_other": "{{count}} ta odat"
+  },
+  "headerTimer": {
+    "title": "Taymer",
+    "done": "Vaqt tugadi — o'chirish uchun bosing",
+    "pick": "Necha daqiqaga?",
+    "restart": "Qaytadan boshlash",
+    "minShort": "{{n}} daq",
+    "custom": "Daqiqa kiriting",
+    "start": "Boshlash",
+    "plus5": "+5 daq",
+    "reset": "Tozalash"
   }
 }

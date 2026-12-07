@@ -4,9 +4,9 @@ import { useTranslation } from 'react-i18next'
 import { useSplitViewStore } from '../store/useSplitViewStore'
 import FloatingTimerWidget from '../features/focus/FloatingTimerWidget'
 import VoiceRecorderWidget from '../features/tasks/VoiceRecorderWidget'
+import HeaderTimer from '../features/focus/HeaderTimer'
 import { SECTIONS, getSectionTitle } from '../constants/sections'
 import { useSettingsStore } from '../store/useSettingsStore'
-import { greetingKey } from '../mobile/greeting'
 import { useCustomSectionsStore } from '../store/useCustomSectionsStore'
 
 // Where «‹» goes on a phone: a page opened from a hub goes back to that hub,
@@ -41,19 +41,6 @@ function usePageTitle(pathname) {
     .sort((a, b) => b.route.length - a.route.length)[0]
   if (!hit) return { title: '' }
   return { title: getSectionTitle(hit, overrides, t), rename: pathname === hit.route ? (name) => setSectionName(hit.id, name) : undefined }
-}
-
-// The greeting and today's date in the header of the home screen (wide screens; on a phone the home
-// screen shows them in its own header).
-function TopHello() {
-  const { t, i18n } = useTranslation()
-  const now = new Date()
-  return (
-    <div className="topbar__hello">
-      <b>{t(greetingKey(now.getHours()))}</b>
-      <small>{now.toLocaleDateString(i18n.language, { weekday: 'long', day: 'numeric', month: 'long' })}</small>
-    </div>
-  )
 }
 
 // The title of the page; on a wide screen a double click turns it into a field to rename the section.
@@ -116,11 +103,11 @@ export default function TopBar() {
           <PageTitle title={title} rename={rename} />
         </div>
       )}
-      {home && <TopHello />}
       <div className="topbar__timer-slot">
         <FloatingTimerWidget />
         <VoiceRecorderWidget />
       </div>
+      <HeaderTimer />
       <button
         type="button"
         className={'topbar__split-btn' + (splitOpen ? ' topbar__split-btn--on' : '')}

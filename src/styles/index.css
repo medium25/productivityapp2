@@ -11189,13 +11189,43 @@ body.kb-open .install-hint { display: none; }
   .topbar__split-btn svg { width: 30px; height: 30px; }
 }
 
-/* Wide screens: the greeting and the date sit in the header, level with the split-window button
-   (on a phone the home screen keeps its own greeting header). */
-.topbar__hello { display: none; }
+/* Wide screens: no greeting on the home screen (the header carries the timer and the split button only). */
+@media (min-width: 721px) { .mhome__hello { display: none; } }
+
+/* Header timer — before the split-window button (wide screens). */
+.htimer { display: none; position: relative; }
 @media (min-width: 721px) {
-  .mhome__hello { display: none; }
-  .topbar__hello { display: flex; flex-direction: column; justify-content: center; flex: 1; min-width: 0; gap: 1px; }
-  .topbar__hello b { font-size: 26px; font-weight: 900; line-height: 1.1; letter-spacing: -0.3px; color: var(--text); }
-  .topbar__hello small { font-size: 14px; font-weight: 600; line-height: 1.2; color: var(--text-muted); }
-  .topbar__hello small::first-letter { text-transform: uppercase; }
+  .htimer { display: inline-flex; margin-right: 10px; }
+  .htimer__btn {
+    display: inline-flex; align-items: center; gap: 8px; height: 51px; min-width: 51px; padding: 0 14px;
+    justify-content: center; border-radius: 15px; border: 1px solid var(--border); background: var(--surface);
+    color: var(--text-muted); cursor: pointer; font: inherit;
+  }
+  .htimer__btn:hover { color: var(--text); border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); }
+  .htimer__btn svg { width: 30px; height: 30px; }
+  .htimer__btn--run { color: var(--accent); border-color: var(--accent); }
+  .htimer__time { font-size: 22px; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -0.2px; }
+  .htimer__btn--done { color: #fff; border-color: var(--danger); background: var(--danger); animation: htimer-blink 0.8s ease-in-out infinite; }
 }
+@keyframes htimer-blink {
+  0%, 100% { opacity: 1; transform: scale(1); box-shadow: 0 0 0 0 color-mix(in srgb, var(--danger) 55%, transparent); }
+  50% { opacity: 0.35; transform: scale(1.06); box-shadow: 0 0 0 10px color-mix(in srgb, var(--danger) 0%, transparent); }
+}
+@media (prefers-reduced-motion: reduce) { .htimer__btn--done { animation: none; } }
+.htimer__pop {
+  position: absolute; right: 0; top: calc(100% + 10px); z-index: 80; width: 280px;
+  display: flex; flex-direction: column; gap: 12px; padding: 16px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 18px; box-shadow: 0 14px 36px rgba(0, 0, 0, 0.35);
+}
+.htimer__label { font-size: 0.78rem; font-weight: 700; color: var(--text-muted); }
+.htimer__now { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.htimer__now b { font-size: 1.7rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.htimer__now span { display: flex; gap: 6px; }
+.htimer__pop button { font: inherit; cursor: pointer; }
+.htimer__presets { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.htimer__presets button, .htimer__now button { height: 38px; padding: 0 10px; border-radius: 12px; border: 1px solid var(--border); background: var(--control-bg); color: var(--text); font-weight: 700; font-size: 0.86rem; }
+.htimer__presets button:hover, .htimer__now button:hover { border-color: var(--accent); color: var(--accent); }
+.htimer__custom { display: flex; gap: 8px; }
+.htimer__custom input { flex: 1; min-width: 0; height: 38px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font: inherit; }
+.htimer__custom button { height: 38px; padding: 0 14px; border-radius: 12px; border: 0; background: var(--accent); color: var(--accent-contrast, #fff); font-weight: 800; }
+.htimer__custom button:disabled { opacity: 0.4; cursor: default; }

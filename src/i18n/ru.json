@@ -978,5 +978,16 @@
     "habitCount_few": "{{count}} привычки",
     "habitCount_many": "{{count}} привычек",
     "habitCount_other": "{{count}} привычек"
+  },
+  "headerTimer": {
+    "title": "Таймер",
+    "done": "Время вышло — нажми, чтобы выключить",
+    "pick": "На сколько поставить?",
+    "restart": "Поставить заново",
+    "minShort": "{{n}} мин",
+    "custom": "Свои минуты",
+    "start": "Старт",
+    "plus5": "+5 мин",
+    "reset": "Сбросить"
   }
 }
