@@ -27,9 +27,9 @@ const DRAG_TARGET_SECTION_IDS = ['inbox', 'sometime']
 // Each top-level section has its own colour for the round icon (per user
 // pick, variant E) — the active row fills the circle with it.
 export const SECTION_HUE = {
-  myFocus: '#5b8def',
+  myFocus: '#9ccc3c',
   referenceInfo: '#e0564a',
-  tokovinin: '#6c7bd6',
+  tokovinin: '#9b6bdc',
   myDay: '#f0a23a',
   tasksList: '#3d8bff',
   razbor: '#3d8bff',
@@ -38,9 +38,12 @@ export const SECTION_HUE = {
   habits: '#ee7b52',
   sport: '#3fbf86',
   finance: '#35b6c9',
-  qaydlar: '#9aa3b5',
-  settings: '#9aa3b5',
+  qaydlar: '#b08968',
+  settings: '#8a96ab',
 }
+
+// Spare colours for user-made sections, so no two home tiles share a colour.
+export const EXTRA_HUES = ['#e0564a', '#1f9d8f', '#3b4cca', '#c04fd8', '#d98a2b']
 
 // Rows: [{ id, section, dropSectionKey? }], in the saved sidebarOrder.
 export function useNavSections() {

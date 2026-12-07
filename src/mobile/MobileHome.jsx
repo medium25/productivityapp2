@@ -12,7 +12,7 @@ import { useReferenceInfoStore } from '../store/useReferenceInfoStore'
 import { useCustomSectionsStore } from '../store/useCustomSectionsStore'
 import { buildTodayRows } from '../features/tasks/todayRows'
 import { todayISO } from '../features/tasks/taskLogic'
-import { useNavSections, SECTION_HUE } from '../layout/useNavSections'
+import { useNavSections, SECTION_HUE, EXTRA_HUES } from '../layout/useNavSections'
 
 // Phone home screen (web version, picked by the user as variant 2): a «Мой день»
 // card with the day's progress, then a tile for every section in the sidebar's
@@ -164,7 +164,7 @@ export default function MobileHome() {
       meta: meta[r.id],
       onRename: (name) => setSectionName(r.id, name),
     })),
-    ...customSections.map((s) => ({ key: s.id, to: `/custom/${s.id}`, name: s.name, hue: '#9aa3b5', onRename: (name) => renameCustomSection(s.id, name) })),
+    ...customSections.map((s, i) => ({ key: s.id, to: `/custom/${s.id}`, name: s.name, hue: EXTRA_HUES[i % EXTRA_HUES.length], onRename: (name) => renameCustomSection(s.id, name) })),
     { key: 'settings', to: '/settings', name: t('nav.settings'), hue: SECTION_HUE.settings },
   ]
 
