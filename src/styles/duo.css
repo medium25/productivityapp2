@@ -401,10 +401,12 @@
 :root:not([data-theme='dark']) .mhome__hello h1 { font-weight: 900; color: var(--duo-ink); }
 :root:not([data-theme='dark']) .mhome-today { background: var(--duo-blue); box-shadow: 0 5px 0 var(--duo-blue-dark); }
 :root:not([data-theme='dark']) .mhome-today:active { box-shadow: 0 2px 0 var(--duo-blue-dark); }
-:root:not([data-theme='dark']) .mhome-tile { border: 2px solid var(--duo-line); border-bottom-width: 4px; }
-:root:not([data-theme='dark']) .mhome-tile:active { transform: translateY(2px); border-bottom-width: 2px; }
-:root:not([data-theme='dark']) .mhome-tile__ic { box-shadow: 0 3px 0 color-mix(in srgb, var(--h) 70%, #000); }
-:root:not([data-theme='dark']) .mhome-tile__name { font-weight: 900; color: var(--duo-ink); }
+/* Home tiles: a pale wash and a border in the section's colour, the colour square sits on its own ledge. */
+:root:not([data-theme='dark']) .mhome-tile { background: color-mix(in srgb, var(--h) 14%, #ffffff); border: 2px solid color-mix(in srgb, var(--h) 62%, #ffffff); border-bottom-width: 5px; }
+:root:not([data-theme='dark']) .mhome-tile:active { transform: translateY(2px); border-bottom-width: 3px; }
+:root:not([data-theme='dark']) .mhome-tile__ic { border-bottom: 4px solid color-mix(in srgb, var(--h) 68%, #000000); box-shadow: none; }
+:root:not([data-theme='dark']) .mhome-tile__name { font-weight: 900; color: color-mix(in srgb, var(--h) 58%, #000000); }
+:root:not([data-theme='dark']) .mhome-tile__meta { color: color-mix(in srgb, var(--h) 70%, #000000); opacity: 0.8; }
 
 /* «Мой день» on wide screens: a white panel like the tiles. */
 @media (min-width: 721px) {
