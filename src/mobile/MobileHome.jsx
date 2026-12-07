@@ -100,7 +100,6 @@ function Tile({ x }) {
       to={x.to}
       className="mhome-tile"
       style={{ '--h': x.hue }}
-      title={canRename() ? t('nav.renameSectionHint') : undefined}
       onClick={(e) => {
         if (!canRename() || e.metaKey || e.ctrlKey || e.shiftKey) return
         e.preventDefault()
