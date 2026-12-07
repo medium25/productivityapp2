@@ -433,3 +433,11 @@
   :root:not([data-theme='dark']) .mquick__dest--on { border-color: var(--duo-blue-line); background: var(--duo-blue-soft); color: var(--duo-blue-dark); }
   :root:not([data-theme='dark']) .mquick__go { background: var(--duo-blue); box-shadow: 0 4px 0 var(--duo-blue-dark); }
 }
+
+/* Chats: the message text is regular weight (the app's text is semi-bold on the light theme, which made
+   whole chats look heavy). */
+:root:not([data-theme='dark']) .insights-chat__bubble,
+:root:not([data-theme='dark']) .insights-chat__text,
+:root:not([data-theme='dark']) .insights-chat__input,
+:root:not([data-theme='dark']) .insights-chat__bubble .title-check__text { font-weight: 400; }
+

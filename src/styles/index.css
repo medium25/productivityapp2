@@ -11176,3 +11176,16 @@ body.kb-open .install-hint { display: none; }
 .page-content > * { animation: page-in 0.18s var(--spring-ease) both; }
 @media (prefers-reduced-motion: reduce) { .page-content > * { animation: none; } }
 .topbar__title-input { border: 2px solid var(--accent); border-radius: 10px; background: var(--surface); padding: 2px 8px; font: inherit; font-size: 21px; font-weight: 800; outline: none; width: min(320px, 100%); }
+
+/* Wide screens: the page header is 1.5 times bigger (taller bar, bigger back button, title and split button). */
+@media (min-width: 721px) {
+  :root { --topbar-height: 60px; }
+  .topbar { padding: 0 36px; }
+  .topbar__back { width: 66px; height: 66px; border-radius: 21px; }
+  .topbar__back svg { width: 36px; height: 36px; }
+  .topbar__title { font-size: 32px; }
+  .topbar__title-input { font-size: 32px; }
+  .topbar__split-btn { width: 51px; height: 51px; border-radius: 15px; }
+  .topbar__split-btn svg { width: 30px; height: 30px; }
+}
+
