@@ -10962,20 +10962,22 @@ body.kb-open .install-hint { display: none; }
 .mhome-today__text b { font-size: 19px; font-weight: 800; }
 .mhome-today__text small { font-size: 14px; opacity: 0.92; font-weight: 600; }
 .mhome-today__go { font-size: 30px; line-height: 1; opacity: 0.8; }
-.mhome-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.mhome-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+@media (min-width: 560px) { .mhome-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* A tile: a plain coloured square (no glyph) with the name and the count to its right. */
 .mhome-tile {
-  min-height: 96px; padding: 12px;
-  display: flex; flex-direction: column; align-items: flex-start; gap: 6px;
+  min-height: 68px; padding: 10px 14px;
+  display: flex; flex-direction: row; align-items: center; gap: 14px;
   border: 1px solid var(--border); border-radius: 18px;
   background: var(--surface); color: var(--text); text-decoration: none;
   -webkit-tap-highlight-color: transparent;
   transition: transform 0.08s;
 }
 .mhome-tile:active { transform: scale(0.97); }
-.mhome-tile__ic { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 12px; background: var(--h); color: #fff; }
-.mhome-tile__ic svg { width: 21px; height: 21px; }
-.mhome-tile__name { font-size: 16px; font-weight: 800; line-height: 1.2; }
-.mhome-tile__meta { font-size: 12.5px; color: var(--text-muted); font-weight: 600; margin-top: -3px; }
+.mhome-tile__ic { flex: none; width: 44px; height: 44px; border-radius: 13px; background: var(--h); }
+.mhome-tile__body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.mhome-tile__name { font-size: 17px; font-weight: 800; line-height: 1.2; overflow-wrap: anywhere; }
+.mhome-tile__meta { font-size: 13px; color: var(--text-muted); font-weight: 600; }
 
 /* Wide screens (the Mac app): the same tiles, roomier, as the start page. */
 @media (min-width: 721px) {
@@ -10986,13 +10988,12 @@ body.kb-open .install-hint { display: none; }
   .mhome-ring, .mhome-ring svg { width: 72px; height: 72px; }
   .mhome-today__text b { font-size: 24px; }
   .mhome-today__text small { font-size: 16px; }
-  .mhome-grid { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; }
-  .mhome-tile { min-height: 150px; padding: 20px; gap: 10px; border-radius: 22px; transition: transform 0.12s; }
+  .mhome-grid { gap: 16px; }
+  .mhome-tile { min-height: 104px; padding: 18px 22px; gap: 18px; border-radius: 22px; transition: transform 0.12s; }
   .mhome-tile:hover { transform: translateY(-3px); }
-  .mhome-tile__ic { width: 48px; height: 48px; border-radius: 15px; }
-  .mhome-tile__ic svg { width: 26px; height: 26px; }
-  .mhome-tile__name { font-size: 19px; margin-top: auto; }
-  .mhome-tile__meta { font-size: 14px; margin-top: -6px; }
+  .mhome-tile__ic { width: 60px; height: 60px; border-radius: 17px; }
+  .mhome-tile__name { font-size: 20px; }
+  .mhome-tile__meta { font-size: 14.5px; }
 }
 
 
