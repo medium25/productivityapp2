@@ -13,7 +13,6 @@ const loaders = {
   InboxPage: () => import('../pages/InboxPage'),
   InsightsPage: () => import('../pages/InsightsPage'),
   ReferenceInfoPage: () => import('../pages/ReferenceInfoPage'),
-  QaydlarHubPage: () => import('../pages/QaydlarHubPage'),
   RazborHubPage: () => import('../pages/RazborHubPage'),
   IdeasPage: () => import('../pages/IdeasPage'),
   QaydlarPage: () => import('../pages/QaydlarPage'),
@@ -39,7 +38,6 @@ const SometimePage = lazy(loaders.SometimePage)
 const InboxPage = lazy(loaders.InboxPage)
 const InsightsPage = lazy(loaders.InsightsPage)
 const ReferenceInfoPage = lazy(loaders.ReferenceInfoPage)
-const QaydlarHubPage = lazy(loaders.QaydlarHubPage)
 const RazborHubPage = lazy(loaders.RazborHubPage)
 const IdeasPage = lazy(loaders.IdeasPage)
 const QaydlarPage = lazy(loaders.QaydlarPage)
@@ -60,7 +58,7 @@ const MobileHome = lazy(loaders.MobileHome)
 const ROUTE_LOADERS = [
   ['/upcoming', 'UpcomingPage'], ['/tasks', 'TasksListPage'], ['/ideas', 'IdeasPage'], ['/razbor', 'RazborHubPage'],
   ['/reference-info', 'ReferenceInfoPage'], ['/insights', 'InsightsPage'], ['/principles', 'PrinciplesPage'],
-  ['/finance', 'FinancePage'], ['/qaydlar', 'QaydlarHubPage'], ['/sport', 'SportPage'],
+  ['/finance', 'FinancePage'], ['/qaydlar', 'QaydlarPage'], ['/sport', 'SportPage'],
   ['/focus', 'FocusPage'], ['/my-focus', 'MyFocusPage'], ['/tokovinin', 'TokovininPage'], ['/settings', 'SettingsPage'],
   ['/sometime', 'SometimePage'], ['/projects', 'ProjectsPage'], ['/inbox', 'InboxPage'], ['/custom', 'GtdBoardPage'],
   ['/completed', 'CompletedPage'], ['/trash', 'TrashPage'], ['/home', 'MobileHome'],
@@ -82,13 +80,13 @@ export const pageRoutes = (
       <Route path="/focus" element={<FocusPage />} />
       <Route path="/my-focus" element={<MyFocusPage />} />
       <Route path="/sport" element={<SportPage />} />
-      <Route path="/qaydlar" element={<QaydlarHubPage />} />
+      {/* «Данные» opens the notes straight away; the knowledge collection is gone from the app. */}
+      <Route path="/qaydlar" element={<Navigate to="/qaydlar/notes" replace />} />
       <Route path="/razbor" element={<RazborHubPage />} />
       <Route path="/ideas" element={<IdeasPage />} />
       <Route path="/qaydlar/notes" element={<QaydlarPage collection="notes" />} />
       <Route path="/qaydlar/notes/:cardId" element={<QaydlarNotePage collection="notes" />} />
-      <Route path="/qaydlar/knowledge" element={<QaydlarPage collection="knowledge" />} />
-      <Route path="/qaydlar/knowledge/:cardId" element={<QaydlarNotePage collection="knowledge" />} />
+      <Route path="/qaydlar/knowledge/*" element={<Navigate to="/qaydlar/notes" replace />} />
       <Route path="/finance" element={<FinancePage />} />
       <Route path="/sport/:dayIndex" element={<SportDayPage />} />
       <Route path="/upcoming" element={<UpcomingPage />} />

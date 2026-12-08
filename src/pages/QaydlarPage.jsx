@@ -46,7 +46,7 @@ export default function QaydlarPage({ collection = 'notes' }) {
   return (
     <div className="qaydlar-page">
       <div className="tasks-hub__back">
-        <button type="button" className="page-back" onClick={() => navigate('/qaydlar')}>
+        <button type="button" className="page-back" onClick={() => navigate('/home')}>
           <IconBack size={14} /> {t('sections.qaydlar.title')}
         </button>
         <span className="qaydlar-page__title">{t(collection === 'notes' ? 'qaydlar.hubNotes' : 'qaydlar.hubKnowledge')}</span>

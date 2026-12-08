@@ -64,7 +64,7 @@ export const SECTIONS = [
   // Small pinnable title+text reference cards, per user request — a grid
   // (5-8 per row), not a chat feed like Data/Insights/Analysis. See
   // useQaydlarStore.js/QaydlarPage.jsx.
-  { id: 'qaydlar', route: '/qaydlar', Icon: IconNoteCard, titleKey: 'sections.qaydlar.title', descKey: 'sections.qaydlar.description' },
+  { id: 'qaydlar', route: '/qaydlar/notes', Icon: IconNoteCard, titleKey: 'sections.qaydlar.title', descKey: 'sections.qaydlar.description' },
   // Replaces the user's manual monthly Numbers-file budget tracking — see
   // docs/superpowers/specs/2026-10-05-finance-section-design.md.
   // Mikhail Tokovinin's channel as a reader with progress (see TokovininPage).
