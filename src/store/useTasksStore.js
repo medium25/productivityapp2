@@ -459,6 +459,43 @@ export const useTasksStore = create(
           snapshotForUndo()
           set((state) => ({ mapProjects: state.mapProjects.map((p) => (p.id === id ? { ...p, points: p.points.filter((pt) => pt.id !== pointId) } : p)) }))
         },
+        // Drag-and-drop: toIndex counts among the OTHER points (the dragged one is taken out first).
+        reorderMapPoint: (id, pointId, toIndex) => {
+          snapshotForUndo()
+          set((state) => ({
+            mapProjects: state.mapProjects.map((p) => {
+              if (p.id !== id) return p
+              const pt = p.points.find((x) => x.id === pointId)
+              if (!pt) return p
+              const rest = p.points.filter((x) => x.id !== pointId)
+              rest.splice(Math.max(0, Math.min(toIndex, rest.length)), 0, pt)
+              return { ...p, points: rest }
+            }),
+          }))
+        },
+        // Moves a task inside its point (toPointId === fromPointId, toIndex among the others) or to the end of another point.
+        moveMapPointTask: (id, fromPointId, taskId, toPointId, toIndex) => {
+          snapshotForUndo()
+          set((state) => ({
+            mapProjects: state.mapProjects.map((p) => {
+              if (p.id !== id) return p
+              const from = p.points.find((x) => x.id === fromPointId)
+              const tk = from?.tasks.find((x) => x.id === taskId)
+              if (!tk || !p.points.some((x) => x.id === toPointId)) return p
+              return {
+                ...p,
+                points: p.points.map((pt) => {
+                  const rest = pt.id === fromPointId ? pt.tasks.filter((x) => x.id !== taskId) : pt.tasks
+                  if (pt.id !== toPointId) return pt.id === fromPointId ? { ...pt, tasks: rest } : pt
+                  const at = toIndex == null ? rest.length : Math.max(0, Math.min(toIndex, rest.length))
+                  const next = rest.slice()
+                  next.splice(at, 0, tk)
+                  return { ...pt, tasks: next }
+                }),
+              }
+            }),
+          }))
+        },
         addMapPointTask: (id, pointId, title) => {
           const trimmed = (title || '').trim()
           if (!trimmed) return

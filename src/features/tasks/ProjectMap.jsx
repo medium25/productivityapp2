@@ -124,6 +124,8 @@ export default function ProjectMap({ project }) {
   const addTask = useTasksStore((s) => s.addMapPointTask)
   const updateTask = useTasksStore((s) => s.updateMapPointTask)
   const removeTask = useTasksStore((s) => s.removeMapPointTask)
+  const reorderPoint = useTasksStore((s) => s.reorderMapPoint)
+  const moveTask = useTasksStore((s) => s.moveMapPointTask)
 
   const { points } = project
   const cur = currentPointIndex(project)
@@ -135,6 +137,76 @@ export default function ProjectMap({ project }) {
   const fallback = points[cur >= 0 ? cur : points.length - 1]
   const sel = points.find((p) => p.id === selId) || fallback
   const centre = (i) => i * PT_W + PT_W / 2
+
+  // Drag and drop: points along the line (by the dot or the name), tasks by the grip (inside the point,
+  // or onto another point of the line). Pointer-based, so it works with mouse and touch.
+  const [drag, setDrag] = useState(null) // { kind, id }
+  const [drop, setDrop] = useState(null) // { key, side } | { toPoint }
+  const els = useRef({})
+  const skipClick = useRef(false)
+  const reg = (key) => (el) => { if (el) els.current[key] = el; else delete els.current[key] }
+  const findDrop = (kind, id, ev) => {
+    if (kind === 'task') {
+      const hit = document.elementFromPoint(ev.clientX, ev.clientY)?.closest('[data-pt-id]')
+      if (hit && hit.dataset.ptId !== sel.id) return { toPoint: hit.dataset.ptId }
+    }
+    const others = (kind === 'point' ? points : sel.tasks).filter((x) => x.id !== id)
+    const pre = kind === 'point' ? 'p:' : 't:'
+    const mid = (x) => {
+      const r = els.current[pre + x.id]?.getBoundingClientRect()
+      if (!r) return null
+      return kind === 'point' ? r.left + r.width / 2 : r.top + r.height / 2
+    }
+    const pos = kind === 'point' ? ev.clientX : ev.clientY
+    const to = others.filter((x) => { const m = mid(x); return m != null && m < pos }).length
+    if (!others.length) return null
+    return to < others.length ? { to, key: pre + others[to].id, side: 'before' } : { to, key: pre + others[others.length - 1].id, side: 'after' }
+  }
+  const startDrag = (e, kind, id) => {
+    if (e.button !== 0) return
+    const x0 = e.clientX
+    const y0 = e.clientY
+    const pre = kind === 'point' ? 'p:' : 't:'
+    const info = { on: false, drop: null }
+    const move = (ev) => {
+      if (!info.on) {
+        if (Math.hypot(ev.clientX - x0, ev.clientY - y0) < 6) return
+        info.on = true
+        setDrag({ kind, id })
+        document.body.classList.add('is-dragging')
+        window.getSelection?.()?.removeAllRanges()
+      }
+      const node = els.current[pre + id]
+      if (node) node.style.transform = kind === 'point' ? `translateX(${ev.clientX - x0}px)` : `translate(${ev.clientX - x0}px, ${ev.clientY - y0}px)`
+      info.drop = findDrop(kind, id, ev)
+      setDrop(info.drop)
+    }
+    const up = () => {
+      window.removeEventListener('pointermove', move)
+      window.removeEventListener('pointerup', up)
+      window.removeEventListener('pointercancel', up)
+      const node = els.current[pre + id]
+      if (node) node.style.transform = ''
+      document.body.classList.remove('is-dragging')
+      if (info.on) {
+        skipClick.current = true
+        window.setTimeout(() => { skipClick.current = false }, 60)
+        const d = info.drop
+        if (d) {
+          if (kind === 'point') reorderPoint(project.id, id, d.to)
+          else if (d.toPoint) { moveTask(project.id, sel.id, id, d.toPoint, null); setSelId(d.toPoint) }
+          else moveTask(project.id, sel.id, id, sel.id, d.to)
+        }
+      }
+      setDrag(null)
+      setDrop(null)
+    }
+    window.addEventListener('pointermove', move)
+    window.addEventListener('pointerup', up)
+    window.addEventListener('pointercancel', up)
+  }
+  const insCls = (key) => (drop && drop.key === key ? ` pmap--ins-${drop.side}` : '')
+  const dragCls = (kind, id) => (drag && drag.kind === kind && drag.id === id ? ' pmap--lifted' : '')
   const lastDone = points.reduce((k, p, i) => (pointDone(p) ? i : k), -1)
   const trackFrom = centre(0)
   const trackTo = centre(Math.max(points.length - 1, 0))
@@ -153,12 +225,13 @@ export default function ProjectMap({ project }) {
             {points.map((p, i) => {
               const state = pointDone(p) ? 'done' : i === cur ? 'now' : ''
               return (
-                <div key={p.id} className={'pmap__pt' + (state ? ` pmap__pt--${state}` : '') + (p === sel ? ' pmap__pt--sel' : '')} style={{ width: PT_W }}>
-                  <button type="button" className="pmap__dot" onClick={() => setSelId(p.id)} aria-label={p.name}>{pointDone(p) ? '✓' : ''}</button>
+                <div key={p.id} ref={reg(`p:${p.id}`)} data-pt-id={p.id} className={'pmap__pt' + (state ? ` pmap__pt--${state}` : '') + (p === sel ? ' pmap__pt--sel' : '') + insCls(`p:${p.id}`) + dragCls('point', p.id) + (drop?.toPoint === p.id ? ' pmap__pt--drop' : '')} style={{ width: PT_W }}>
+                  <button type="button" className="pmap__dot" onPointerDown={(e) => startDrag(e, 'point', p.id)} onClick={() => { if (!skipClick.current) setSelId(p.id) }} aria-label={p.name}>{pointDone(p) ? '✓' : ''}</button>
+                  <button type="button" className="pmap__pt-x" onClick={() => { removePoint(project.id, p.id); if (selId === p.id) setSelId(null) }} title={t('mapProject.remove')} aria-label={t('mapProject.remove')}>×</button>
                   {editing === `point:${p.id}` ? (
                     <InlineInput initial={p.name} onSubmit={(v) => { updatePoint(project.id, p.id, { name: v }); setEditing(null) }} onCancel={() => setEditing(null)} />
                   ) : (
-                    <b className="pmap__name" onClick={() => setSelId(p.id)} onDoubleClick={() => setEditing(`point:${p.id}`)}>{p.name}</b>
+                    <b className="pmap__name" onPointerDown={(e) => startDrag(e, 'point', p.id)} onClick={() => { if (!skipClick.current) setSelId(p.id) }} onDoubleClick={() => setEditing(`point:${p.id}`)}>{p.name}</b>
                   )}
                   <DatePill date={p.date} done={pointDone(p)} onChange={(iso) => updatePoint(project.id, p.id, { date: iso })} />
                 </div>
@@ -201,7 +274,8 @@ export default function ProjectMap({ project }) {
             {sel.tasks.length ? t('mapProject.tasksCount', { done: sel.tasks.filter((x) => x.done).length, total: sel.tasks.length }) : t('mapProject.noTasks')}
           </div>
           {sel.tasks.map((tk) => (
-            <div key={tk.id} className={'pmap__task' + (tk.done ? ' pmap__task--done' : '')}>
+            <div key={tk.id} ref={reg(`t:${tk.id}`)} className={'pmap__task' + (tk.done ? ' pmap__task--done' : '') + insCls(`t:${tk.id}`) + dragCls('task', tk.id)}>
+              <span className="pmap__grip" onPointerDown={(e) => startDrag(e, 'task', tk.id)} aria-hidden="true"><i /><i /><i /><i /><i /><i /></span>
               <button
                 type="button"
                 className={'pmap__ring' + (tk.done ? ' pmap__ring--on' : '')}

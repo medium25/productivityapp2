@@ -11336,6 +11336,27 @@ body.kb-open .install-hint { display: none; }
 .dpill--late { background: var(--danger); color: #fff; }
 .dpill--done { background: color-mix(in srgb, var(--pm-done) 20%, transparent); color: var(--pm-done-dk); }
 .dpill--none { background: transparent; color: var(--pm-link); border: 2px dashed var(--border); padding: 2px 9px; }
+.pmap__pt .pmap__dot, .pmap__pt .pmap__name { touch-action: none; }
+.pmap__pt-x { position: absolute; top: -8px; right: 22px; width: 22px; height: 22px; border: 0; border-radius: 50%; background: var(--surface); color: var(--text-muted); box-shadow: 0 0 0 2px var(--border); font-size: 1rem; line-height: 1; cursor: pointer; opacity: 0; padding: 0; z-index: 3; transition: opacity .12s; }
+.pmap__pt:hover .pmap__pt-x { opacity: 1; }
+.pmap__pt-x:hover { color: #fff; background: var(--danger); box-shadow: none; }
+@media (hover: none) { .pmap__pt-x { opacity: .7; } }
+.pmap__pt { cursor: grab; }
+.pmap--lifted { z-index: 6; opacity: .92; filter: drop-shadow(0 8px 14px rgba(0,0,0,.25)); pointer-events: none; }
+.pmap__task.pmap--lifted { background: var(--surface); border-radius: 12px; }
+.pmap--ins-before::before, .pmap--ins-after::before { content: ''; position: absolute; z-index: 5; background: var(--pm-now); border-radius: 4px; }
+.pmap__pt.pmap--ins-before::before, .pmap__pt.pmap--ins-after::before { top: 0; bottom: 0; width: 5px; }
+.pmap__pt.pmap--ins-before::before { left: 0; }
+.pmap__pt.pmap--ins-after::before { right: 0; }
+.pmap__task { position: relative; }
+.pmap__task.pmap--ins-before::before, .pmap__task.pmap--ins-after::before { left: 0; right: 0; height: 4px; }
+.pmap__task.pmap--ins-before::before { top: -2px; }
+.pmap__task.pmap--ins-after::before { bottom: -2px; }
+.pmap__pt--drop .pmap__dot { outline: 4px solid var(--pm-done); outline-offset: 4px; }
+.pmap__grip { flex: none; display: inline-grid; grid-template-columns: repeat(2, 3px); gap: 3px; padding: 6px 4px; margin-left: -6px; cursor: grab; opacity: 0; touch-action: none; }
+.pmap__grip i { width: 3px; height: 3px; border-radius: 50%; background: var(--text-muted); }
+.pmap__task:hover .pmap__grip { opacity: .7; }
+@media (hover: none) { .pmap__grip { opacity: .5; } }
 .pmap-pop { position: fixed; z-index: 400; width: 276px; border: 2px solid var(--border); border-bottom-width: 4px; border-radius: 16px; background: var(--surface); color: var(--text); padding: 10px; box-shadow: 0 12px 30px rgba(0,0,0,.18); }
 .pmap-pop__quick { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 8px; }
 .pmap-pop__quick button, .pmap-pop__clear { border: 2px solid var(--border); border-radius: 12px; background: var(--surface); color: var(--text); font: inherit; font-size: 0.82rem; font-weight: 800; padding: 7px 6px; cursor: pointer; }
