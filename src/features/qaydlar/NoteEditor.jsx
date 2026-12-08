@@ -186,6 +186,7 @@ function openLightbox(url) {
 const NoteEditor = forwardRef(function NoteEditor({ blocks, onChange, placeholder, autoFocus }, ref) {
   const { t } = useTranslation()
   const rootRef = useRef(null)
+  const pressedOnRoot = useRef(false)
   const lastSerialized = useRef(null)
   const lastRange = useRef(null)
   const urls = useRef(new Map())
@@ -621,6 +622,7 @@ const NoteEditor = forwardRef(function NoteEditor({ blocks, onChange, placeholde
       onInput={emit}
       onKeyDown={onKeyDown}
       onMouseDown={(e) => {
+        pressedOnRoot.current = e.target === e.currentTarget
         const line = e.target.closest?.('.note-line[data-level]')
         if (!line || e.target.parentNode !== rootRef.current) return
         // Arrow in the left gutter, or the "•••" pill after a collapsed
@@ -644,6 +646,9 @@ const NoteEditor = forwardRef(function NoteEditor({ blocks, onChange, placeholde
       onCut={(e) => copySelection(e, true)}
       onClick={(e) => {
         if (e.target !== e.currentTarget) return
+        // A drag-selection that ends on another line also fires its click on this root: keep that selection
+        // (only a plain click on the empty area below the text puts the caret at the end).
+        if (!pressedOnRoot.current || !window.getSelection().isCollapsed) return
         const last = e.currentTarget.lastElementChild
         if (!last) return
         const range = document.createRange()
