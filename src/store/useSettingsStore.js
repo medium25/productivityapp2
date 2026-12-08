@@ -35,9 +35,9 @@ export const useSettingsStore = create(
       // Volume of the My Focus background ambient sound (0-1), sitting under
       // the Quran recitation. Adjustable in Settings > Focus.
       backgroundSoundVolume: 0.4,
-      // Colours of the task rows (see features/tasks/rowPalette.js): multicolour, or two colours —
-      // one for repeating tasks / habits, one for one-step tasks.
-      rowColors: { mode: 'multi', repeating: 1, oneStep: 0 },
+      // Colours of the task rows by kind (see features/tasks/rowPalette.js): repeating tasks / habits,
+      // one-step tasks, projects.
+      rowColors: { repeating: 1, oneStep: 0, project: 4 },
       setRowColors: (patch) => set((state) => ({ rowColors: { ...state.rowColors, ...patch } })),
       setLanguage: (language) => set({ language }),
       setTheme: (theme) => set({ theme }),

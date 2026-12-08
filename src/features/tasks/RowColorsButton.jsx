@@ -4,9 +4,8 @@ import { useSettingsStore } from '../../store/useSettingsStore'
 import { IconPalette } from '../../icons/Icons'
 import { ROW_PALETTE, ROW_COLOR_DEFAULTS } from './rowPalette'
 
-// Palette button in the header of «Мой день»: opens the choice of how task rows are coloured —
-// «Разноцветный» (each row its own colour) or «Двуцветный» (one colour for repeating tasks / habits,
-// another for one-step tasks).
+// Palette button in the header of «Мой день»: opens the choice of colours of the task rows by kind —
+// repeating tasks / habits, one-step tasks and projects.
 function Swatches({ value, onPick, label }) {
   return (
     <div className="rowcolors__group">
@@ -59,20 +58,9 @@ export default function RowColorsButton() {
       </button>
       {open && (
         <div className="rowcolors__pop" role="dialog" aria-label={t('tasksActivity.rowColors')}>
-          <div className="rowcolors__modes" role="radiogroup">
-            <button type="button" role="radio" aria-checked={rc.mode === 'multi'} className={rc.mode === 'multi' ? 'on' : ''} onClick={() => setRowColors({ mode: 'multi' })}>
-              {t('tasksActivity.rowColorsMulti')}
-            </button>
-            <button type="button" role="radio" aria-checked={rc.mode === 'duo'} className={rc.mode === 'duo' ? 'on' : ''} onClick={() => setRowColors({ mode: 'duo' })}>
-              {t('tasksActivity.rowColorsDuo')}
-            </button>
-          </div>
-          {rc.mode === 'duo' && (
-            <>
-              <Swatches value={rc.repeating} onPick={(i) => setRowColors({ repeating: i })} label={t('tasksActivity.rowColorsRepeating')} />
-              <Swatches value={rc.oneStep} onPick={(i) => setRowColors({ oneStep: i })} label={t('tasksActivity.rowColorsOneStep')} />
-            </>
-          )}
+          <Swatches value={rc.repeating} onPick={(i) => setRowColors({ repeating: i })} label={t('tasksActivity.rowColorsRepeating')} />
+          <Swatches value={rc.oneStep} onPick={(i) => setRowColors({ oneStep: i })} label={t('tasksActivity.rowColorsOneStep')} />
+          <Swatches value={rc.project} onPick={(i) => setRowColors({ project: i })} label={t('tasksActivity.rowColorsProject')} />
         </div>
       )}
     </span>

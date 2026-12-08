@@ -803,10 +803,9 @@
     "resultSuccess": "Success",
     "resultFail": "Failed",
     "rowColors": "Task colours",
-    "rowColorsMulti": "Multicolour",
-    "rowColorsDuo": "Two colours",
     "rowColorsRepeating": "Habits and repeating tasks",
-    "rowColorsOneStep": "One-step tasks"
+    "rowColorsOneStep": "One-step tasks",
+    "rowColorsProject": "Projects"
   },
   "projectsPage": {
     "empty": "No projects yet — create one on the Data page.",

@@ -788,10 +788,9 @@
     "resultSuccess": "Muvaffaqiyatli",
     "resultFail": "Muvaffaqiyatsiz",
     "rowColors": "Vazifa ranglari",
-    "rowColorsMulti": "Rang-barang",
-    "rowColorsDuo": "Ikki rangli",
     "rowColorsRepeating": "Odatlar va takrorlanuvchilar",
-    "rowColorsOneStep": "Bir qadamli vazifalar"
+    "rowColorsOneStep": "Bir qadamli vazifalar",
+    "rowColorsProject": "Loyihalar"
   },
   "projectsPage": {
     "empty": "Hozircha loyihalar yo‘q — Ma’lumotlar sahifasida yarating.",

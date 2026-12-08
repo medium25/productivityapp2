@@ -28,7 +28,7 @@ function TaskRow({ task, number, role, links, onPlus, inMyDay, project, onToggle
   const [value, setValue] = useState(task.title)
   const done = task.status === 'done'
   const rowColors = useSettingsStore((s) => s.rowColors)
-  const color = role ? projectRowColors(role.project) : pickRowColor(rowColors, { recurring: false, number })
+  const color = role ? projectRowColors(role.project) : pickRowColor(rowColors, { recurring: false })
   const stop = (e) => e.stopPropagation() // taps on buttons must not start a row drag
 
   const commit = () => {

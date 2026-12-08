@@ -49,7 +49,7 @@ export function IdeaRow({ idea, number, onSetTitle, onDelete, onPromote, dragHan
   const [editing, setEditing] = useState(false)
   const [value, setValue] = useState(idea.title)
   const rowColors = useSettingsStore((s) => s.rowColors)
-  const color = pickRowColor(rowColors, { recurring: false, number })
+  const color = pickRowColor(rowColors, { recurring: false })
   const stop = (e) => e.stopPropagation()
 
   const commit = () => {

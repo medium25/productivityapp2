@@ -162,7 +162,7 @@ function TimedRow({ task, number, role, plinks, linkPrev, linkNext, onToggleDone
   const startEdit = (what) => (e) => { e.stopPropagation(); setEditing(what) }
 
   const rowColors = useSettingsStore((s) => s.rowColors)
-  const color = role ? projectRowColors(role.project) : pickRowColor(rowColors, { recurring: isRecurring(task), number })
+  const color = role ? projectRowColors(role.project) : pickRowColor(rowColors, { recurring: isRecurring(task), project: !!task.mapProjectId })
 
   const results = isRecurring(task) ? cycleResults(task) : null
   const { t, i18n } = useTranslation()
