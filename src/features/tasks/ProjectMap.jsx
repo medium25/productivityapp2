@@ -6,7 +6,7 @@ import { addDays, todayISO } from './taskLogic'
 import DateCalendar from './DateCalendar'
 import { currentPointIndex, dateTone, pointDone } from './mapProject'
 
-// The map of a project in «Мой день»: a line of points (with the flag «сегодня» on it) and, under it,
+// The map of a project in «Мой день»: a line of points and, under it,
 // the tasks of the selected point. Every date — of a point or of a task — is the same pill and opens
 // the same editor.
 
@@ -117,7 +117,7 @@ function InlineInput({ initial = '', placeholder, onSubmit, onCancel, className 
 }
 
 export default function ProjectMap({ project }) {
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
   const addPoint = useTasksStore((s) => s.addMapPoint)
   const updatePoint = useTasksStore((s) => s.updateMapPoint)
   const removePoint = useTasksStore((s) => s.removeMapPoint)
@@ -130,27 +130,11 @@ export default function ProjectMap({ project }) {
   const [selId, setSelId] = useState(null)
   const [adding, setAdding] = useState(null) // 'point' | 'task'
   const [editing, setEditing] = useState(null) // 'point:<id>' | 'task:<id>'
-  const today = todayISO()
 
   // Follow the project: the selected point is the current one until the user picks another.
   const fallback = points[cur >= 0 ? cur : points.length - 1]
   const sel = points.find((p) => p.id === selId) || fallback
-  const nameFlag = new Date().toLocaleDateString(i18n.language || 'ru', { day: 'numeric', month: 'short' })
-
-  // The flag «сегодня» sits between the points by their dates.
   const centre = (i) => i * PT_W + PT_W / 2
-  let flagAt = centre(0)
-  if (points.length) {
-    flagAt = today < (points[0].date || '9999') ? centre(0) : centre(points.length - 1)
-    for (let i = 0; i < points.length - 1; i += 1) {
-      const a = points[i].date
-      const b = points[i + 1].date
-      if (a && b && today >= a && today <= b) {
-        const span = new Date(b) - new Date(a)
-        flagAt = centre(i) + (span ? ((new Date(today) - new Date(a)) / span) * PT_W : 0)
-      }
-    }
-  }
   const lastDone = points.reduce((k, p, i) => (pointDone(p) ? i : k), -1)
   const trackFrom = centre(0)
   const trackTo = centre(Math.max(points.length - 1, 0))
@@ -163,15 +147,14 @@ export default function ProjectMap({ project }) {
         <div className="pmap__scroll">
           <div className="pmap__line" style={{ width: points.length * PT_W + ADD_W }}>
             <div className="pmap__track" style={{ left: trackFrom, width: Math.max(trackTo - trackFrom, 0) }}>
-              <i style={{ left: 0, width: greenTo - trackFrom, background: 'var(--success)' }} />
-              <i style={{ left: greenTo - trackFrom, width: Math.max(orangeTo - greenTo, 0), background: 'var(--warning)' }} />
+              <i style={{ left: 0, width: greenTo - trackFrom, background: 'var(--pm-done)' }} />
+              <i style={{ left: greenTo - trackFrom, width: Math.max(orangeTo - greenTo, 0), background: 'var(--pm-now)' }} />
             </div>
-            <span className="pmap__flag" style={{ left: flagAt }}>{t('mapProject.todayFlag', { date: nameFlag })}</span>
             {points.map((p, i) => {
               const state = pointDone(p) ? 'done' : i === cur ? 'now' : ''
               return (
                 <div key={p.id} className={'pmap__pt' + (state ? ` pmap__pt--${state}` : '') + (p === sel ? ' pmap__pt--sel' : '')} style={{ width: PT_W }}>
-                  <button type="button" className="pmap__dot" onClick={() => setSelId(p.id)} aria-label={p.name} />
+                  <button type="button" className="pmap__dot" onClick={() => setSelId(p.id)} aria-label={p.name}>{pointDone(p) ? '✓' : ''}</button>
                   {editing === `point:${p.id}` ? (
                     <InlineInput initial={p.name} onSubmit={(v) => { updatePoint(project.id, p.id, { name: v }); setEditing(null) }} onCancel={() => setEditing(null)} />
                   ) : (
