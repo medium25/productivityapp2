@@ -691,6 +691,18 @@ export default function UpcomingPage() {
   // (< today) ahead of future ones (> today) in the right order.
   const todayRows = useMemo(() => buildTodayRows(tasks, projects, today), [tasks, projects, today])
 
+  // A repeating task of «Мой день» IS a habit: if one of today's has no habit record yet, make it
+  // (this used to happen on the Привычки page, which is gone).
+  useEffect(() => {
+    if (habits.length === 0) return // the store may not be loaded yet — never create from an empty list
+    const seen = new Set(habits.map((h) => h.title))
+    todayRows.forEach((task) => {
+      if (!isHabitTask(task) || seen.has(task.title)) return
+      seen.add(task.title)
+      addHabit(task.title, task.recurrence, task.recurrenceDays || [], undefined, null, 'myday')
+    })
+  }, [habits, todayRows, addHabit])
+
   // Next free time in Today, offered as the default when a task is pulled in.
   const suggestedStart = useMemo(() => {
     const slots = computeSlots(todayRows, dayStart)

@@ -12,7 +12,7 @@ import { useSettingsStore } from '../store/useSettingsStore'
 // isn't in here either — it's not a sidebar destination at all anymore (per
 // earlier user request: only reachable from the Tasks hub's own Projects
 // card now — see UpcomingPage.jsx).
-const ACTIONS_IDS = ['razbor', 'myDay', 'habits', 'tokovinin']
+const ACTIONS_IDS = ['razbor', 'myDay', 'tokovinin']
 
 // «Разбор» also counts as the current section on the two pages it opens.
 export const ALSO_ACTIVE = { razbor: ['/tasks', '/ideas', '/reference-info'] }

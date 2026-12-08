@@ -1,4 +1,4 @@
-import { IconFocus, IconInboxTray, IconSomeday, IconThoughts, IconFlame, IconBarChart, IconStar, IconClock, IconDumbbell, IconNoteCard, IconWallet, IconCheckCircle } from '../icons/Icons'
+import { IconFocus, IconInboxTray, IconSomeday, IconThoughts, IconBarChart, IconStar, IconClock, IconDumbbell, IconNoteCard, IconWallet, IconCheckCircle } from '../icons/Icons'
 
 // Intentionally just these two — the other four ("Мысли", "Привычки",
 // "Фитнес", "Финансовый учёт") were never built beyond a placeholder page,
@@ -41,7 +41,6 @@ export const SECTIONS = [
   // Ordered under Data/Tasks per user request (sidebar order = array order).
   // Today's list as its own sidebar button (it is also still a card on the Tasks hub).
   { id: 'myDay', route: '/upcoming/today', Icon: IconClock, titleKey: 'sections.myDay.title', descKey: 'sections.myDay.description' },
-  { id: 'habits', route: '/habits', Icon: IconFlame, titleKey: 'sections.habits.title', descKey: 'sections.habits.description' },
   { id: 'sometime', route: '/sometime', Icon: IconSomeday, titleKey: 'sections.sometime.title', descKey: 'sections.sometime.description' },
   // A proper SECTIONS entry (not a special-cased sidebar widget) per user
   // request — "Projects" now behaves exactly like every other top-level

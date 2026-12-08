@@ -15,7 +15,6 @@ export const ROUTINE_TASKS = {
   'Дневник': { route: '/principles', autoComplete: 'principles-new-today' },
   'Фокус': { route: '/my-focus', autoComplete: 'visit' },
   'Очистить входящие': { route: '/reference-info', autoComplete: 'visit' },
-  'Привычки': { route: '/habits', autoComplete: 'visit' },
   'Разбор проектов': { route: '/projects', autoComplete: 'visit' },
 }
 

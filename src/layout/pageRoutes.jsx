@@ -1,4 +1,4 @@
-import { Route } from 'react-router-dom'
+import { Navigate, Route } from 'react-router-dom'
 import { lazy } from 'react'
 
 // Pages load on demand (one small chunk each) so the first screen doesn't pay for
@@ -10,7 +10,6 @@ const loaders = {
   SportDayPage: () => import('../pages/SportDayPage'),
   UpcomingPage: () => import('../pages/UpcomingPage'),
   SometimePage: () => import('../pages/SometimePage'),
-  HabitsPage: () => import('../pages/HabitsPage'),
   InboxPage: () => import('../pages/InboxPage'),
   InsightsPage: () => import('../pages/InsightsPage'),
   ReferenceInfoPage: () => import('../pages/ReferenceInfoPage'),
@@ -37,7 +36,6 @@ const SportPage = lazy(loaders.SportPage)
 const SportDayPage = lazy(loaders.SportDayPage)
 const UpcomingPage = lazy(loaders.UpcomingPage)
 const SometimePage = lazy(loaders.SometimePage)
-const HabitsPage = lazy(loaders.HabitsPage)
 const InboxPage = lazy(loaders.InboxPage)
 const InsightsPage = lazy(loaders.InsightsPage)
 const ReferenceInfoPage = lazy(loaders.ReferenceInfoPage)
@@ -62,7 +60,7 @@ const MobileHome = lazy(loaders.MobileHome)
 const ROUTE_LOADERS = [
   ['/upcoming', 'UpcomingPage'], ['/tasks', 'TasksListPage'], ['/ideas', 'IdeasPage'], ['/razbor', 'RazborHubPage'],
   ['/reference-info', 'ReferenceInfoPage'], ['/insights', 'InsightsPage'], ['/principles', 'PrinciplesPage'],
-  ['/habits', 'HabitsPage'], ['/finance', 'FinancePage'], ['/qaydlar', 'QaydlarHubPage'], ['/sport', 'SportPage'],
+  ['/finance', 'FinancePage'], ['/qaydlar', 'QaydlarHubPage'], ['/sport', 'SportPage'],
   ['/focus', 'FocusPage'], ['/my-focus', 'MyFocusPage'], ['/tokovinin', 'TokovininPage'], ['/settings', 'SettingsPage'],
   ['/sometime', 'SometimePage'], ['/projects', 'ProjectsPage'], ['/inbox', 'InboxPage'], ['/custom', 'GtdBoardPage'],
   ['/completed', 'CompletedPage'], ['/trash', 'TrashPage'], ['/home', 'MobileHome'],
@@ -96,7 +94,8 @@ export const pageRoutes = (
       <Route path="/upcoming" element={<UpcomingPage />} />
       <Route path="/upcoming/:view" element={<UpcomingPage />} />
       <Route path="/sometime" element={<SometimePage />} />
-      <Route path="/habits" element={<HabitsPage />} />
+      {/* The Привычки page is gone; habits live on in «Мой день». Old links land on the home screen. */}
+      <Route path="/habits" element={<Navigate to="/home" replace />} />
       <Route path="/projects" element={<ProjectsPage />} />
       <Route path="/projects/:projectId" element={<ProjectFlowPage />} />
       <Route path="/inbox" element={<InboxPage />} />
