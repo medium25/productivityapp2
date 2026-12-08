@@ -418,7 +418,7 @@
 }
 
 /* Header title on every width. */
-:root:not([data-theme='dark']) .topbar__title { font-weight: 900; color: var(--duo-ink); }
+:root:not([data-theme='dark']) .topbar__title, :root:not([data-theme='dark']) .hclock { font-weight: 900; color: var(--duo-ink); }
 
 /* Phone home screen + bottom bar (MobileHome.jsx / MobileNav.jsx): Duolingo pebbles. */
 @media (max-width: 720px) {

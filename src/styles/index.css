@@ -11268,12 +11268,11 @@ body.kb-open .install-hint { display: none; }
 .split-tile:hover { border-color: var(--h); }
 @media (max-width: 720px) { .split-tray { display: none; } }
 
-/* Home header: the time, live, as a plate the size of the other header buttons (wide screens). */
+/* Home header: the time, live, on the left in the size and weight of a page title (wide screens). */
 .hclock { display: none; }
 @media (min-width: 721px) {
   .hclock {
-    display: inline-flex; align-items: center; justify-content: center; height: 51px; padding: 0 18px; margin-right: 10px;
-    border-radius: 15px; border: 1px solid var(--border); background: var(--surface); color: var(--text);
-    font-size: 22px; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: 0.3px;
+    display: block; margin: 0 0 0 4px; color: var(--text);
+    font-size: 32px; font-weight: 800; letter-spacing: -0.2px; line-height: 1.15; font-variant-numeric: tabular-nums;
   }
 }
