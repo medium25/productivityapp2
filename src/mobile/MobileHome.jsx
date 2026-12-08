@@ -49,7 +49,7 @@ function Tile({ x, number }) {
   return (
     <Link
       to={x.to}
-      className="mhome-tile"
+      className={'mhome-tile' + (x.key === 'settings' ? ' mhome-tile--settings' : '')}
       style={{ '--h': x.hue }}
       onPointerEnter={warm}
       onPointerDown={warm}

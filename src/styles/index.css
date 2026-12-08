@@ -11344,3 +11344,6 @@ body.kb-open .install-hint { display: none; }
 .pmap-pop__quick button:hover { border-color: var(--accent); color: var(--accent); }
 .pmap-pop__clear { width: 100%; margin-top: 8px; color: var(--danger); }
 @media (max-width: 720px) { .pmap-wrap { margin-left: 0; padding: 12px; } }
+
+/* Wide screens: «Настройки» is a button in the header, right of the split-screen one. */
+@media (min-width: 721px) { .mhome-tile--settings { display: none; } }
