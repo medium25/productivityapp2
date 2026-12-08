@@ -1,4 +1,4 @@
-import { startTransition, useMemo } from 'react'
+import { startTransition, useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { SECTIONS, getSectionTitle } from '../constants/sections'
@@ -43,7 +43,7 @@ function DayRing({ done, total }) {
 // switched inside a React transition, so the home screen stays put until the page is ready,
 // instead of flashing blank). Renaming a section: double click its title in the page header
 // (see TopBar.jsx).
-function Tile({ x }) {
+function Tile({ x, number }) {
   const navigate = useNavigate()
   const warm = () => { preloadRoute(x.to) }
   return (
@@ -59,7 +59,7 @@ function Tile({ x }) {
         startTransition(() => navigate(x.to))
       }}
     >
-      <span className="mhome-tile__ic" aria-hidden="true" />
+      <span className="mhome-tile__ic" aria-hidden="true">{number}</span>
       <span className="mhome-tile__body">
         <span className="mhome-tile__name">{x.name}</span>
         {x.meta && <span className="mhome-tile__meta">{x.meta}</span>}
@@ -68,7 +68,22 @@ function Tile({ x }) {
   )
 }
 
+// Tiles are numbered right to left: in two columns the right tile of a row comes first.
+function tileNumber(i, total, twoCols) {
+  if (!twoCols) return i + 1
+  const pair = Math.floor(i / 2)
+  const full = total - pair * 2 >= 2
+  return pair * 2 + (full && i % 2 === 0 ? 2 : 1)
+}
+
 export default function MobileHome() {
+  const [twoCols, setTwoCols] = useState(() => window.matchMedia('(min-width: 560px)').matches)
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 560px)')
+    const on = () => setTwoCols(mq.matches)
+    mq.addEventListener('change', on)
+    return () => mq.removeEventListener('change', on)
+  }, [])
   const { t, i18n } = useTranslation()
   const overrides = useSettingsStore((s) => s.sectionNameOverrides)
   const myDayOn = useSettingsStore((s) => s.enabledSections.myDay !== false)
@@ -143,7 +158,7 @@ export default function MobileHome() {
       )}
 
       <div className="mhome-grid">
-        {tiles.map((x) => <Tile key={x.key} x={x} />)}
+        {tiles.map((x, i) => <Tile key={x.key} x={x} number={tileNumber(i, tiles.length, twoCols)} />)}
       </div>
     </div>
   )
