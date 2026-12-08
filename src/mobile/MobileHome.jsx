@@ -1,4 +1,4 @@
-import { startTransition, useEffect, useMemo, useState } from 'react'
+import { startTransition, useMemo } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { SECTIONS, getSectionTitle } from '../constants/sections'
@@ -68,22 +68,7 @@ function Tile({ x, number }) {
   )
 }
 
-// Tiles are numbered right to left: in two columns the right tile of a row comes first.
-function tileNumber(i, total, twoCols) {
-  if (!twoCols) return i + 1
-  const pair = Math.floor(i / 2)
-  const full = total - pair * 2 >= 2
-  return pair * 2 + (full && i % 2 === 0 ? 2 : 1)
-}
-
 export default function MobileHome() {
-  const [twoCols, setTwoCols] = useState(() => window.matchMedia('(min-width: 560px)').matches)
-  useEffect(() => {
-    const mq = window.matchMedia('(min-width: 560px)')
-    const on = () => setTwoCols(mq.matches)
-    mq.addEventListener('change', on)
-    return () => mq.removeEventListener('change', on)
-  }, [])
   const { t, i18n } = useTranslation()
   const overrides = useSettingsStore((s) => s.sectionNameOverrides)
   const myDayOn = useSettingsStore((s) => s.enabledSections.myDay !== false)
@@ -158,7 +143,7 @@ export default function MobileHome() {
       )}
 
       <div className="mhome-grid">
-        {tiles.map((x, i) => <Tile key={x.key} x={x} number={tileNumber(i, tiles.length, twoCols)} />)}
+        {tiles.map((x, i) => <Tile key={x.key} x={x} number={i + 1} />)}
       </div>
     </div>
   )
