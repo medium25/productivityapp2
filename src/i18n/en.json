@@ -965,5 +965,31 @@
     "plus5": "+5 min",
     "reset": "Reset",
     "timeUp": "Time!"
+  },
+  "mapProject": {
+    "kindTask": "Task",
+    "kindProject": "Project",
+    "projectPlaceholder": "Project name…",
+    "pill": "project",
+    "today": "Today",
+    "tomorrow": "Tomorrow",
+    "nextWeek": "In a week",
+    "nextMonth": "In a month",
+    "clearDate": "Clear date",
+    "noDate": "+ date",
+    "todayShort": "today",
+    "todayFlag": "today {{date}}",
+    "noTasks": "No tasks yet — split it up when you get there",
+    "tasksCount": "{{done}} of {{total}} tasks",
+    "addTask": "+ task",
+    "addPoint": "point",
+    "pointPlaceholder": "Point name",
+    "taskPlaceholder": "New task",
+    "noPoints": "Add the first point — a stage of the project",
+    "remove": "Delete",
+    "fold": "Fold / unfold",
+    "again": "again tomorrow",
+    "finished": "project finished",
+    "pointsLeft": "point {{n}} of {{total}}"
   }
 }

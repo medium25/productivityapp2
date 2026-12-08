@@ -31,7 +31,7 @@ export default function CompletedPage() {
 
   const doneStandaloneTasks = useMemo(
     () => tasks
-      .filter((t2) => t2.status === 'done' && !t2.projectId && !t2.cleared)
+      .filter((t2) => t2.status === 'done' && !t2.projectId && !t2.cleared && !t2.mapProjectId)
       .sort((a, b) => (b.completedAt || '').localeCompare(a.completedAt || '')),
     [tasks]
   )

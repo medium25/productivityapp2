@@ -993,5 +993,31 @@
     "plus5": "+5 мин",
     "reset": "Сбросить",
     "timeUp": "Время!"
+  },
+  "mapProject": {
+    "kindTask": "Задача",
+    "kindProject": "Проект",
+    "projectPlaceholder": "Название проекта…",
+    "pill": "проект",
+    "today": "Сегодня",
+    "tomorrow": "Завтра",
+    "nextWeek": "Через неделю",
+    "nextMonth": "Через месяц",
+    "clearDate": "Убрать дату",
+    "noDate": "+ дата",
+    "todayShort": "сегодня",
+    "todayFlag": "сегодня {{date}}",
+    "noTasks": "Пока без задач — разбей, когда дойдёшь",
+    "tasksCount": "{{done}} из {{total}} задач",
+    "addTask": "+ задача",
+    "addPoint": "точка",
+    "pointPlaceholder": "Название точки",
+    "taskPlaceholder": "Новая задача",
+    "noPoints": "Добавь первую точку — этап проекта",
+    "remove": "Удалить",
+    "fold": "Свернуть / развернуть",
+    "again": "завтра снова",
+    "finished": "проект завершён",
+    "pointsLeft": "точка {{n}} из {{total}}"
   }
 }

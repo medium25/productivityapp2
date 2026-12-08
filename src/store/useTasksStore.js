@@ -3,6 +3,7 @@ import { persist } from 'zustand/middleware'
 import { createFirestoreStorage } from '../firebase/firestoreStorage'
 import { COLOR_PALETTE } from '../constants/colorPalette'
 import { addDays, nextOccurrenceDate, recursOnDate, seriesKey, todayISO } from '../features/tasks/taskLogic'
+import { pointDone } from '../features/tasks/mapProject'
 
 // Cmd/Ctrl+Z undo (see useUndoShortcut.js, mounted once in Layout) — kept
 // outside the store's own state on purpose, same reasoning as the Pomodoro
@@ -27,14 +28,18 @@ export const useTasksStore = create(
   persist(
     (set, get) => {
       const snapshotForUndo = () => {
-        const { tasks, projects } = get()
-        undoStack.push({ tasks, projects })
+        const { tasks, projects, mapProjects } = get()
+        undoStack.push({ tasks, projects, mapProjects })
         if (undoStack.length > MAX_UNDO_STEPS) undoStack.shift()
       }
 
       return {
         tasks: [],
         projects: [],
+        // «Проекты-карты» of «Мой день»: a project with points (milestones) and the tasks of each point.
+        // {id, name, status:'active'|'done', trashed, open, points:[{id, name, date, tasks:[{id, title, date, done}]}]}.
+        // In the day plan it is a real task row (task.mapProjectId) carrying the project through the days.
+        mapProjects: [],
         // Set to a project id the instant its last remaining task gets
         // checked off — read by ProjectCompletionPrompt (mounted once in
         // Layout, see App.jsx) to ask "project done, or add another task?"
@@ -52,7 +57,7 @@ export const useTasksStore = create(
         undo: () => {
           const snapshot = undoStack.pop()
           if (!snapshot) return
-          set({ tasks: snapshot.tasks, projects: snapshot.projects })
+          set({ tasks: snapshot.tasks, projects: snapshot.projects, mapProjects: snapshot.mapProjects || get().mapProjects })
         },
 
         addTask: (task) => {
@@ -108,11 +113,17 @@ export const useTasksStore = create(
         // no changes anywhere else.
         deleteTask: (id) => {
           snapshotForUndo()
-          set((state) => ({
-            tasks: state.tasks.map((t) => (
-              t.id === id ? { ...t, status: 'trashed', deletedAt: new Date().toISOString() } : t
-            )),
-          }))
+          set((state) => {
+            const gone = state.tasks.find((t) => t.id === id)
+            // Deleting the live row of a map project takes the whole project to Трэш with it.
+            const dropProject = gone?.mapProjectId && gone.status === 'active'
+            return {
+              tasks: state.tasks.map((t) => (
+                t.id === id ? { ...t, status: 'trashed', deletedAt: new Date().toISOString() } : t
+              )),
+              ...(dropProject ? { mapProjects: state.mapProjects.map((p) => (p.id === gone.mapProjectId ? { ...p, trashed: true } : p)) } : null),
+            }
+          })
         },
 
         // Always restores to 'active', regardless of whether the task was
@@ -121,11 +132,15 @@ export const useTasksStore = create(
         // try to remember the exact prior status).
         restoreTask: (id) => {
           snapshotForUndo()
-          set((state) => ({
-            tasks: state.tasks.map((t) => (
-              t.id === id ? { ...t, status: 'active', deletedAt: null } : t
-            )),
-          }))
+          set((state) => {
+            const back = state.tasks.find((t) => t.id === id)
+            return {
+              tasks: state.tasks.map((t) => (
+                t.id === id ? { ...t, status: 'active', deletedAt: null } : t
+              )),
+              ...(back?.mapProjectId ? { mapProjects: state.mapProjects.map((p) => (p.id === back.mapProjectId ? { ...p, trashed: false } : p)) } : null),
+            }
+          })
         },
 
         permanentlyDeleteTask: (id) => {
@@ -164,6 +179,9 @@ export const useTasksStore = create(
           if (!target) return
 
           const nowDone = target.status !== 'done'
+
+          // A map project's row closes the day for the project (see finishMapProjectDay).
+          if (target.mapProjectId) { get().finishMapProjectDay(id); return }
 
           // The parent row of a project made from a task can only be checked once all its tasks are done.
           if (target.parentOfProject && nowDone) {
@@ -404,6 +422,130 @@ export const useTasksStore = create(
           })
         },
 
+        // ── Map projects ────────────────────────────────────────────────────────────────────────
+        // A new map project; the caller puts its row into the day (addTask with mapProjectId).
+        addMapProject: (name) => {
+          const trimmed = (name || '').trim()
+          if (!trimmed) return null
+          snapshotForUndo()
+          const id = crypto.randomUUID()
+          set((state) => ({ mapProjects: [...state.mapProjects, { id, name: trimmed, status: 'active', trashed: false, open: true, points: [], createdAt: new Date().toISOString() }] }))
+          return id
+        },
+        renameMapProject: (id, name) => {
+          const trimmed = (name || '').trim()
+          if (!trimmed) return
+          snapshotForUndo()
+          set((state) => ({
+            mapProjects: state.mapProjects.map((p) => (p.id === id ? { ...p, name: trimmed } : p)),
+            tasks: state.tasks.map((t) => (t.mapProjectId === id && t.status === 'active' ? { ...t, title: trimmed } : t)),
+          }))
+        },
+        // Folding the card is UI state only: not an undo step.
+        setMapProjectOpen: (id, open) => set((state) => ({ mapProjects: state.mapProjects.map((p) => (p.id === id ? { ...p, open } : p)) })),
+        addMapPoint: (id, name) => {
+          const trimmed = (name || '').trim()
+          if (!trimmed) return null
+          snapshotForUndo()
+          const pid = crypto.randomUUID()
+          set((state) => ({ mapProjects: state.mapProjects.map((p) => (p.id === id ? { ...p, points: [...p.points, { id: pid, name: trimmed, date: null, tasks: [] }] } : p)) }))
+          return pid
+        },
+        updateMapPoint: (id, pointId, patch) => {
+          snapshotForUndo()
+          set((state) => ({ mapProjects: state.mapProjects.map((p) => (p.id === id ? { ...p, points: p.points.map((pt) => (pt.id === pointId ? { ...pt, ...patch } : pt)) } : p)) }))
+        },
+        removeMapPoint: (id, pointId) => {
+          snapshotForUndo()
+          set((state) => ({ mapProjects: state.mapProjects.map((p) => (p.id === id ? { ...p, points: p.points.filter((pt) => pt.id !== pointId) } : p)) }))
+        },
+        addMapPointTask: (id, pointId, title) => {
+          const trimmed = (title || '').trim()
+          if (!trimmed) return
+          snapshotForUndo()
+          set((state) => ({
+            mapProjects: state.mapProjects.map((p) => (p.id === id
+              ? { ...p, points: p.points.map((pt) => (pt.id === pointId ? { ...pt, tasks: [...pt.tasks, { id: crypto.randomUUID(), title: trimmed, date: null, done: false }] } : pt)) }
+              : p)),
+          }))
+        },
+        // patch: {title?, date?, done?} for one task of a point. A hand-set date forgets "moved to tomorrow".
+        updateMapPointTask: (id, pointId, taskId, patch) => {
+          snapshotForUndo()
+          const extra = 'date' in patch ? { movedBy: null } : null
+          set((state) => ({
+            mapProjects: state.mapProjects.map((p) => (p.id === id
+              ? { ...p, points: p.points.map((pt) => (pt.id === pointId ? { ...pt, tasks: pt.tasks.map((tk) => (tk.id === taskId ? { ...tk, ...patch, ...extra } : tk)) } : pt)) }
+              : p)),
+          }))
+        },
+        removeMapPointTask: (id, pointId, taskId) => {
+          snapshotForUndo()
+          set((state) => ({
+            mapProjects: state.mapProjects.map((p) => (p.id === id
+              ? { ...p, points: p.points.map((pt) => (pt.id === pointId ? { ...pt, tasks: pt.tasks.filter((tk) => tk.id !== taskId) } : pt)) }
+              : p)),
+          }))
+        },
+        // The check on a project's row = "done with this project for today". Tasks of the project that
+        // were due today (or earlier) and are not done move to tomorrow. If something is left in the
+        // project (a point not finished, or no points yet) a fresh row for tomorrow is made; if every
+        // point is done the project is finished. Unchecking undoes all of it.
+        finishMapProjectDay: (taskId) => {
+          const target = get().tasks.find((t) => t.id === taskId)
+          if (!target) return
+          const nowDone = target.status !== 'done'
+          snapshotForUndo()
+          const today = todayISO()
+          const tomorrow = addDays(today, 1)
+          set((state) => {
+            const project = state.mapProjects.find((p) => p.id === target.mapProjectId)
+            let tasks = state.tasks.map((t) => (
+              t.id === taskId ? { ...t, status: nowDone ? 'done' : 'active', completedAt: nowDone ? new Date().toISOString() : null, failed: false } : t
+            ))
+            if (!project) return { tasks }
+            if (nowDone) {
+              const points = project.points.map((pt) => ({
+                ...pt,
+                tasks: pt.tasks.map((tk) => (!tk.done && tk.date && tk.date <= today ? { ...tk, date: tomorrow, movedBy: taskId } : tk)),
+              }))
+              const rest = points.length === 0 || points.some((pt) => !pointDone(pt))
+              let nextTaskId = null
+              if (rest) {
+                const next = {
+                  ...target,
+                  id: crypto.randomUUID(),
+                  whenDate: tomorrow,
+                  deadline: null,
+                  status: 'active',
+                  completedAt: null,
+                  failed: false,
+                  createdAt: new Date().toISOString(),
+                  estimateMinutes: null,
+                  startMinute: null,
+                  dayOrder: null,
+                  dayRank: null,
+                  nextTaskId: null,
+                }
+                tasks = [...tasks]
+                tasks.splice(tasks.findIndex((t) => t.id === taskId) + 1, 0, next)
+                nextTaskId = next.id
+              }
+              tasks = tasks.map((t) => (t.id === taskId ? { ...t, nextTaskId } : t))
+              return { tasks, mapProjects: state.mapProjects.map((p) => (p.id === project.id ? { ...p, points, status: rest ? 'active' : 'done' } : p)) }
+            }
+            // Reopened: drop tomorrow's row if it is still untouched and bring the moved tasks back.
+            const spawned = state.tasks.find((t) => t.id === target.nextTaskId)
+            if (spawned && spawned.status === 'active') tasks = tasks.filter((t) => t.id !== spawned.id)
+            tasks = tasks.map((t) => (t.id === taskId ? { ...t, nextTaskId: null } : t))
+            const points = project.points.map((pt) => ({
+              ...pt,
+              tasks: pt.tasks.map((tk) => (tk.movedBy === taskId ? { ...tk, date: today, movedBy: null } : tk)),
+            }))
+            return { tasks, mapProjects: state.mapProjects.map((p) => (p.id === project.id ? { ...p, points, status: 'active' } : p)) }
+          })
+        },
+
         addProject: (name, color) => {
           const trimmed = name.trim()
           if (!trimmed) return null
@@ -587,7 +729,7 @@ export const useTasksStore = create(
       name: 'productivity-hub-tasks',
       storage: createFirestoreStorage('productivity-hub-tasks'),
       skipHydration: true,
-      partialize: (state) => ({ tasks: state.tasks, projects: state.projects }),
+      partialize: (state) => ({ tasks: state.tasks, projects: state.projects, mapProjects: state.mapProjects }),
     }
   )
 )

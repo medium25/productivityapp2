@@ -947,5 +947,31 @@
     "plus5": "+5 daq",
     "reset": "Tozalash",
     "timeUp": "Vaqt!"
+  },
+  "mapProject": {
+    "kindTask": "Vazifa",
+    "kindProject": "Loyiha",
+    "projectPlaceholder": "Loyiha nomi…",
+    "pill": "loyiha",
+    "today": "Bugun",
+    "tomorrow": "Ertaga",
+    "nextWeek": "Bir haftadan keyin",
+    "nextMonth": "Bir oydan keyin",
+    "clearDate": "Sanani olib tashlash",
+    "noDate": "+ sana",
+    "todayShort": "bugun",
+    "todayFlag": "bugun {{date}}",
+    "noTasks": "Hozircha vazifa yo‘q — yetib borganda bo‘lasan",
+    "tasksCount": "{{done}} / {{total}} vazifa",
+    "addTask": "+ vazifa",
+    "addPoint": "nuqta",
+    "pointPlaceholder": "Nuqta nomi",
+    "taskPlaceholder": "Yangi vazifa",
+    "noPoints": "Birinchi nuqtani qo‘sh — loyiha bosqichi",
+    "remove": "O‘chirish",
+    "fold": "Yig‘ish / ochish",
+    "again": "ertaga yana",
+    "finished": "loyiha tugadi",
+    "pointsLeft": "{{n}}-nuqta / {{total}}"
   }
 }

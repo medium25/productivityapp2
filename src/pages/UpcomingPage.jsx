@@ -20,6 +20,8 @@ import { buildTodayRows } from '../features/tasks/todayRows'
 import { projectRowColors, projectRole, projectLinks, groupProjectRows } from '../features/tasks/projectParent'
 import MissedHabitBell, { lastMissedDay } from '../features/tasks/MissedHabitBell'
 import OneStepBadge, { daysLeftUndone } from '../features/tasks/OneStepBadge'
+import ProjectMap from '../features/tasks/ProjectMap'
+import { currentPointIndex, pointDone } from '../features/tasks/mapProject'
 
 // Replaced the old Projects/one-step-tasks 2-column board (per user
 // request — "старое содержимое нужно убрать из раздела задач") with the
@@ -164,13 +166,17 @@ function TimedRow({ task, number, role, plinks, linkPrev, linkNext, onToggleDone
 
   const results = isRecurring(task) ? cycleResults(task) : null
   const { t, i18n } = useTranslation()
+  // A map project: this row carries a whole project (points and their tasks) through the days.
+  const mapProject = useTasksStore((s) => (task.mapProjectId ? s.mapProjects.find((p) => p.id === task.mapProjectId) : null))
+  const setMapProjectOpen = useTasksStore((s) => s.setMapProjectOpen)
+  const mapOpen = !!mapProject && mapProject.open !== false && !done
 
   return (
     <>
     <div
       className={'timed-row timed-row--lead' + (done ? ' timed-row--done' : '') + (done && task.failed ? ' timed-row--failed' : '') + (linkPrev ? ' timed-row--link-prev' : '') + (linkNext ? ' timed-row--link-next' : '') + (dragging ? ' timed-row--dragging' : '') + (selecting ? ' timed-row--selecting' : '') + (selected ? ' timed-row--selected' : '') + (plinks?.prev ? ' timed-row--plink-prev' : '') + (plinks?.next ? ' timed-row--plink-next' : '')}
       style={{ minHeight: 34, ...(role ? { '--proj-line': color.line } : null) }}
-      onDoubleClick={selecting ? undefined : (e) => { if (!e.target.closest('button, input')) onEdit(task) }}
+      onDoubleClick={selecting ? undefined : (e) => { if (!e.target.closest('button, input') && !mapProject) onEdit(task) }}
       onClick={selecting ? () => onSelect(task.id) : undefined}
       {...(selecting ? null : dragHandleProps)}
     >
@@ -190,7 +196,7 @@ function TimedRow({ task, number, role, plinks, linkPrev, linkNext, onToggleDone
             type="button"
             className={'timed-row__done-btn' + (done ? (task.failed ? ' timed-row__done-btn--failed' : ' timed-row__done-btn--done') : '') + (role?.kind === 'parent' && !done ? ' timed-row__done-btn--ready' : '')}
             // Round and round: empty → green (success) → red (failed) → empty.
-            onClick={() => { if (!done || task.failed) onToggleDone(task.id); else onSetResult(task.id, 'failed') }}
+            onClick={() => { if (mapProject || !done || task.failed) onToggleDone(task.id); else onSetResult(task.id, 'failed') }}
             aria-label={done ? (task.failed ? 'Провал' : 'Выполнено') : 'Выполнить'}
             title={role?.kind === 'parent' && !done ? t('tasksList.projectReady') : undefined}
           >
@@ -218,6 +224,16 @@ function TimedRow({ task, number, role, plinks, linkPrev, linkNext, onToggleDone
           )}
         </span>
         {role?.kind === 'parent' && <span className="proj-pill">{t('tasksList.projectPill')}</span>}
+        {mapProject && (
+          <>
+            <span className="pmap-row-strip" aria-hidden="true">
+              {mapProject.points.map((pt, i) => (
+                <i key={pt.id} className={pointDone(pt) ? 'pmap-row-strip--d' : i === currentPointIndex(mapProject) ? 'pmap-row-strip--n' : ''} />
+              ))}
+            </span>
+            <span className="proj-pill">{t('mapProject.pill')}</span>
+          </>
+        )}
         {results && seriesFor && (() => {
           const series = seriesFor(task)
           const applies = (h, iso) => recursOnDate({ recurrence: h.recurrence, recurrenceDays: h.recurrenceDays, whenDate: h.createdAt.slice(0, 10) }, iso)
@@ -239,19 +255,33 @@ function TimedRow({ task, number, role, plinks, linkPrev, linkNext, onToggleDone
           )
         })()}
         {!isRecurring(task) && <OneStepBadge days={daysLeftUndone(task, todayISO())} t={t} />}
-        <button
-          type="button"
-          className={'cycle-sign' + (isRecurring(task) ? ' cycle-sign--on' : '')}
-          data-cycle-trigger
-          onPointerDown={(e) => e.stopPropagation()}
-          onClick={() => setCycleOpen((v) => !v)}
-          title={t('tasksHub.cycleTitle')}
-          aria-label={t('tasksHub.cycleTitle')}
-        >
-          {CYCLE_ICON}
-        </button>
+        {mapProject ? (
+          <button
+            type="button"
+            className={'pmap-fold' + (mapOpen ? ' pmap-fold--open' : '')}
+            onPointerDown={(e) => e.stopPropagation()}
+            onClick={() => setMapProjectOpen(mapProject.id, mapProject.open === false)}
+            title={t('mapProject.fold')}
+            aria-label={t('mapProject.fold')}
+          >
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
+          </button>
+        ) : (
+          <button
+            type="button"
+            className={'cycle-sign' + (isRecurring(task) ? ' cycle-sign--on' : '')}
+            data-cycle-trigger
+            onPointerDown={(e) => e.stopPropagation()}
+            onClick={() => setCycleOpen((v) => !v)}
+            title={t('tasksHub.cycleTitle')}
+            aria-label={t('tasksHub.cycleTitle')}
+          >
+            {CYCLE_ICON}
+          </button>
+        )}
       </span>
     </div>
+    {mapOpen && <div className="pmap-wrap" style={{ '--h': color.hue, '--pm': color.border }}><ProjectMap project={mapProject} /></div>}
     {cycleOpen && <CyclePicker task={task} t={t} onSet={(rec, d) => onSetCycle(task, rec, d)} onClose={closeCycle} />}
     </>
   )
@@ -423,14 +453,21 @@ function BucketColumn({ icon: Icon, title, tone, rows: baseRows, language, taskP
 function GhostRow({ ghost, onSubmit, onCancel }) {
   const { t } = useTranslation()
   const [title, setTitle] = useState(ghost.title || '')
+  const [kind, setKind] = useState('task') // 'task' | 'project'
   const valid = title.trim().length > 0
-  const submit = () => { if (valid) onSubmit({ title: title.trim(), minutes: null, startMinute: null }) }
+  const submit = () => { if (valid) onSubmit({ title: title.trim(), minutes: null, startMinute: null, kind }) }
   const onKey = (e) => {
     if (e.key === 'Enter') { e.preventDefault(); submit() }
     if (e.key === 'Escape') onCancel()
   }
   return (
     <div className="timed-row timed-ghost timed-ghost--simple">
+      {ghost.isNew && (
+        <span className="ghost-kind" role="group">
+          <button type="button" className={kind === 'task' ? 'ghost-kind--on' : ''} onClick={() => setKind('task')}>{t('mapProject.kindTask')}</button>
+          <button type="button" className={kind === 'project' ? 'ghost-kind--on' : ''} onClick={() => setKind('project')}>{t('mapProject.kindProject')}</button>
+        </span>
+      )}
       <span className="timed-row__title">
         {ghost.isNew ? (
           <input
@@ -438,7 +475,7 @@ function GhostRow({ ghost, onSubmit, onCancel }) {
             className="timed-ghost__title"
             value={title}
             autoFocus
-            placeholder={t('tasks.gtd.inboxQuickAddPlaceholder')}
+            placeholder={kind === 'project' ? t('mapProject.projectPlaceholder') : t('tasks.gtd.inboxQuickAddPlaceholder')}
             onChange={(e) => setTitle(capitalizeAfterSpace(e.target.value))}
             onKeyDown={onKey}
           />
@@ -484,6 +521,8 @@ export default function UpcomingPage() {
   const toggleHabitCompletion = useHabitsStore((s) => s.toggleCompletion)
   const setHabitDayMark = useHabitsStore((s) => s.setDayMark)
   const setTaskResult = useTasksStore((s) => s.setTaskResult)
+  const addMapProject = useTasksStore((s) => s.addMapProject)
+  const renameMapProject = useTasksStore((s) => s.renameMapProject)
   const convertTaskToProject = useTasksStore((s) => s.convertToProject)
   const reorderDay = useTasksStore((s) => s.reorderDay)
   // Re-read at local midnight / on refocus so an unfinished Today task falls
@@ -626,7 +665,7 @@ export default function UpcomingPage() {
     onEditDeadline: setPendingDateTask,
     onDelete: deleteTask,
     onSetStart: (task, minutes) => updateTask(task.id, { startMinute: Math.max(0, Math.min(1439, minutes)) }),
-    onSetTitle: (task, title) => updateTask(task.id, { title }),
+    onSetTitle: (task, title) => (task.mapProjectId ? renameMapProject(task.mapProjectId, title) : updateTask(task.id, { title })),
     onSetCycle: (task, recurrence, recurrenceDays) => {
       const patch = { recurrence, recurrenceDays }
       // Weekly / monthly with a chosen day: the task shows up on the next such day.
@@ -662,14 +701,14 @@ export default function UpcomingPage() {
   // startMinute is null). If the time is taken, ask before pushing whoever
   // is there. Order in the store decides the sequence, so "pushing" means
   // slotting the task in before the blocker and letting the rest flow on.
-  const placeInColumn = ({ taskId, title, minutes, startMinute, rows, dateFields, tone }) => {
+  const placeInColumn = ({ taskId, title, minutes, startMinute, rows, dateFields, tone, extra }) => {
     const others = rows.filter((r) => r.id !== taskId)
     const slotsO = computeSlots(others, dayStart)
     const apply = (index, startMin) => {
       const fields = { ...(dateFields || {}), ...(minutes != null ? { estimateMinutes: minutes } : null), startMinute: startMin }
       let id = taskId
       if (id) updateTask(id, fields)
-      else id = addTask({ title, stage: 'tasks', createdIn: 'myday', ...fields })
+      else id = addTask({ title, stage: 'tasks', createdIn: 'myday', ...fields, ...extra })
       const order = others.map((r) => r.id)
       order.splice(index, 0, id)
       reorderDay(order)
@@ -710,22 +749,29 @@ export default function UpcomingPage() {
           taskDrag={todayDrag}
           ghost={schedulePrompt}
           onGhostCancel={() => setSchedulePrompt(null)}
-          onGhostSubmit={({ title, minutes, startMinute }) => {
+          onGhostSubmit={({ title, minutes, startMinute, kind }) => {
             const p = schedulePrompt
             setSchedulePrompt(null)
+            // «Проект»: a map project is made first, its row goes into the day like a task.
+            let extra = null
+            if (kind === 'project' && p.isNew) {
+              const mapProjectId = addMapProject(title)
+              if (!mapProjectId) return
+              extra = { mapProjectId }
+            }
             // Inserted via the "+" between two rows — its place in the list
             // is already known, so it goes in right there instead of going
             // through the time-conflict search (per user request, "легко
             // добавлять задачу между задачами").
             if (p.insertAfterId) {
-              const id = addTask({ title, stage: 'tasks', createdIn: 'myday', whenDate: today, deadline: null })
+              const id = addTask({ title, stage: 'tasks', createdIn: 'myday', whenDate: today, deadline: null, ...extra })
               const order = todayRows.map((r) => r.id)
               const idx = order.indexOf(p.insertAfterId)
               order.splice(idx + 1, 0, id)
               reorderDay(order)
               return
             }
-            placeInColumn({ taskId: p.taskId, title: title || p.title, minutes, startMinute, rows: todayRows, dateFields: { whenDate: today, deadline: null }, tone: 'today' })
+            placeInColumn({ taskId: p.taskId, title: title || p.title, minutes, startMinute, rows: todayRows, dateFields: { whenDate: today, deadline: null }, tone: 'today', extra })
           }}
           conflict={conflict}
           onConflictPush={() => { conflict.push(); setConflict(null) }}
