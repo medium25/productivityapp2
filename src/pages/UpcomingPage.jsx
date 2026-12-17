@@ -91,6 +91,52 @@ function InlineField({ initial, onCommit, onCancel, type = 'text', className, ..
   )
 }
 
+// Time typed as plain digits: «1230», «930», «9» (= 09:00) become 12:30, 09:30, 09:00; the colon is put in
+// while typing. Enter / click away saves, Esc cancels, an empty field clears the time.
+const formatTimeDigits = (raw) => {
+  const d = String(raw).replace(/\D/g, '').slice(0, 4)
+  return d.length > 2 ? `${d.slice(0, -2)}:${d.slice(-2)}` : d
+}
+const parseTimeDigits = (raw) => {
+  const d = String(raw).replace(/\D/g, '')
+  if (!d) return { clear: true }
+  const h = Number(d.length <= 2 ? d : d.slice(0, -2))
+  const m = d.length <= 2 ? 0 : Number(d.slice(-2))
+  return h < 24 && m < 60 ? { minutes: h * 60 + m } : null
+}
+function TimeField({ initial, onCommit, onCancel, className }) {
+  const [value, setValue] = useState(initial)
+  const doneRef = useRef(false)
+  const finish = (commit) => {
+    if (doneRef.current) return
+    doneRef.current = true
+    const parsed = commit ? parseTimeDigits(value) : null
+    if (parsed) onCommit(parsed.clear ? null : parsed.minutes)
+    else onCancel()
+  }
+  return (
+    <input
+      type="text"
+      inputMode="numeric"
+      autoComplete="off"
+      placeholder="09:30"
+      maxLength={5}
+      className={'timed-inline ' + (className || '')}
+      value={value}
+      autoFocus
+      onFocus={(e) => e.target.select?.()}
+      onChange={(e) => setValue(formatTimeDigits(e.target.value))}
+      onPointerDown={(e) => e.stopPropagation()}
+      onDoubleClick={(e) => e.stopPropagation()}
+      onBlur={() => finish(true)}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter') { e.preventDefault(); finish(true) }
+        if (e.key === 'Escape') finish(false)
+      }}
+    />
+  )
+}
+
 // Drag-to-resize (per user pick, variant 1 + "в обоих временах нужно") —
 // a small red handle appears on hover next to the start or end time; drag
 // it up/down to move that edge. `onDrag(deltaMinutes)` fires live as the
@@ -219,7 +265,7 @@ function TimedRow({ task, number, role, plinks, onSetTimes, linkPrev, linkNext, 
                 const value = task[key]
                 const label = t(edge === 'start' ? 'tasksActivity.timeFrom' : 'tasksActivity.timeTo')
                 return editing === edge ? (
-                  <InlineField key={edge} type="time" initial={value != null ? fmtTime(value) : ''} className="timed-inline--time" onCancel={stop} onCommit={(v) => { onSetTimes(task, { [key]: v ? toMinutes(v) : null }); stop() }} />
+                  <TimeField key={edge} initial={value != null ? fmtTime(value) : ''} className="timed-inline--time" onCancel={stop} onCommit={(m) => { onSetTimes(task, { [key]: m }); stop() }} />
                 ) : (
                   <button key={edge} type="button" className={'tchip ' + (edge === 'start' ? 'tchip--s' : 'tchip--e') + (value == null ? ' tchip--empty' : '')} onClick={startEdit(edge)}>
                     <small>{label}</small>{value != null ? fmtTime(value) : '--:--'}
