@@ -153,7 +153,7 @@ const DragGrip = () => (
   <span className="drag-grip" aria-hidden="true"><i /><i /><i /><i /><i /><i /></span>
 )
 
-function TimedRow({ task, number, role, plinks, slot, onSetStart, onSetEnd, linkPrev, linkNext, onToggleDone, onSetResult, onEdit, onSetCycle, onSetTitle, seriesFor, seenMiss, onDismissMiss, onMarkMissed, onSetDayMark, selecting, selected, onSelect, dragHandleProps, dragging }) {
+function TimedRow({ task, number, role, plinks, onSetTimes, linkPrev, linkNext, onToggleDone, onSetResult, onEdit, onSetCycle, onSetTitle, seriesFor, seenMiss, onDismissMiss, onMarkMissed, onSetDayMark, selecting, selected, onSelect, dragHandleProps, dragging }) {
   const [editing, setEditing] = useState(null)
   const [cycleOpen, setCycleOpen] = useState(false)
   const closeCycle = useCallback(() => setCycleOpen(false), [])
@@ -212,18 +212,20 @@ function TimedRow({ task, number, role, plinks, slot, onSetStart, onSetEnd, link
         ) : <DragGrip />}
         <span className="timed-row__title">
           <span className="timed-row__num">{number}.</span>
-          {slot && editing !== 'title' && (
+          {editing !== 'title' && (
             <span className="timed-row__chips" onPointerDown={(e) => e.stopPropagation()}>
-              {editing === 'start' ? (
-                <InlineField type="time" initial={fmtTime(slot.start)} className="timed-inline--time" onCancel={stop} onCommit={(v) => { const m = toMinutes(v); if (m != null) onSetStart(task, m); stop() }} />
-              ) : (
-                <button type="button" className="tchip tchip--s" onClick={startEdit('start')}><small>{t('tasksActivity.timeFrom')}</small>{fmtTime(slot.start)}</button>
-              )}
-              {editing === 'end' ? (
-                <InlineField type="time" initial={fmtTime(slot.end)} className="timed-inline--time" onCancel={stop} onCommit={(v) => { const m = toMinutes(v); if (m != null) onSetEnd(task, slot.start, m); stop() }} />
-              ) : (
-                <button type="button" className="tchip tchip--e" onClick={startEdit('end')}><small>{t('tasksActivity.timeTo')}</small>{fmtTime(slot.end)}</button>
-              )}
+              {['start', 'end'].map((edge) => {
+                const key = edge === 'start' ? 'startMinute' : 'endMinute'
+                const value = task[key]
+                const label = t(edge === 'start' ? 'tasksActivity.timeFrom' : 'tasksActivity.timeTo')
+                return editing === edge ? (
+                  <InlineField key={edge} type="time" initial={value != null ? fmtTime(value) : ''} className="timed-inline--time" onCancel={stop} onCommit={(v) => { onSetTimes(task, { [key]: v ? toMinutes(v) : null }); stop() }} />
+                ) : (
+                  <button key={edge} type="button" className={'tchip ' + (edge === 'start' ? 'tchip--s' : 'tchip--e') + (value == null ? ' tchip--empty' : '')} onClick={startEdit(edge)}>
+                    <small>{label}</small>{value != null ? fmtTime(value) : '--:--'}
+                  </button>
+                )
+              })}
             </span>
           )}
           {editing === 'title' ? (
@@ -303,9 +305,8 @@ function TimedRow({ task, number, role, plinks, slot, onSetStart, onSetEnd, link
 // One date lane — Overdue / Today / Tomorrow: a dotted, Miro-style field
 // holding a timed list of the day's tasks. `onAddTask` is omitted for
 // Overdue (adding an already-overdue task makes no sense).
-function BucketColumn({ icon: Icon, title, tone, rows: baseRows, language, taskProps, taskDrag, onAddTask, onAddClick, onInsertAfter, onMoveToToday, onRequestStart, ghost, onGhostSubmit, onGhostCancel, conflict, onConflictPush, onConflictAfter, onConflictCancel, onDeleteMany }) {
+function BucketColumn({ icon: Icon, title, tone, rows: baseRows, language, taskProps, taskDrag, onAddTask, onAddClick, onInsertAfter, onMoveToToday, ghost, onGhostSubmit, onGhostCancel, conflict, onConflictPush, onConflictAfter, onConflictCancel, onDeleteMany }) {
   const { t } = useTranslation()
-  const dayStart = useUiPreferencesStore((s) => s.dayStartMinutes)
   const [adding, setAdding] = useState(false)
   const [value, setValue] = useState('')
   const inputRef = useRef(null)
@@ -337,7 +338,6 @@ function BucketColumn({ icon: Icon, title, tone, rows: baseRows, language, taskP
   const rows = taskDrag.displayOrder.length === baseRows.length
     ? taskDrag.displayOrder.map((id) => baseRows.find((r) => r.id === id)).filter(Boolean)
     : baseRows
-  const slots = computeSlots(rows, dayStart)
   const plinksAll = projectLinks(rows, taskProps.projects || [])
   const allSelected = rows.length > 0 && rows.every((r) => selected.has(r.id))
   const deleteSelected = () => {
@@ -412,7 +412,6 @@ function BucketColumn({ icon: Icon, title, tone, rows: baseRows, language, taskP
                 number={i + 1}
                 role={projectRole(task, taskProps.allTasks || [], taskProps.projects || [])}
                 plinks={plinksAll[i]}
-                slot={slots[i]}
                 linkPrev={task.status === 'done' && i > 0 && rows[i - 1].status === 'done'}
                 linkNext={task.status === 'done' && i < rows.length - 1 && rows[i + 1].status === 'done'}
                 mode={tone}
@@ -424,8 +423,6 @@ function BucketColumn({ icon: Icon, title, tone, rows: baseRows, language, taskP
                 selected={selected.has(task.id)}
                 onSelect={toggleSelected}
                 {...taskProps}
-                onSetStart={(tk, m) => onRequestStart(tk, { start: m }, rows, slots)}
-                onSetEnd={(tk, _s, m) => onRequestStart(tk, { end: m }, rows, slots)}
               />
               {ghost && ghost.insertAfterId === task.id && !(conflict && conflict.tone === tone) ? (
                 <GhostRow key="mid" ghost={ghost} onSubmit={onGhostSubmit} onCancel={onGhostCancel} />
@@ -679,7 +676,13 @@ export default function UpcomingPage() {
     onEdit: openEdit,
     onEditDeadline: setPendingDateTask,
     onDelete: deleteTask,
-    onSetStart: (task, minutes) => updateTask(task.id, { startMinute: Math.max(0, Math.min(1439, minutes)) }),
+    // Times are fully manual: whatever is typed stays; nothing is calculated or moved.
+    onSetTimes: (task, patch) => {
+      const next = { ...task, ...patch }
+      const upd = { ...patch }
+      if (next.startMinute != null && next.endMinute != null && next.endMinute > next.startMinute) upd.estimateMinutes = next.endMinute - next.startMinute
+      updateTask(task.id, upd)
+    },
     onSetTitle: (task, title) => (task.mapProjectId ? renameMapProject(task.mapProjectId, title) : updateTask(task.id, { title })),
     onSetCycle: (task, recurrence, recurrenceDays) => {
       const patch = { recurrence, recurrenceDays }
@@ -693,7 +696,6 @@ export default function UpcomingPage() {
     },
     onSetDeadline: (task, iso) => updateTask(task.id, { whenDate: iso, deadline: null }),
     onSetMinutes: (task, minutes) => updateTask(task.id, { estimateMinutes: Math.max(5, Math.min(480, minutes)) }),
-    onSetEnd: (task, start, end) => updateTask(task.id, { estimateMinutes: Math.max(5, Math.min(480, end - start)) }),
   }
 
   // Every active task with a deadline, sorted into 2 lanes (per user
@@ -758,19 +760,6 @@ export default function UpcomingPage() {
       after: () => apply(j + 1, slotsO[j].end),
     })
   }
-  // Any time can be chosen: the task keeps exactly the start / end picked, and nothing is pushed.
-  // Rows below that had no time of their own would flow along with a changed end, so they get
-  // their current time pinned first.
-  const requestStart = (task, change, rows, slots) => {
-    const i = rows.findIndex((r) => r.id === task.id)
-    if (i < 0) return
-    const slot = slots[i]
-    const start = change.start != null ? change.start : slot.start
-    const minutes = change.end != null ? Math.max(5, Math.min(480, change.end - start)) : slot.duration
-    rows.forEach((r, k) => { if (k > i && r.startMinute == null) updateTask(r.id, { startMinute: slots[k].start }) })
-    updateTask(task.id, { startMinute: Math.max(0, Math.min(1439, start)), estimateMinutes: minutes })
-  }
-
   const todayIds = todayRows.map((tsk) => tsk.id)
   const todayDrag = useDragReorder(todayIds, reorderDay)
 
@@ -813,7 +802,6 @@ export default function UpcomingPage() {
           onConflictPush={() => { conflict.push(); setConflict(null) }}
           onConflictAfter={() => { conflict.after(); setConflict(null) }}
           onConflictCancel={() => setConflict(null)}
-          onRequestStart={requestStart}
           onDeleteMany={(ids) => ids.forEach((id) => deleteTask(id))}
           onAddClick={() => setSchedulePrompt({ isNew: true, title: '', minutes: DEFAULT_MINUTES })}
           onInsertAfter={(afterTask) => setSchedulePrompt({ isNew: true, title: '', minutes: DEFAULT_MINUTES, insertAfterId: afterTask.id })}
