@@ -15,6 +15,7 @@ import { todayISO } from '../features/tasks/taskLogic'
 import { useNavSections, SECTION_HUE, EXTRA_HUES } from '../layout/useNavSections'
 import { preloadRoute } from '../layout/pageRoutes'
 import { greetingKey } from './greeting'
+import DashboardHome from './DashboardHome'
 
 // Phone home screen (web version, picked by the user as variant 2): a «Мой день»
 // card with the day's progress, then a tile for every section in the sidebar's
@@ -68,7 +69,7 @@ function Tile({ x, number }) {
   )
 }
 
-export default function MobileHome() {
+function TilesHome() {
   const { t, i18n } = useTranslation()
   const overrides = useSettingsStore((s) => s.sectionNameOverrides)
   const myDayOn = useSettingsStore((s) => s.enabledSections.myDay !== false)
@@ -147,4 +148,10 @@ export default function MobileHome() {
       </div>
     </div>
   )
+}
+
+// Which home: tiles (default) or the Paperclip-style dashboard (Settings → «Главная»).
+export default function MobileHome() {
+  const homeLayout = useSettingsStore((s) => s.homeLayout)
+  return homeLayout === 'dashboard' ? <DashboardHome /> : <TilesHome />
 }

@@ -11395,3 +11395,45 @@ body.kb-open .install-hint { display: none; }
 .settings-block--wide-only { display: none; }
 @media (min-width: 721px) { .settings-block--wide-only { display: block; } }
 @media (max-width: 720px) { .sidenav { display: none; } }
+
+/* Dashboard home (Settings → «Главная» → Дашборд), after the Paperclip dashboard. */
+.dash { max-width: 1040px; margin: 0 auto; padding: 18px 20px 48px; color: var(--text); }
+.dash__hi { margin: 0 0 14px; color: var(--text-muted); font-size: 0.9rem; text-transform: capitalize; }
+.dash__h { margin: 26px 0 10px; font-size: 0.82rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); }
+.dash-banner { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 18px; border-radius: 10px; border: 1px solid color-mix(in srgb, var(--warning) 45%, transparent); background: color-mix(in srgb, var(--warning) 12%, transparent); color: var(--warning); }
+.dash-banner b { display: block; font-weight: 600; }
+.dash-banner span { font-size: 0.9rem; opacity: .85; }
+.dash-banner--ok { border-color: color-mix(in srgb, var(--success) 45%, transparent); background: color-mix(in srgb, var(--success) 12%, transparent); color: var(--success); }
+.dash-banner__go { flex: none; color: inherit; font-weight: 600; text-decoration: none; }
+.dash-banner__go:hover { text-decoration: underline; }
+.dash-box { border: 1px solid var(--border); border-radius: 10px; padding: 16px 18px; }
+.dash-box__empty { color: var(--text-muted); }
+.dash-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.dash-list li { display: flex; align-items: baseline; gap: 12px; }
+.dash-list li > span:not(.dash-list__n) { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dash-list__n { flex: none; width: 22px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.dash-list--plain li small { flex: none; color: var(--text-muted); }
+.dash-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 40px; margin: 30px 0; }
+.dash-stat { position: relative; padding: 14px 18px; }
+.dash-stat__v { font-size: 2.6rem; font-weight: 600; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.dash-stat__l { margin-top: 4px; font-size: 1.05rem; }
+.dash-stat__s { margin-top: 2px; font-size: 0.85rem; color: var(--text-muted); }
+.dash-stat__ic { position: absolute; top: 18px; right: 12px; color: var(--text-muted); opacity: .8; }
+.dash-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.dash-card { border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; min-height: 130px; display: flex; flex-direction: column; }
+.dash-card h3 { margin: 0; font-size: 0.95rem; font-weight: 500; letter-spacing: 0; }
+.dash-card small { color: var(--text-muted); margin: 4px 0 14px; }
+.dash-card p { margin: auto 0 0; color: var(--text-muted); }
+.dash-big { font-size: 2.2rem; font-weight: 600; color: var(--text) !important; }
+.dash-bars { flex: 1; display: flex; align-items: flex-end; gap: 4px; min-height: 52px; }
+.dash-bars i { flex: 1; border-radius: 3px; background: var(--border); }
+.dash-bars i.on { background: var(--text-muted); }
+.dash-split { display: flex; gap: 3px; height: 10px; }
+.dash-split i { border-radius: 4px; min-width: 4px; }
+.dash-split .a { background: var(--warning); }
+.dash-split .d { background: var(--success); }
+.dash-legend { display: flex; gap: 14px; font-size: 0.85rem; }
+.dash-legend .a { color: var(--warning); }
+.dash-legend .d { color: var(--success); }
+.dash-two { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+@media (max-width: 720px) { .dash-stats, .dash-cards, .dash-two { grid-template-columns: 1fr; } .dash-stat__v { font-size: 2.1rem; } }

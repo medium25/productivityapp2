@@ -35,6 +35,8 @@ export default function SettingsPage() {
   const theme = useSettingsStore((s) => s.theme)
   const navLayout = useSettingsStore((s) => s.navLayout)
   const setNavLayout = useSettingsStore((s) => s.setNavLayout)
+  const homeLayout = useSettingsStore((s) => s.homeLayout)
+  const setHomeLayout = useSettingsStore((s) => s.setHomeLayout)
   const setTheme = useSettingsStore((s) => s.setTheme)
   const enabledSections = useSettingsStore((s) => s.enabledSections)
   const toggleSection = useSettingsStore((s) => s.toggleSection)
@@ -135,6 +137,18 @@ export default function SettingsPage() {
             value={navLayout}
             onChange={setNavLayout}
             ariaLabel={t('settings.navLayout')}
+          />
+        </div>
+        <div className="settings-row">
+          <span>{t('settings.homeLayout')}</span>
+          <SegmentedControl
+            items={[
+              { value: 'tiles', content: t('settings.navTiles') },
+              { value: 'dashboard', content: t('settings.homeDashboard') },
+            ]}
+            value={homeLayout}
+            onChange={setHomeLayout}
+            ariaLabel={t('settings.homeLayout')}
           />
         </div>
       </div>

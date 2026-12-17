@@ -125,7 +125,9 @@
     "themePaperclip": "Paperclip",
     "navLayout": "Навигация",
     "navTiles": "Плитки",
-    "navPanel": "Боковая панель"
+    "navPanel": "Боковая панель",
+    "homeLayout": "Главная",
+    "homeDashboard": "Дашборд"
   },
   "export": {
     "success": "Файл сохранён",
@@ -1024,5 +1026,34 @@
     "again": "завтра снова",
     "finished": "проект завершён",
     "pointsLeft": "точка {{n}} из {{total}}"
+  },
+  "dashboard": {
+    "bannerEmpty": "На сегодня пока пусто",
+    "bannerEmptySub": "Добавь первую задачу в «Мой день».",
+    "bannerDone": "Всё сделано на сегодня",
+    "bannerDoneSub": "Можно отдохнуть или взять задачу из списка.",
+    "bannerSub": "Открой «Мой день» и закрой их.",
+    "open": "Открыть",
+    "today": "Мой день",
+    "noTasks": "Задач на сегодня нет.",
+    "statLeft": "Осталось сегодня",
+    "statLeftSub": "из {{total}} в плане",
+    "statDone": "Сделано сегодня",
+    "statDoneSub": "закрытых задач",
+    "statOpen": "Открытых задач",
+    "statOpenSub": "в общем списке",
+    "statNotes": "Привычки и идеи",
+    "statNotesSub": "{{habits}} привычек, {{ideas}} идей",
+    "activity": "Активность",
+    "byStatus": "Задачи по статусу",
+    "success": "Успешность",
+    "last14": "Последние 14 дней",
+    "allTime": "Всего",
+    "noRuns": "Пока ничего",
+    "noTasksYet": "Пока пусто.",
+    "statusActive": "В работе",
+    "statusDone": "Готово",
+    "recentDone": "Недавно сделано",
+    "recentNew": "Новые задачи"
   }
 }

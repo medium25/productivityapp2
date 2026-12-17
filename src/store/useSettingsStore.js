@@ -10,6 +10,8 @@ export const useSettingsStore = create(
       theme: 'system',
       // 'tiles' = the home screen of tiles; 'panel' = a column of sections on the left (wide screens).
       navLayout: 'tiles',
+      // 'tiles' = tiles of sections; 'dashboard' = numbers and lists (Paperclip style).
+      homeLayout: 'tiles',
       enabledSections: DEFAULT_ENABLED_SECTIONS,
       // Custom display names for the built-in sections (id -> name),
       // keyed separately from their i18n titleKey so a rename survives a
@@ -44,6 +46,7 @@ export const useSettingsStore = create(
       setLanguage: (language) => set({ language }),
       setTheme: (theme) => set({ theme }),
       setNavLayout: (navLayout) => set({ navLayout }),
+      setHomeLayout: (homeLayout) => set({ homeLayout }),
       setWorkStartRingtoneId: (workStartRingtoneId) => set({ workStartRingtoneId }),
       setRestStartRingtoneId: (restStartRingtoneId) => set({ restStartRingtoneId }),
       setWorkMinutes: (workMinutes) => set({ workMinutes: Math.min(180, Math.max(1, Math.round(workMinutes) || 25)) }),
@@ -76,6 +79,7 @@ export const useSettingsStore = create(
         language: state.language,
         theme: state.theme,
         navLayout: state.navLayout,
+        homeLayout: state.homeLayout,
         enabledSections: state.enabledSections,
         sectionNameOverrides: state.sectionNameOverrides,
         sidebarOrder: state.sidebarOrder,

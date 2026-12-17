@@ -125,7 +125,9 @@
     "themePaperclip": "Paperclip",
     "navLayout": "Navigation",
     "navTiles": "Tiles",
-    "navPanel": "Side panel"
+    "navPanel": "Side panel",
+    "homeLayout": "Home",
+    "homeDashboard": "Dashboard"
   },
   "export": {
     "success": "File saved",
@@ -996,5 +998,34 @@
     "again": "again tomorrow",
     "finished": "project finished",
     "pointsLeft": "point {{n}} of {{total}}"
+  },
+  "dashboard": {
+    "bannerEmpty": "Nothing planned for today",
+    "bannerEmptySub": "Add the first task in My day.",
+    "bannerDone": "Everything is done for today",
+    "bannerDoneSub": "Rest, or pick a task from the list.",
+    "bannerSub": "Open My day and close them.",
+    "open": "Open",
+    "today": "My day",
+    "noTasks": "No tasks for today.",
+    "statLeft": "Left today",
+    "statLeftSub": "of {{total}} planned",
+    "statDone": "Done today",
+    "statDoneSub": "closed tasks",
+    "statOpen": "Open tasks",
+    "statOpenSub": "in the main list",
+    "statNotes": "Habits and ideas",
+    "statNotesSub": "{{habits}} habits, {{ideas}} ideas",
+    "activity": "Activity",
+    "byStatus": "Tasks by status",
+    "success": "Success rate",
+    "last14": "Last 14 days",
+    "allTime": "All time",
+    "noRuns": "Nothing yet",
+    "noTasksYet": "Nothing yet.",
+    "statusActive": "Active",
+    "statusDone": "Done",
+    "recentDone": "Recently done",
+    "recentNew": "New tasks"
   }
 }

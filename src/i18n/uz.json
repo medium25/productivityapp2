@@ -125,7 +125,9 @@
     "themePaperclip": "Paperclip",
     "navLayout": "Navigatsiya",
     "navTiles": "Plitkalar",
-    "navPanel": "Yon panel"
+    "navPanel": "Yon panel",
+    "homeLayout": "Bosh sahifa",
+    "homeDashboard": "Dashboard"
   },
   "export": {
     "success": "Fayl saqlandi",
@@ -978,5 +980,34 @@
     "again": "ertaga yana",
     "finished": "loyiha tugadi",
     "pointsLeft": "{{n}}-nuqta / {{total}}"
+  },
+  "dashboard": {
+    "bannerEmpty": "Bugunga reja yo'q",
+    "bannerEmptySub": "«Mening kunim»ga birinchi vazifani qo'shing.",
+    "bannerDone": "Bugungi hammasi bajarildi",
+    "bannerDoneSub": "Dam oling yoki ro'yxatdan vazifa oling.",
+    "bannerSub": "«Mening kunim»ni oching va yoping.",
+    "open": "Ochish",
+    "today": "Mening kunim",
+    "noTasks": "Bugun vazifa yo'q.",
+    "statLeft": "Bugun qoldi",
+    "statLeftSub": "{{total}} tadan",
+    "statDone": "Bugun bajarildi",
+    "statDoneSub": "yopilgan vazifalar",
+    "statOpen": "Ochiq vazifalar",
+    "statOpenSub": "umumiy ro'yxatda",
+    "statNotes": "Odatlar va g'oyalar",
+    "statNotesSub": "{{habits}} odat, {{ideas}} g'oya",
+    "activity": "Faollik",
+    "byStatus": "Holat bo'yicha",
+    "success": "Muvaffaqiyat",
+    "last14": "Oxirgi 14 kun",
+    "allTime": "Jami",
+    "noRuns": "Hozircha yo'q",
+    "noTasksYet": "Hozircha bo'sh.",
+    "statusActive": "Jarayonda",
+    "statusDone": "Tayyor",
+    "recentDone": "Yaqinda bajarilgan",
+    "recentNew": "Yangi vazifalar"
   }
 }
