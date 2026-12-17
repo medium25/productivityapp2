@@ -11456,3 +11456,16 @@ body.kb-open .install-hint { display: none; }
 .plist__row.pmap--ins-after::before { bottom: -6px; }
 .plist .pmap-input { max-width: none; }
 .plist > .pmap__add { align-self: flex-start; }
+
+/* Default order of «Мой день» (pin button next to the select button). */
+.tasks-select-btn.dorder__btn { right: 58px; }
+.dorder__dot { position: absolute; top: -2px; right: -2px; width: 11px; height: 11px; border-radius: 50%; background: #2bff88; border: 2px solid var(--bg, #0e131c); }
+.dorder__bar { display: flex; align-items: center; gap: 10px; margin: 10px 12px 0; padding: 10px 14px; border: 1px dashed var(--accent); border-radius: 12px; background: color-mix(in srgb, var(--accent) 10%, transparent); }
+.dorder__txt { flex: 1; min-width: 0; }
+.dorder__txt b { display: block; font-size: 0.95rem; }
+.dorder__txt span { font-size: 0.82rem; color: var(--text-muted); }
+.dorder__bar button { flex: none; border: 1px solid var(--border); border-radius: 10px; background: transparent; color: var(--text); font: inherit; font-weight: 700; padding: 7px 14px; cursor: pointer; }
+.dorder__bar .dorder__ok { background: var(--accent); border-color: var(--accent); color: var(--accent-contrast, #fff); }
+.timed-list--ordering .timed-row__body { outline: 1.5px dashed color-mix(in srgb, var(--accent) 70%, transparent); outline-offset: 2px; cursor: grab; }
+.timed-list--ordering .drag-grip { opacity: 1; color: var(--accent); }
+@media (max-width: 480px) { .tasks-select-btn.dorder__btn { right: 52px; } }

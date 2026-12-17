@@ -798,7 +798,11 @@
     "rowColorsOneStep": "Bir qadamli vazifalar",
     "rowColorsProject": "Loyihalar",
     "timeFrom": "dan",
-    "timeTo": "gacha"
+    "timeTo": "gacha",
+    "defaultOrder": "Odatiy tartib",
+    "orderTitle": "Vazifalarni o'zingizga qulay joylashtiring",
+    "orderHint": "Qatorlarni suring. Har kuni barcha vazifalar (takrorlanuvchi, bir qadamli va loyihalar) shu tartibda turadi.",
+    "orderDone": "Tayyor"
   },
   "projectsPage": {
     "empty": "Hozircha loyihalar yo‘q — Ma’lumotlar sahifasida yarating.",

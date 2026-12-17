@@ -1,8 +1,16 @@
-import { isoFromDate } from './taskLogic'
+import { isoFromDate, seriesKey } from './taskLogic'
 import { isHabitTask } from './habitTaskSync'
 import { groupProjectRows } from './projectParent'
 
 const isRecurring = (task) => !!task.recurrence && task.recurrence !== 'none'
+
+// A key that names a row across days, whatever its kind: a repeating task by its series (title + cycle),
+// a project by its id, a one-step task by its own id. Used by the default order of «Мой день».
+export function orderKey(task) {
+  if (task.mapProjectId) return `p:${task.mapProjectId}`
+  if (isRecurring(task)) return `s:${seriesKey(task)}`
+  return `i:${task.id}`
+}
 
 // The tasks of «Мой день» for `today`, in the order the page shows them. Shared by the page
 // itself and by «Привычки», which mirrors that list.

@@ -16,7 +16,7 @@ import { pickRowColor } from '../features/tasks/rowPalette'
 import RowColorsButton from '../features/tasks/RowColorsButton'
 import { useSettingsStore } from '../store/useSettingsStore'
 import { CYCLE_ICON, CyclePicker } from '../features/tasks/CyclePicker'
-import { buildTodayRows } from '../features/tasks/todayRows'
+import { buildTodayRows, orderKey } from '../features/tasks/todayRows'
 import { projectRowColors, projectRole, projectLinks, groupProjectRows } from '../features/tasks/projectParent'
 import MissedHabitBell, { lastMissedDay } from '../features/tasks/MissedHabitBell'
 import OneStepBadge, { daysLeftUndone } from '../features/tasks/OneStepBadge'
@@ -305,12 +305,28 @@ function TimedRow({ task, number, role, plinks, onSetTimes, linkPrev, linkNext, 
 // One date lane — Overdue / Today / Tomorrow: a dotted, Miro-style field
 // holding a timed list of the day's tasks. `onAddTask` is omitted for
 // Overdue (adding an already-overdue task makes no sense).
-function BucketColumn({ icon: Icon, title, tone, rows: baseRows, language, taskProps, taskDrag, onAddTask, onAddClick, onInsertAfter, onMoveToToday, ghost, onGhostSubmit, onGhostCancel, conflict, onConflictPush, onConflictAfter, onConflictCancel, onDeleteMany }) {
+function BucketColumn({ icon: Icon, title, tone, rows: baseRows, language, taskProps, taskDrag, onAddTask, onAddClick, onInsertAfter, onMoveToToday, defaultOrder, ghost, onGhostSubmit, onGhostCancel, conflict, onConflictPush, onConflictAfter, onConflictCancel, onDeleteMany }) {
   const { t } = useTranslation()
   const [adding, setAdding] = useState(false)
   const [value, setValue] = useState('')
   const inputRef = useRef(null)
   useEffect(() => { if (adding) inputRef.current?.focus() }, [adding])
+
+  // Default order mode (pin button): drag the rows, «Готово» saves this order for every day.
+  const [ordering, setOrdering] = useState(false)
+  const orderStart = useRef([])
+  const startOrdering = () => { orderStart.current = baseRows.map((r) => r.id); setOrdering(true) }
+  const finishOrdering = (save) => {
+    if (save) defaultOrder.onSave(taskDrag.displayOrder.length === baseRows.length ? taskDrag.displayOrder.map((id) => baseRows.find((r) => r.id === id)).filter(Boolean) : baseRows)
+    else defaultOrder.onRevert(orderStart.current)
+    setOrdering(false)
+  }
+  useEffect(() => {
+    if (!ordering) return undefined
+    const onKey = (e) => { if (e.key === 'Escape') finishOrdering(false) }
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  })
 
   // Group mode: pick several tasks and delete them together (to Трэш, like a single delete).
   const [selecting, setSelecting] = useState(false)
@@ -349,6 +365,18 @@ function BucketColumn({ icon: Icon, title, tone, rows: baseRows, language, taskP
       <div className={'tasks-column__header tasks-column__header--' + tone}>
         {tone === 'today' && <RowColorsButton />}
         <span className="tasks-column__header-title tasks-column__header-title--center"><Icon size={15} />{title}</span>
+        {defaultOrder && rows.length > 0 && (
+          <button
+            type="button"
+            className={'tasks-select-btn dorder__btn' + (ordering ? ' tasks-select-btn--on' : '')}
+            onClick={() => (ordering ? finishOrdering(true) : startOrdering())}
+            title={t('tasksActivity.defaultOrder')}
+            aria-label={t('tasksActivity.defaultOrder')}
+          >
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 4h6l-1 6 3 3H7l3-3zM12 13v8" /></svg>
+            {defaultOrder.saved && <i className="dorder__dot" />}
+          </button>
+        )}
         {onDeleteMany && rows.length > 0 && (
           <button type="button" className={'tasks-select-btn' + (selecting ? ' tasks-select-btn--on' : '')} onClick={() => (selecting ? exitSelect() : setSelecting(true))} title={selecting ? t('tasksList.selectDone') : t('tasksList.select')} aria-label={selecting ? t('tasksList.selectDone') : t('tasksList.select')}>
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -358,6 +386,13 @@ function BucketColumn({ icon: Icon, title, tone, rows: baseRows, language, taskP
           </button>
         )}
       </div>
+      {ordering && (
+        <div className="dorder__bar">
+          <div className="dorder__txt"><b>{t('tasksActivity.orderTitle')}</b><span>{t('tasksActivity.orderHint')}</span></div>
+          <button type="button" onClick={() => finishOrdering(false)}>{t('tasks.cancel')}</button>
+          <button type="button" className="dorder__ok" onClick={() => finishOrdering(true)}>{t('tasksActivity.orderDone')}</button>
+        </div>
+      )}
       {selecting && (
         <div className="tasks-select-bar">
           <span className="tasks-select-bar__count">{t('tasksList.selectedCount', { n: selected.size })}</span>
@@ -404,7 +439,7 @@ function BucketColumn({ icon: Icon, title, tone, rows: baseRows, language, taskP
           <p className="tasks-cards__empty">{t('tasksActivity.bucketEmpty')}</p>
         )
       ) : (
-        <div className="timed-list">
+        <div className={'timed-list' + (ordering ? ' timed-list--ordering' : '')}>
           {rows.map((task, i) => (
             <div key={task.id}>
               <TimedRow
@@ -760,6 +795,25 @@ export default function UpcomingPage() {
       after: () => apply(j + 1, slotsO[j].end),
     })
   }
+  // Default order (pin button): the list is put in the saved order once every new day.
+  const dayOrderKeys = useSettingsStore((s) => s.dayOrderKeys)
+  const dayOrderAppliedOn = useSettingsStore((s) => s.dayOrderAppliedOn)
+  const setDayOrder = useSettingsStore((s) => s.setDayOrder)
+  const markDayOrderApplied = useSettingsStore((s) => s.markDayOrderApplied)
+  useEffect(() => {
+    if (!dayOrderKeys.length || dayOrderAppliedOn === today || todayRows.length === 0) return
+    const rank = new Map(dayOrderKeys.map((k, i) => [k, i]))
+    const sorted = todayRows.map((r, i) => ({ r, i })).sort((a, b) => ((rank.get(orderKey(a.r)) ?? 1e6) - (rank.get(orderKey(b.r)) ?? 1e6)) || (a.i - b.i)).map((x) => x.r.id)
+    const place = new Map(sorted.map((id, i) => [id, i]))
+    useTasksStore.setState((state) => ({ tasks: state.tasks.map((tk) => (place.has(tk.id) ? { ...tk, dayOrder: place.get(tk.id), dayRank: null } : tk)) }))
+    markDayOrderApplied(today)
+  }, [dayOrderKeys, dayOrderAppliedOn, today, todayRows, markDayOrderApplied])
+  const defaultOrder = {
+    saved: dayOrderKeys.length > 0,
+    onSave: (rows) => setDayOrder(rows.map(orderKey), today),
+    onRevert: (ids) => reorderDay(ids),
+  }
+
   const todayIds = todayRows.map((tsk) => tsk.id)
   const todayDrag = useDragReorder(todayIds, reorderDay)
 
@@ -769,6 +823,7 @@ export default function UpcomingPage() {
           tone="today"
           title={t('tasksActivity.bucketToday')}
           rows={todayRows}
+          defaultOrder={defaultOrder}
           language={i18n.language}
           taskProps={taskProps}
           taskDrag={todayDrag}

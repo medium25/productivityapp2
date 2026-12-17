@@ -12,6 +12,10 @@ export const useSettingsStore = create(
       navLayout: 'tiles',
       // 'tiles' = tiles of sections; 'dashboard' = numbers and lists (Paperclip style).
       homeLayout: 'tiles',
+      // The default order of «Мой день» (set with the pin button): keys of the rows (see orderKey in todayRows.js).
+      // Every new day the list is put in this order once (dayOrderAppliedOn = the day it was last done).
+      dayOrderKeys: [],
+      dayOrderAppliedOn: null,
       enabledSections: DEFAULT_ENABLED_SECTIONS,
       // Custom display names for the built-in sections (id -> name),
       // keyed separately from their i18n titleKey so a rename survives a
@@ -47,6 +51,8 @@ export const useSettingsStore = create(
       setTheme: (theme) => set({ theme }),
       setNavLayout: (navLayout) => set({ navLayout }),
       setHomeLayout: (homeLayout) => set({ homeLayout }),
+      setDayOrder: (dayOrderKeys, today) => set({ dayOrderKeys, dayOrderAppliedOn: today }),
+      markDayOrderApplied: (today) => set({ dayOrderAppliedOn: today }),
       setWorkStartRingtoneId: (workStartRingtoneId) => set({ workStartRingtoneId }),
       setRestStartRingtoneId: (restStartRingtoneId) => set({ restStartRingtoneId }),
       setWorkMinutes: (workMinutes) => set({ workMinutes: Math.min(180, Math.max(1, Math.round(workMinutes) || 25)) }),
@@ -80,6 +86,8 @@ export const useSettingsStore = create(
         theme: state.theme,
         navLayout: state.navLayout,
         homeLayout: state.homeLayout,
+        dayOrderKeys: state.dayOrderKeys,
+        dayOrderAppliedOn: state.dayOrderAppliedOn,
         enabledSections: state.enabledSections,
         sectionNameOverrides: state.sectionNameOverrides,
         sidebarOrder: state.sidebarOrder,

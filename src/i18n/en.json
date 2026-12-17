@@ -813,7 +813,11 @@
     "rowColorsOneStep": "One-step tasks",
     "rowColorsProject": "Projects",
     "timeFrom": "from",
-    "timeTo": "to"
+    "timeTo": "to",
+    "defaultOrder": "Default order",
+    "orderTitle": "Arrange the tasks as you like",
+    "orderHint": "Drag the rows. Every day all tasks (repeating, one-step and projects) will line up in this order.",
+    "orderDone": "Done"
   },
   "projectsPage": {
     "empty": "No projects yet — create one on the Data page.",
