@@ -11449,7 +11449,6 @@ body.kb-open .install-hint { display: none; }
 .plist { display: flex; flex-direction: column; gap: 8px; }
 .plist__empty { margin: 4px 0 6px; color: var(--text-muted); font-weight: 700; }
 .plist__row { position: relative; }
-.plist__point { flex: none; font-size: 0.75rem; font-weight: 700; padding: 2px 9px; border-radius: 99px; background: rgba(255,255,255,.16); opacity: .9; white-space: nowrap; max-width: 140px; overflow: hidden; text-overflow: ellipsis; }
 .plist__x { color: inherit; opacity: 0; }
 .plist__row:hover .plist__x { opacity: .8; }
 .plist__row.pmap--ins-before::before, .plist__row.pmap--ins-after::before { left: 0; right: 0; height: 4px; }

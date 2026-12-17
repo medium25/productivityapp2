@@ -428,7 +428,6 @@ function ListView({ project, color }) {
                 </span>
               )}
             </span>
-            {points.length > 1 && <span className="plist__point">{pt.name}</span>}
             <DatePill date={tk.date} done={tk.done} onChange={(iso) => updateTask(project.id, pt.id, tk.id, { date: iso })} />
             <button type="button" className="pmap__x plist__x" onClick={() => removeTask(project.id, pt.id, tk.id)} title={t('mapProject.remove')} aria-label={t('mapProject.remove')}>×</button>
           </span>
