@@ -1025,7 +1025,10 @@
     "fold": "Свернуть / развернуть",
     "again": "завтра снова",
     "finished": "проект завершён",
-    "pointsLeft": "точка {{n}} из {{total}}"
+    "pointsLeft": "точка {{n}} из {{total}}",
+    "viewList": "Список",
+    "viewMap": "Карта",
+    "defaultPoint": "Задачи"
   },
   "dashboard": {
     "bannerEmpty": "На сегодня пока пусто",

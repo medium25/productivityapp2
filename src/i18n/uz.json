@@ -979,7 +979,10 @@
     "fold": "Yig‘ish / ochish",
     "again": "ertaga yana",
     "finished": "loyiha tugadi",
-    "pointsLeft": "{{n}}-nuqta / {{total}}"
+    "pointsLeft": "{{n}}-nuqta / {{total}}",
+    "viewList": "Ro'yxat",
+    "viewMap": "Xarita",
+    "defaultPoint": "Vazifalar"
   },
   "dashboard": {
     "bannerEmpty": "Bugunga reja yo'q",

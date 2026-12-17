@@ -11441,3 +11441,19 @@ body.kb-open .install-hint { display: none; }
 .tchip--empty { background: transparent !important; color: var(--text-muted); box-shadow: inset 0 0 0 2px color-mix(in srgb, currentColor 35%, transparent) !important; border-radius: 10px; }
 .tchip--empty small { opacity: .8; }
 .timed-row__title .timed-row__chips { display: inline-flex; vertical-align: middle; margin: 0 0 0 10px; }
+
+/* Project as a list of all its tasks (rows drawn like «Мой день», in the project's colour). */
+.pmap-viewbar { display: flex; gap: 4px; margin: 0 0 10px; }
+.pmap-viewbar button { border: 1px solid var(--border); border-radius: 8px; background: transparent; color: var(--text-muted); font: inherit; font-size: 0.8rem; font-weight: 700; padding: 3px 12px; cursor: pointer; }
+.pmap-viewbar button.on { background: color-mix(in srgb, var(--pm, var(--accent)) 20%, transparent); border-color: var(--pm, var(--accent)); color: var(--text); }
+.plist { display: flex; flex-direction: column; gap: 8px; }
+.plist__empty { margin: 4px 0 6px; color: var(--text-muted); font-weight: 700; }
+.plist__row { position: relative; }
+.plist__point { flex: none; font-size: 0.75rem; font-weight: 700; padding: 2px 9px; border-radius: 99px; background: rgba(255,255,255,.16); opacity: .9; white-space: nowrap; max-width: 140px; overflow: hidden; text-overflow: ellipsis; }
+.plist__x { color: inherit; opacity: 0; }
+.plist__row:hover .plist__x { opacity: .8; }
+.plist__row.pmap--ins-before::before, .plist__row.pmap--ins-after::before { left: 0; right: 0; height: 4px; }
+.plist__row.pmap--ins-before::before { top: -6px; }
+.plist__row.pmap--ins-after::before { bottom: -6px; }
+.plist .pmap-input { max-width: none; }
+.plist > .pmap__add { align-self: flex-start; }

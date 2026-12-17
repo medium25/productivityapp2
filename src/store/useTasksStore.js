@@ -443,6 +443,8 @@ export const useTasksStore = create(
         },
         // Folding the card is UI state only: not an undo step.
         setMapProjectOpen: (id, open) => set((state) => ({ mapProjects: state.mapProjects.map((p) => (p.id === id ? { ...p, open } : p)) })),
+        // Which view the project shows: 'list' (default) or 'map'. UI state only, not an undo step.
+        setMapProjectView: (id, view) => set((state) => ({ mapProjects: state.mapProjects.map((p) => (p.id === id ? { ...p, view } : p)) })),
         addMapPoint: (id, name) => {
           const trimmed = (name || '').trim()
           if (!trimmed) return null

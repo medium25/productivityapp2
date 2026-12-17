@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { useTasksStore } from '../../store/useTasksStore'
 import { addDays, todayISO } from './taskLogic'
 import DateCalendar from './DateCalendar'
+import { TimeField, fmtTime } from './TimeField'
 import { currentPointIndex, dateTone, pointDone } from './mapProject'
 
 // The map of a project in «Мой день»: a line of points and, under it,
@@ -116,7 +117,7 @@ function InlineInput({ initial = '', placeholder, onSubmit, onCancel, className 
   )
 }
 
-export default function ProjectMap({ project }) {
+function MapView({ project }) {
   const { t } = useTranslation()
   const addPoint = useTasksStore((s) => s.addMapPoint)
   const updatePoint = useTasksStore((s) => s.updateMapPoint)
@@ -299,6 +300,160 @@ export default function ProjectMap({ project }) {
           )}
         </div>
       )}
+    </div>
+  )
+}
+
+const CheckIcon = () => (
+  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+)
+
+// The project as a plain list of all its tasks, drawn like the rows of «Мой день» in the project's colour.
+function ListView({ project, color }) {
+  const { t } = useTranslation()
+  const addPoint = useTasksStore((s) => s.addMapPoint)
+  const addTask = useTasksStore((s) => s.addMapPointTask)
+  const updateTask = useTasksStore((s) => s.updateMapPointTask)
+  const removeTask = useTasksStore((s) => s.removeMapPointTask)
+  const moveTask = useTasksStore((s) => s.moveMapPointTask)
+  const { points } = project
+  const rows = points.flatMap((pt) => pt.tasks.map((tk) => ({ tk, pt })))
+  const [adding, setAdding] = useState(false)
+  const [editing, setEditing] = useState(null) // 'title:<id>' | 'start:<id>' | 'end:<id>'
+  const [drag, setDrag] = useState(null)
+  const [drop, setDrop] = useState(null)
+  const els = useRef({})
+  const reg = (id) => (el) => { if (el) els.current[id] = el; else delete els.current[id] }
+
+  const findDrop = (id, ev) => {
+    const others = rows.filter((r) => r.tk.id !== id)
+    if (!others.length) return null
+    const n = others.filter((r) => {
+      const b = els.current[r.tk.id]?.getBoundingClientRect()
+      return b && b.top + b.height / 2 < ev.clientY
+    }).length
+    return n < others.length ? { n, key: others[n].tk.id, side: 'before' } : { n, key: others[n - 1].tk.id, side: 'after' }
+  }
+  const startDrag = (e, id, fromPointId) => {
+    if (e.button !== 0) return
+    const x0 = e.clientX
+    const y0 = e.clientY
+    const info = { on: false, drop: null }
+    const move = (ev) => {
+      if (!info.on) {
+        if (Math.hypot(ev.clientX - x0, ev.clientY - y0) < 6) return
+        info.on = true
+        setDrag(id)
+        document.body.classList.add('is-dragging')
+        window.getSelection?.()?.removeAllRanges()
+      }
+      const node = els.current[id]
+      if (node) node.style.transform = `translateY(${ev.clientY - y0}px)`
+      info.drop = findDrop(id, ev)
+      setDrop(info.drop)
+    }
+    const up = () => {
+      window.removeEventListener('pointermove', move)
+      window.removeEventListener('pointerup', up)
+      window.removeEventListener('pointercancel', up)
+      const node = els.current[id]
+      if (node) node.style.transform = ''
+      document.body.classList.remove('is-dragging')
+      const d = info.drop
+      if (info.on && d) {
+        const others = rows.filter((r) => r.tk.id !== id)
+        const target = d.side === 'before' ? others[d.n] : others[d.n - 1]
+        const inPoint = target.pt.tasks.filter((x) => x.id !== id)
+        const at = inPoint.findIndex((x) => x.id === target.tk.id)
+        moveTask(project.id, fromPointId, id, target.pt.id, d.side === 'before' ? at : at + 1)
+      }
+      setDrag(null)
+      setDrop(null)
+    }
+    window.addEventListener('pointermove', move)
+    window.addEventListener('pointerup', up)
+    window.addEventListener('pointercancel', up)
+  }
+
+  const addToProject = (title) => {
+    const cur = currentPointIndex(project)
+    let pid = (points[cur >= 0 ? cur : points.length - 1] || {}).id
+    if (!pid) pid = addPoint(project.id, t('mapProject.defaultPoint'))
+    if (pid) addTask(project.id, pid, title)
+  }
+
+  return (
+    <div className="plist">
+      {rows.length === 0 && <p className="plist__empty">{t('mapProject.noTasks')}</p>}
+      {rows.map(({ tk, pt }, i) => (
+        <div
+          key={tk.id}
+          ref={reg(tk.id)}
+          className={'timed-row timed-row--lead plist__row' + (tk.done ? ' timed-row--done' : '') + (drop && drop.key === tk.id ? ` pmap--ins-${drop.side}` : '') + (drag === tk.id ? ' pmap--lifted' : '')}
+        >
+          <span className="timed-row__actions">
+            <button
+              type="button"
+              className={'timed-row__done-btn' + (tk.done ? ' timed-row__done-btn--done' : '')}
+              onClick={() => updateTask(project.id, pt.id, tk.id, { done: !tk.done })}
+              aria-pressed={tk.done}
+              aria-label={tk.done ? 'Выполнено' : 'Выполнить'}
+            >
+              {tk.done ? <CheckIcon /> : null}
+            </button>
+          </span>
+          <span className="timed-row__body" style={{ background: color?.bg, color: color?.text, '--h': color?.hue, '--row-bg-light': color?.bg }}>
+            <span className="drag-grip" onPointerDown={(e) => startDrag(e, tk.id, pt.id)} aria-hidden="true"><i /><i /><i /><i /><i /><i /></span>
+            <span className="timed-row__title">
+              <span className="timed-row__num">{i + 1}.</span>
+              {editing === `title:${tk.id}` ? (
+                <InlineInput initial={tk.title} onSubmit={(v) => { updateTask(project.id, pt.id, tk.id, { title: v }); setEditing(null) }} onCancel={() => setEditing(null)} />
+              ) : (
+                <span className="timed-row__title-text" onDoubleClick={() => setEditing(`title:${tk.id}`)}>{tk.title}</span>
+              )}
+              {editing !== `title:${tk.id}` && (
+                <span className="timed-row__chips" onPointerDown={(e) => e.stopPropagation()}>
+                  {['start', 'end'].map((edge) => {
+                    const key = edge === 'start' ? 'startMinute' : 'endMinute'
+                    const value = tk[key]
+                    const label = t(edge === 'start' ? 'tasksActivity.timeFrom' : 'tasksActivity.timeTo')
+                    return editing === `${edge}:${tk.id}` ? (
+                      <TimeField key={edge} initial={value != null ? fmtTime(value) : ''} className="timed-inline--time" onCancel={() => setEditing(null)} onCommit={(m) => { updateTask(project.id, pt.id, tk.id, { [key]: m }); setEditing(null) }} />
+                    ) : (
+                      <button key={edge} type="button" className={'tchip ' + (edge === 'start' ? 'tchip--s' : 'tchip--e') + (value == null ? ' tchip--empty' : '')} onClick={() => setEditing(`${edge}:${tk.id}`)}>
+                        <small>{label}</small>{value != null ? fmtTime(value) : '--:--'}
+                      </button>
+                    )
+                  })}
+                </span>
+              )}
+            </span>
+            {points.length > 1 && <span className="plist__point">{pt.name}</span>}
+            <DatePill date={tk.date} done={tk.done} onChange={(iso) => updateTask(project.id, pt.id, tk.id, { date: iso })} />
+            <button type="button" className="pmap__x plist__x" onClick={() => removeTask(project.id, pt.id, tk.id)} title={t('mapProject.remove')} aria-label={t('mapProject.remove')}>×</button>
+          </span>
+        </div>
+      ))}
+      {adding ? (
+        <InlineInput key={rows.length} placeholder={t('mapProject.taskPlaceholder')} onSubmit={(v) => { addToProject(v); setAdding(true) }} onCancel={() => setAdding(false)} />
+      ) : (
+        <button type="button" className="pmap__add" onClick={() => setAdding(true)}>{t('mapProject.addTask')}</button>
+      )}
+    </div>
+  )
+}
+
+export default function ProjectMap({ project, color }) {
+  const { t } = useTranslation()
+  const setView = useTasksStore((s) => s.setMapProjectView)
+  const view = project.view === 'map' ? 'map' : 'list'
+  return (
+    <div className="pmap-shell">
+      <div className="pmap-viewbar" role="group">
+        <button type="button" className={view === 'list' ? 'on' : ''} onClick={() => setView(project.id, 'list')}>{t('mapProject.viewList')}</button>
+        <button type="button" className={view === 'map' ? 'on' : ''} onClick={() => setView(project.id, 'map')}>{t('mapProject.viewMap')}</button>
+      </div>
+      {view === 'map' ? <MapView project={project} /> : <ListView project={project} color={color} />}
     </div>
   )
 }

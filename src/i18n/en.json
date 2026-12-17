@@ -997,7 +997,10 @@
     "fold": "Fold / unfold",
     "again": "again tomorrow",
     "finished": "project finished",
-    "pointsLeft": "point {{n}} of {{total}}"
+    "pointsLeft": "point {{n}} of {{total}}",
+    "viewList": "List",
+    "viewMap": "Map",
+    "defaultPoint": "Tasks"
   },
   "dashboard": {
     "bannerEmpty": "Nothing planned for today",
