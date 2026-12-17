@@ -418,7 +418,7 @@ function ListView({ project, color }) {
                     const value = tk[key]
                     const label = t(edge === 'start' ? 'tasksActivity.timeFrom' : 'tasksActivity.timeTo')
                     return editing === `${edge}:${tk.id}` ? (
-                      <TimeField key={edge} initial={value != null ? fmtTime(value) : ''} className="timed-inline--time" onCancel={() => setEditing(null)} onCommit={(m) => { updateTask(project.id, pt.id, tk.id, { [key]: m }); setEditing(null) }} />
+                      <TimeField key={edge} initial={value != null ? fmtTime(value) : ''} className="timed-inline--time" onCancel={() => setEditing(null)} onCommit={(m) => { updateTask(project.id, pt.id, tk.id, { [key]: m, timesDay: todayISO() }); setEditing(null) }} />
                     ) : (
                       <button key={edge} type="button" className={'tchip ' + (edge === 'start' ? 'tchip--s' : 'tchip--e') + (value == null ? ' tchip--empty' : '')} onClick={() => setEditing(`${edge}:${tk.id}`)}>
                         <small>{label}</small>{value != null ? fmtTime(value) : '--:--'}

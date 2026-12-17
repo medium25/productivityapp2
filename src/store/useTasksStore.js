@@ -326,7 +326,13 @@ export const useTasksStore = create(
           const dayOf = (t) => t.deadline || t.whenDate
           const stale = (t) => t.status === 'active' && dayOf(t) && dayOf(t) < today
           // A time set today (timesDay) is kept even on a row that is dated earlier (an unfinished one-step task or project).
-          const dropTime = (t) => stale(t) && !t.copiedFromId && (!t.recurrence || t.recurrence === 'none') && (t.startMinute != null || t.endMinute != null) && t.timesDay !== today
+          // Times are for one day: a time set on an earlier day (timesDay; for older records the task's own
+          // date) is wiped, whatever the kind of task.
+          const timeOld = (t) => (t.timesDay ? t.timesDay < today : !!dayOf(t) && dayOf(t) < today)
+          const dropTime = (t) => t.status === 'active' && (t.startMinute != null || t.endMinute != null) && timeOld(t)
+          // The same for the times of a project's own tasks (the list inside a project row).
+          const mapTimeOld = (tk) => (tk.startMinute != null || tk.endMinute != null) && (tk.timesDay ? tk.timesDay < today : true)
+          const clearMapTimes = (p) => ({ ...p, points: p.points.map((pt) => ({ ...pt, tasks: pt.tasks.map((tk) => (mapTimeOld(tk) ? { ...tk, startMinute: null, endMinute: null, timesDay: null } : tk)) })) })
           // One live record per recurring series (per user request: a repeating
           // task shows up once a day, done or not, never piling up). Of several
           // active records of one series the one dated today wins, then the one
@@ -357,14 +363,15 @@ export const useTasksStore = create(
             inheritLog.set(ranked[0].id, longest)
             ranked.slice(1).forEach((t) => dupTrash.add(t.id))
           })
-          if (!get().tasks.some((t) => dupTrash.has(t.id) || cloneTrash.has(t.id) || oldClone(t) || due(t) || dropTime(t))) return
+          const mapDirty = get().mapProjects.some((p) => p.points.some((pt) => pt.tasks.some(mapTimeOld)))
+          if (!mapDirty && !get().tasks.some((t) => dupTrash.has(t.id) || cloneTrash.has(t.id) || oldClone(t) || due(t) || dropTime(t))) return
           const deletedAt = new Date().toISOString()
           set((state) => ({
             tasks: state.tasks.map((t) => {
               if (dupTrash.has(t.id) || cloneTrash.has(t.id)) return { ...t, status: 'trashed', deletedAt }
               if (oldClone(t)) t = { ...t, cloneOf: null, clonedOn: null } // the original is gone: this one stays
               if (inheritLog.has(t.id) && inheritLog.get(t.id).length > (t.cycleLog || []).length) t = { ...t, cycleLog: inheritLog.get(t.id) }
-              if (dropTime(t)) return { ...t, startMinute: null, endMinute: null }
+              if (dropTime(t)) t = { ...t, startMinute: null, endMinute: null, timesDay: null }
               if (!due(t)) return t
               let deadline = t.deadline
               if (deadline) {
@@ -380,8 +387,9 @@ export const useTasksStore = create(
               const cycleLog = [...(t.cycleLog || []), ...Array(missed).fill('missed')].slice(-7)
               // A repeating task gets its time (minutes, start) fresh every day
               // (per user request), so yesterday's allocation is cleared.
-              return { ...t, whenDate: today, deadline, cycleLog, estimateMinutes: null, startMinute: null }
+              return { ...t, whenDate: today, deadline, cycleLog, estimateMinutes: null, startMinute: null, endMinute: null, timesDay: null }
             }),
+            ...(mapDirty ? { mapProjects: state.mapProjects.map(clearMapTimes) } : null),
           }))
         },
 
