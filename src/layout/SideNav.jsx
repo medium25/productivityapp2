@@ -10,8 +10,8 @@ import { preloadRoute } from './pageRoutes'
 // The side panel layout (Settings → «Навигация»): a column of sections on the left, the page on the
 // right. Wide screens only — the phone keeps the tile home screen and the bottom bar.
 
-// Date and time at the top of the panel (replaces the «Главная» row; a click still opens the home screen).
-function SideClock({ active }) {
+// Date and time at the top of the panel (replaces the «Главная» row; there is no home screen with the panel).
+function SideClock() {
   const { i18n } = useTranslation()
   const [now, setNow] = useState(() => new Date())
   useEffect(() => {
@@ -28,10 +28,10 @@ function SideClock({ active }) {
   const time = now.toLocaleTimeString(lang, { hour: '2-digit', minute: '2-digit', hour12: false })
   const date = now.toLocaleDateString(lang, { weekday: 'long', day: 'numeric', month: 'long' })
   return (
-    <NavLink to="/home" className={'sidenav__clock' + (active ? ' sidenav__clock--on' : '')} aria-label={`${date}, ${time}`}>
+    <div className="sidenav__clock" aria-label={`${date}, ${time}`}>
       <span className="sidenav__time">{time}</span>
       <span className="sidenav__date">{date}</span>
-    </NavLink>
+    </div>
   )
 }
 function GearGlyph() {
@@ -84,7 +84,7 @@ export default function SideNav() {
 
   return (
     <nav className="sidenav" aria-label={t('nav.settings')}>
-      <SideClock active={pathname === '/home'} />
+      <SideClock />
       <div className="sidenav__sep" />
       {rows.map((r) => {
         const Icon = r.section.Icon

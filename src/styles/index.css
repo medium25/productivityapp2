@@ -11493,3 +11493,7 @@ body.kb-open .install-hint { display: none; }
 :root.has-sidenav[data-theme='dark'][data-skin='neon'] body,
 :root.has-sidenav[data-theme='dark'][data-skin='neon'] .app-backdrop { background: #1a1a1a; }
 :root.has-sidenav[data-theme='dark'][data-skin='neon'] .topbar { background: #1a1a1a; }
+/* With the side panel (wide screens) a section needs no «back»: the panel switches sections. */
+@media (min-width: 721px) { .has-sidenav .topbar__back--root { display: none; } }
+.sidenav__clock { cursor: default; }
+.sidenav__clock:hover { background: none; }

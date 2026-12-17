@@ -1,5 +1,5 @@
 import { startTransition, useMemo } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { SECTIONS, getSectionTitle } from '../constants/sections'
 import { useSettingsStore } from '../store/useSettingsStore'
@@ -151,7 +151,14 @@ function TilesHome() {
 }
 
 // Which home: tiles (default) or the Paperclip-style dashboard (Settings → «Главная»).
+// With the side panel on a wide screen there is no home screen: the panel does the switching, so «/home»
+// opens the first section instead.
 export default function MobileHome() {
   const homeLayout = useSettingsStore((s) => s.homeLayout)
+  const navLayout = useSettingsStore((s) => s.navLayout)
+  const rows = useNavSections()
+  if (navLayout === 'panel' && rows.length > 0 && window.matchMedia('(min-width: 721px)').matches) {
+    return <Navigate to={rows[0].section.route} replace />
+  }
   return homeLayout === 'dashboard' ? <DashboardHome /> : <TilesHome />
 }

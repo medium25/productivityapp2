@@ -99,7 +99,7 @@ export default function TopBar() {
       {/* On every width: back to the parent page. */}
       {!home && (
         <div className="topbar__m">
-          <button type="button" className="topbar__back" onClick={() => navigate(parentOf(pathname))} aria-label={t('mobile.back')}>
+          <button type="button" className={'topbar__back' + (parentOf(pathname) === '/home' ? ' topbar__back--root' : '')} onClick={() => navigate(parentOf(pathname))} aria-label={t('mobile.back')}>
             <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
           </button>
           <PageTitle title={title} rename={rename} />
