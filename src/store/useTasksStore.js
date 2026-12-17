@@ -99,6 +99,37 @@ export const useTasksStore = create(
           return newId
         },
 
+        // «+» next to a row's time: a copy of the same task with no time, put at the bottom of today.
+        // Clones (cloneOf = the original, clonedOn = the day made) collapse the next day, see rollRecurringToToday.
+        cloneTask: (id) => {
+          const src = get().tasks.find((t) => t.id === id)
+          if (!src) return null
+          snapshotForUndo()
+          const newId = crypto.randomUUID()
+          const today = todayISO()
+          const copy = {
+            ...src,
+            id: newId,
+            status: 'active',
+            completedAt: null,
+            failed: false,
+            createdAt: new Date().toISOString(),
+            whenDate: today,
+            estimateMinutes: null,
+            startMinute: null,
+            endMinute: null,
+            timesDay: null,
+            dayOrder: null,
+            dayRank: null,
+            nextTaskId: null,
+            cycleLog: [],
+            cloneOf: src.cloneOf || src.id,
+            clonedOn: today,
+          }
+          set((state) => ({ tasks: [...state.tasks, copy] }))
+          return newId
+        },
+
         updateTask: (id, patch) => {
           snapshotForUndo()
           set((state) => ({
@@ -117,6 +148,7 @@ export const useTasksStore = create(
             const gone = state.tasks.find((t) => t.id === id)
             // Deleting the live row of a map project takes the whole project to Трэш with it.
             const dropProject = gone?.mapProjectId && gone.status === 'active'
+              && !state.tasks.some((t) => t.id !== id && t.status === 'active' && t.mapProjectId === gone.mapProjectId)
             return {
               tasks: state.tasks.map((t) => (
                 t.id === id ? { ...t, status: 'trashed', deletedAt: new Date().toISOString() } : t
@@ -300,7 +332,13 @@ export const useTasksStore = create(
           // active records of one series the one dated today wins, then the one
           // with the longest result history, then the newest; the others are
           // trashed and the survivor inherits the longest history.
+          // Clones made on an earlier day collapse: if the original is still live the clone goes to Трэш,
+          // otherwise the clone becomes the one remaining row. Clones made today are left alone.
+          const live = (id) => get().tasks.some((x) => x.id === id && x.status === 'active')
+          const oldClone = (t) => t.status === 'active' && t.cloneOf && t.clonedOn && t.clonedOn < today
+          const cloneTrash = new Set(get().tasks.filter((t) => oldClone(t) && live(t.cloneOf)).map((t) => t.id))
           const isRecurring = (t) => t.status === 'active' && t.recurrence && t.recurrence !== 'none' && !t.projectId
+            && !cloneTrash.has(t.id) && !(t.cloneOf && t.clonedOn === today)
           const groups = new Map()
           get().tasks.filter(isRecurring).forEach((t) => {
             const k = seriesKey(t)
@@ -319,11 +357,12 @@ export const useTasksStore = create(
             inheritLog.set(ranked[0].id, longest)
             ranked.slice(1).forEach((t) => dupTrash.add(t.id))
           })
-          if (!get().tasks.some((t) => dupTrash.has(t.id) || due(t) || dropTime(t))) return
+          if (!get().tasks.some((t) => dupTrash.has(t.id) || cloneTrash.has(t.id) || oldClone(t) || due(t) || dropTime(t))) return
           const deletedAt = new Date().toISOString()
           set((state) => ({
             tasks: state.tasks.map((t) => {
-              if (dupTrash.has(t.id)) return { ...t, status: 'trashed', deletedAt }
+              if (dupTrash.has(t.id) || cloneTrash.has(t.id)) return { ...t, status: 'trashed', deletedAt }
+              if (oldClone(t)) t = { ...t, cloneOf: null, clonedOn: null } // the original is gone: this one stays
               if (inheritLog.has(t.id) && inheritLog.get(t.id).length > (t.cycleLog || []).length) t = { ...t, cycleLog: inheritLog.get(t.id) }
               if (dropTime(t)) return { ...t, startMinute: null, endMinute: null }
               if (!due(t)) return t

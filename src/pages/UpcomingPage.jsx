@@ -153,7 +153,7 @@ const DragGrip = () => (
   <span className="drag-grip" aria-hidden="true"><i /><i /><i /><i /><i /><i /></span>
 )
 
-function TimedRow({ task, number, role, plinks, onSetTimes, linkPrev, linkNext, onToggleDone, onSetResult, onEdit, onSetCycle, onSetTitle, seriesFor, seenMiss, onDismissMiss, onMarkMissed, onSetDayMark, selecting, selected, onSelect, dragHandleProps, dragging }) {
+function TimedRow({ task, number, role, plinks, onSetTimes, onClone, linkPrev, linkNext, onToggleDone, onSetResult, onEdit, onSetCycle, onSetTitle, seriesFor, seenMiss, onDismissMiss, onMarkMissed, onSetDayMark, selecting, selected, onSelect, dragHandleProps, dragging }) {
   const [editing, setEditing] = useState(null)
   const [cycleOpen, setCycleOpen] = useState(false)
   const closeCycle = useCallback(() => setCycleOpen(false), [])
@@ -236,6 +236,11 @@ function TimedRow({ task, number, role, plinks, onSetTimes, linkPrev, linkNext, 
                   </button>
                 )
               })}
+              {onClone && (
+                <span className="tclone">
+                  <button type="button" className="tclone__btn" onClick={() => onClone(task)} title={t('tasksActivity.cloneTitle')} aria-label={t('tasksActivity.cloneTitle')}>+</button>
+                </span>
+              )}
             </span>
           )}
         </span>
@@ -717,6 +722,10 @@ export default function UpcomingPage() {
       const upd = { ...patch, timesDay: todayISO() }
       if (next.startMinute != null && next.endMinute != null && next.endMinute > next.startMinute) upd.estimateMinutes = next.endMinute - next.startMinute
       updateTask(task.id, upd)
+    },
+    onClone: (task) => {
+      const id = useTasksStore.getState().cloneTask(task.id)
+      if (id) reorderDay([...todayRows.map((r) => r.id), id])
     },
     onSetTitle: (task, title) => (task.mapProjectId ? renameMapProject(task.mapProjectId, title) : updateTask(task.id, { title })),
     onSetCycle: (task, recurrence, recurrenceDays) => {

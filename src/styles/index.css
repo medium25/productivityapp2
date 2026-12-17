@@ -11497,3 +11497,9 @@ body.kb-open .install-hint { display: none; }
 @media (min-width: 721px) { .has-sidenav .topbar__back--root { display: none; } }
 .sidenav__clock { cursor: default; }
 .sidenav__clock:hover { background: none; }
+/* «+» after a row's time: a clone of the task. Shows when the cursor comes near. */
+.tclone { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 28px; margin-left: 2px; }
+.tclone__btn { width: 24px; height: 24px; padding: 0; border-radius: 50%; border: 1.5px solid currentColor; background: transparent; color: inherit; font: inherit; font-size: 1rem; font-weight: 700; line-height: 1; cursor: pointer; opacity: 0; transform: scale(0.7); transition: opacity .12s, transform .12s; }
+.tclone:hover .tclone__btn, .tclone__btn:focus-visible { opacity: 0.85; transform: scale(1); }
+.tclone__btn:hover { opacity: 1; background: rgba(255, 255, 255, 0.18); }
+@media (hover: none) { .tclone__btn { opacity: 0.55; transform: none; } }

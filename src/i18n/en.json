@@ -817,7 +817,8 @@
     "defaultOrder": "Default order",
     "orderTitle": "Arrange the tasks as you like",
     "orderHint": "Drag the rows. Every day all tasks (repeating, one-step and projects) will line up in this order.",
-    "orderDone": "Done"
+    "orderDone": "Done",
+    "cloneTitle": "Clone the task"
   },
   "projectsPage": {
     "empty": "No projects yet — create one on the Data page.",
