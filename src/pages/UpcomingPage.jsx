@@ -41,15 +41,15 @@ const fmtTime = (m) => `${String(Math.floor(m / 60) % 24).padStart(2, '0')}:${St
 
 const PX_PER_MIN = 1.4
 
-// Sequential schedule: each task starts right when the previous one ends,
-// unless it has its own start time — a later start leaves free time, an
-// earlier one is clamped so nothing overlaps. Everything below shifts along.
+// Schedule: a task with its own start time keeps exactly that time (it may overlap its
+// neighbours — nothing is pushed or clamped); a task without one starts right when the
+// previous one ends.
 function computeSlots(rows, dayStart) {
   const slots = []
   let cursor = dayStart
   rows.forEach((task, i) => {
     const duration = task.estimateMinutes || DEFAULT_MINUTES
-    const start = i === 0 ? (task.startMinute ?? dayStart) : Math.max(cursor, task.startMinute ?? cursor)
+    const start = task.startMinute ?? (i === 0 ? dayStart : cursor)
     slots.push({ start, end: start + duration, duration })
     cursor = start + duration
   })
@@ -424,7 +424,8 @@ function BucketColumn({ icon: Icon, title, tone, rows: baseRows, language, taskP
                 selected={selected.has(task.id)}
                 onSelect={toggleSelected}
                 {...taskProps}
-                onSetStart={(tk, m) => onRequestStart(tk, m, rows, tone)}
+                onSetStart={(tk, m) => onRequestStart(tk, { start: m }, rows, slots)}
+                onSetEnd={(tk, _s, m) => onRequestStart(tk, { end: m }, rows, slots)}
               />
               {ghost && ghost.insertAfterId === task.id && !(conflict && conflict.tone === tone) ? (
                 <GhostRow key="mid" ghost={ghost} onSubmit={onGhostSubmit} onCancel={onGhostCancel} />
@@ -757,9 +758,18 @@ export default function UpcomingPage() {
       after: () => apply(j + 1, slotsO[j].end),
     })
   }
-  const requestStart = (task, minutes, rows, tone) => placeInColumn({
-    taskId: task.id, minutes: task.estimateMinutes || DEFAULT_MINUTES, startMinute: minutes, rows, dateFields: null, tone,
-  })
+  // Any time can be chosen: the task keeps exactly the start / end picked, and nothing is pushed.
+  // Rows below that had no time of their own would flow along with a changed end, so they get
+  // their current time pinned first.
+  const requestStart = (task, change, rows, slots) => {
+    const i = rows.findIndex((r) => r.id === task.id)
+    if (i < 0) return
+    const slot = slots[i]
+    const start = change.start != null ? change.start : slot.start
+    const minutes = change.end != null ? Math.max(5, Math.min(480, change.end - start)) : slot.duration
+    rows.forEach((r, k) => { if (k > i && r.startMinute == null) updateTask(r.id, { startMinute: slots[k].start }) })
+    updateTask(task.id, { startMinute: Math.max(0, Math.min(1439, start)), estimateMinutes: minutes })
+  }
 
   const todayIds = todayRows.map((tsk) => tsk.id)
   const todayDrag = useDragReorder(todayIds, reorderDay)
