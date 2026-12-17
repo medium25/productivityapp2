@@ -153,7 +153,7 @@ const DragGrip = () => (
   <span className="drag-grip" aria-hidden="true"><i /><i /><i /><i /><i /><i /></span>
 )
 
-function TimedRow({ task, number, role, plinks, onSetTimes, onClone, linkPrev, linkNext, onToggleDone, onSetResult, onEdit, onSetCycle, onSetTitle, seriesFor, seenMiss, onDismissMiss, onMarkMissed, onSetDayMark, selecting, selected, onSelect, dragHandleProps, dragging }) {
+function TimedRow({ task, number, role, plinks, allTasks, onSetTimes, onClone, linkPrev, linkNext, onToggleDone, onSetResult, onEdit, onSetCycle, onSetTitle, seriesFor, seenMiss, onDismissMiss, onMarkMissed, onSetDayMark, selecting, selected, onSelect, dragHandleProps, dragging }) {
   const [editing, setEditing] = useState(null)
   const [cycleOpen, setCycleOpen] = useState(false)
   const closeCycle = useCallback(() => setCycleOpen(false), [])
@@ -170,6 +170,15 @@ function TimedRow({ task, number, role, plinks, onSetTimes, onClone, linkPrev, l
   const mapProject = useTasksStore((s) => (task.mapProjectId ? s.mapProjects.find((p) => p.id === task.mapProjectId) : null))
   const setMapProjectOpen = useTasksStore((s) => s.setMapProjectOpen)
   const mapOpen = !!mapProject && mapProject.open !== false && !done
+  // A clone is marked «(2)», «(3)»… by the order the copies were made, so it reads as a duplicate.
+  const dupNo = (() => {
+    if (!task.cloneOf || !allTasks) return 0
+    const group = allTasks
+      .filter((x) => x.status !== 'trashed' && (x.id === task.cloneOf || x.cloneOf === task.cloneOf))
+      .sort((a, b) => String(a.createdAt || '').localeCompare(String(b.createdAt || '')))
+    const i = group.findIndex((x) => x.id === task.id)
+    return i > 0 ? i + 1 : 0
+  })()
 
   return (
     <>
@@ -218,6 +227,7 @@ function TimedRow({ task, number, role, plinks, onSetTimes, onClone, linkPrev, l
           ) : (
             <span className="timed-row__title-text" onDoubleClick={startEdit('title')}>{task.title}</span>
           )}
+          {dupNo > 0 && editing !== 'title' && <span className="timed-row__dup">({dupNo})</span>}
           {isRecurring(task) && editing !== 'title' && (
             <span className="timed-row__repeat" title={t('tasksHub.cycleTitle')} aria-label={t('tasksHub.cycleTitle')}>
               <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M17 2l4 4-4 4" /><path d="M3 11V9a3 3 0 0 1 3-3h15" /><path d="M7 22l-4-4 4-4" /><path d="M21 13v2a3 3 0 0 1-3 3H3" /></svg>

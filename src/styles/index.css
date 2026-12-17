@@ -11505,3 +11505,4 @@ body.kb-open .install-hint { display: none; }
 @media (hover: none) { .tclone__btn { opacity: 0.55; transform: none; } }
 @keyframes row-flash { 0%, 100% { filter: none; } 30% { filter: brightness(1.35) drop-shadow(0 0 8px rgba(255, 255, 255, 0.6)); } }
 .timed-row--flash { animation: row-flash 1.6s ease; }
+.timed-row__dup { flex: none; margin-left: 6px; font-weight: 600; opacity: 0.7; }
