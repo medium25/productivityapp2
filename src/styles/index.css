@@ -11473,3 +11473,23 @@ body.kb-open .install-hint { display: none; }
 .sidenav__clock:hover { background: var(--surface-hover); }
 .sidenav__time { display: block; font-size: 1.9rem; font-weight: 600; line-height: 1.1; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
 .sidenav__date { display: block; margin-top: 3px; font-size: 0.82rem; color: var(--text-muted); text-transform: capitalize; }
+
+/* Side panel on the dark (neon) theme: flat grey palette (like the Paperclip skin), grey icons, grey active pill. */
+:root.has-sidenav[data-theme='dark'][data-skin='neon'] {
+  --bg: #1a1a1a;
+  --surface: #1d1d1d;
+  --surface-hover: #242424;
+  --control-bg: #222222;
+  --border: #2c2c2c;
+  --text: #e6e6e6;
+  --text-muted: #8b8b8b;
+}
+:root.has-sidenav[data-theme='dark'][data-skin='neon'] .sidenav { background: #1c1c1c; padding-top: 16px; }
+:root.has-sidenav[data-theme='dark'][data-skin='neon'] .sidenav__item { border-radius: 8px; font-weight: 500; }
+:root.has-sidenav[data-theme='dark'][data-skin='neon'] .sidenav__ic { color: var(--text-muted); }
+:root.has-sidenav[data-theme='dark'][data-skin='neon'] .sidenav__item--on { background: #2a2a2a; }
+:root.has-sidenav[data-theme='dark'][data-skin='neon'] .sidenav__item--on .sidenav__ic { color: var(--text); }
+.has-sidenav[data-theme='dark'][data-skin='neon'] { background: #1a1a1a; }
+:root.has-sidenav[data-theme='dark'][data-skin='neon'] body,
+:root.has-sidenav[data-theme='dark'][data-skin='neon'] .app-backdrop { background: #1a1a1a; }
+:root.has-sidenav[data-theme='dark'][data-skin='neon'] .topbar { background: #1a1a1a; }

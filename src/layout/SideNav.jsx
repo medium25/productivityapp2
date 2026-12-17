@@ -71,6 +71,11 @@ export default function SideNav() {
   const overrides = useSettingsStore((s) => s.sectionNameOverrides)
   const rows = useNavSections()
   const customSections = useCustomSectionsStore((s) => s.sections)
+  // Flags the page while the panel is shown: the plain dark theme then gets the flat grey look of the panel.
+  useEffect(() => {
+    document.documentElement.classList.add('has-sidenav')
+    return () => document.documentElement.classList.remove('has-sidenav')
+  }, [])
 
   const isOn = (route, id) => {
     const extra = ALSO_ACTIVE[id] || []
