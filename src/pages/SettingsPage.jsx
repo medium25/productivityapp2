@@ -33,6 +33,8 @@ export default function SettingsPage() {
   const language = useSettingsStore((s) => s.language)
   const setLanguage = useSettingsStore((s) => s.setLanguage)
   const theme = useSettingsStore((s) => s.theme)
+  const navLayout = useSettingsStore((s) => s.navLayout)
+  const setNavLayout = useSettingsStore((s) => s.setNavLayout)
   const setTheme = useSettingsStore((s) => s.setTheme)
   const enabledSections = useSettingsStore((s) => s.enabledSections)
   const toggleSection = useSettingsStore((s) => s.toggleSection)
@@ -118,6 +120,22 @@ export default function SettingsPage() {
         <div className="settings-row">
           <span>{t('settings.theme')}</span>
           <SegmentedControl items={themeItems} value={theme} onChange={setTheme} ariaLabel={t('settings.theme')} />
+        </div>
+      </div>
+
+      <div className="settings-block settings-block--wide-only">
+        <h2>{t('settings.navLayout')}</h2>
+        <div className="settings-row">
+          <span>{t('settings.navLayout')}</span>
+          <SegmentedControl
+            items={[
+              { value: 'tiles', content: t('settings.navTiles') },
+              { value: 'panel', content: t('settings.navPanel') },
+            ]}
+            value={navLayout}
+            onChange={setNavLayout}
+            ariaLabel={t('settings.navLayout')}
+          />
         </div>
       </div>
 

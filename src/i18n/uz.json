@@ -122,7 +122,10 @@
     "telegramLinkUnlink": "Uzish",
     "telegramLinkSaved": "Saqlandi",
     "telegramLinkStatus": "{{chatId}} ga bog'landi",
-    "themePaperclip": "Paperclip"
+    "themePaperclip": "Paperclip",
+    "navLayout": "Navigatsiya",
+    "navTiles": "Plitkalar",
+    "navPanel": "Yon panel"
   },
   "export": {
     "success": "Fayl saqlandi",

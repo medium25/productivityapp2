@@ -122,7 +122,10 @@
     "telegramLinkUnlink": "Отвязать",
     "telegramLinkSaved": "Сохранено",
     "telegramLinkStatus": "Привязано к {{chatId}}",
-    "themePaperclip": "Paperclip"
+    "themePaperclip": "Paperclip",
+    "navLayout": "Навигация",
+    "navTiles": "Плитки",
+    "navPanel": "Боковая панель"
   },
   "export": {
     "success": "Файл сохранён",

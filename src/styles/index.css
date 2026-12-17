@@ -11380,3 +11380,18 @@ body.kb-open .install-hint { display: none; }
 .timed-row--done .tchip { background: #c8c8c8; box-shadow: 0 3px 0 #b0b0b0; }
 .timed-inline--time { width: 92px; }
 @media (max-width: 720px) { .timed-row__chips { gap: 4px; margin: 0 4px; } .tchip { padding: 3px 6px; font-size: 0.72rem; } .tchip small { display: none; } }
+
+/* Side panel layout (Settings → «Навигация»): a column of sections on the left of wide screens. */
+.sidenav { flex: none; width: 232px; display: flex; flex-direction: column; gap: 2px; padding: 14px 10px 14px; background: var(--surface); border-right: 1px solid var(--border); overflow-y: auto; position: relative; z-index: 2; }
+.sidenav__item { display: flex; align-items: center; gap: 12px; padding: 9px 12px; border-radius: 10px; color: var(--text-muted); text-decoration: none; font-size: 0.95rem; font-weight: 600; transition: background .12s, color .12s; }
+.sidenav__item:hover { background: var(--surface-hover); color: var(--text); }
+.sidenav__item--on { background: color-mix(in srgb, var(--h, var(--accent)) 16%, transparent); color: var(--text); }
+.sidenav__ic { flex: none; width: 22px; height: 22px; display: inline-grid; place-items: center; color: var(--h, var(--text-muted)); }
+.sidenav__item--on .sidenav__ic { color: var(--h, var(--text)); }
+.sidenav__name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sidenav__dot { width: 9px; height: 9px; border-radius: 50%; background: currentColor; }
+.sidenav__sep { height: 1px; background: var(--border); margin: 6px 6px; }
+.sidenav__grow { flex: 1; }
+.settings-block--wide-only { display: none; }
+@media (min-width: 721px) { .settings-block--wide-only { display: block; } }
+@media (max-width: 720px) { .sidenav { display: none; } }

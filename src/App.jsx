@@ -6,6 +6,7 @@ import { pageRoutes, preloadPages } from './layout/pageRoutes'
 import { useTranslation } from 'react-i18next'
 import MobileNav from './mobile/MobileNav'
 import TopBar from './layout/TopBar'
+import SideNav from './layout/SideNav'
 import SplitPane, { SplitPaneBar, SplitTray, usePaneTitle } from './layout/SplitPane'
 import { useSplitViewStore } from './store/useSplitViewStore'
 import AuthPage from './features/auth/AuthPage'
@@ -19,6 +20,7 @@ import { useAuthStore } from './store/useAuthStore'
 function Layout() {
   useUndoShortcut()
   const splitOpen = useSplitViewStore((s) => s.open)
+  const navLayout = useSettingsStore((s) => s.navLayout)
   const { pathname } = useLocation()
   const rightTitle = usePaneTitle(pathname)
   // One-off rename of routine tasks whose title changed (silent — no undo step).
@@ -68,6 +70,7 @@ function Layout() {
     <div className="app-shell">
       <div className="app-backdrop" aria-hidden="true" />
       <MobileNav />
+      {navLayout === 'panel' && <SideNav />}
       <div className="main-column">
         <TopBar />
         {splitOpen ? (

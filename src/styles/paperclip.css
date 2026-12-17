@@ -160,3 +160,10 @@
 :root[data-skin='paperclip'] .pmap__card { border-width: 1px; border-radius: 10px; }
 :root[data-skin='paperclip'] .pmap__ring--on { box-shadow: none; }
 :root[data-skin='paperclip'] .pmap__btn { box-shadow: none; color: #171717; }
+
+/* Side panel in the Paperclip look: flat rows, grey icons, a quiet grey pill for the current one. */
+:root[data-skin='paperclip'] .sidenav { background: #1c1c1c; border-right-color: var(--pc-line); padding-top: 16px; }
+:root[data-skin='paperclip'] .sidenav__item { border-radius: 8px; font-weight: 500; }
+:root[data-skin='paperclip'] .sidenav__ic { color: var(--text-muted); }
+:root[data-skin='paperclip'] .sidenav__item--on { background: #2a2a2a; }
+:root[data-skin='paperclip'] .sidenav__item--on .sidenav__ic { color: var(--text); }
