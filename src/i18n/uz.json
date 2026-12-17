@@ -790,7 +790,9 @@
     "rowColors": "Vazifa ranglari",
     "rowColorsRepeating": "Odatlar va takrorlanuvchilar",
     "rowColorsOneStep": "Bir qadamli vazifalar",
-    "rowColorsProject": "Loyihalar"
+    "rowColorsProject": "Loyihalar",
+    "timeFrom": "dan",
+    "timeTo": "gacha"
   },
   "projectsPage": {
     "empty": "Hozircha loyihalar yo‘q — Ma’lumotlar sahifasida yarating.",

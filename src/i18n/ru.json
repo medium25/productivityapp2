@@ -819,7 +819,9 @@
     "rowColors": "Цвета задач",
     "rowColorsRepeating": "Привычки и повторяющиеся",
     "rowColorsOneStep": "Одношаговые задачи",
-    "rowColorsProject": "Проекты"
+    "rowColorsProject": "Проекты",
+    "timeFrom": "с",
+    "timeTo": "до"
   },
   "projectsPage": {
     "empty": "Проектов пока нет — создай на странице Данные.",

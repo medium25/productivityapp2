@@ -805,7 +805,9 @@
     "rowColors": "Task colours",
     "rowColorsRepeating": "Habits and repeating tasks",
     "rowColorsOneStep": "One-step tasks",
-    "rowColorsProject": "Projects"
+    "rowColorsProject": "Projects",
+    "timeFrom": "from",
+    "timeTo": "to"
   },
   "projectsPage": {
     "empty": "No projects yet — create one on the Data page.",

@@ -153,7 +153,7 @@ const DragGrip = () => (
   <span className="drag-grip" aria-hidden="true"><i /><i /><i /><i /><i /><i /></span>
 )
 
-function TimedRow({ task, number, role, plinks, linkPrev, linkNext, onToggleDone, onSetResult, onEdit, onSetCycle, onSetTitle, seriesFor, seenMiss, onDismissMiss, onMarkMissed, onSetDayMark, selecting, selected, onSelect, dragHandleProps, dragging }) {
+function TimedRow({ task, number, role, plinks, slot, onSetStart, onSetEnd, linkPrev, linkNext, onToggleDone, onSetResult, onEdit, onSetCycle, onSetTitle, seriesFor, seenMiss, onDismissMiss, onMarkMissed, onSetDayMark, selecting, selected, onSelect, dragHandleProps, dragging }) {
   const [editing, setEditing] = useState(null)
   const [cycleOpen, setCycleOpen] = useState(false)
   const closeCycle = useCallback(() => setCycleOpen(false), [])
@@ -212,6 +212,20 @@ function TimedRow({ task, number, role, plinks, linkPrev, linkNext, onToggleDone
         ) : <DragGrip />}
         <span className="timed-row__title">
           <span className="timed-row__num">{number}.</span>
+          {slot && editing !== 'title' && (
+            <span className="timed-row__chips" onPointerDown={(e) => e.stopPropagation()}>
+              {editing === 'start' ? (
+                <InlineField type="time" initial={fmtTime(slot.start)} className="timed-inline--time" onCancel={stop} onCommit={(v) => { const m = toMinutes(v); if (m != null) onSetStart(task, m); stop() }} />
+              ) : (
+                <button type="button" className="tchip tchip--s" onClick={startEdit('start')}><small>{t('tasksActivity.timeFrom')}</small>{fmtTime(slot.start)}</button>
+              )}
+              {editing === 'end' ? (
+                <InlineField type="time" initial={fmtTime(slot.end)} className="timed-inline--time" onCancel={stop} onCommit={(v) => { const m = toMinutes(v); if (m != null) onSetEnd(task, slot.start, m); stop() }} />
+              ) : (
+                <button type="button" className="tchip tchip--e" onClick={startEdit('end')}><small>{t('tasksActivity.timeTo')}</small>{fmtTime(slot.end)}</button>
+              )}
+            </span>
+          )}
           {editing === 'title' ? (
             <InlineField initial={task.title} className="timed-inline--title" onCancel={stop} onCommit={(v) => { const tt = v.trim(); if (tt && tt !== task.title) onSetTitle(task, tt); stop() }} />
           ) : (

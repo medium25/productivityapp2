@@ -11369,3 +11369,14 @@ body.kb-open .install-hint { display: none; }
 
 /* Selected text: a clear accent-coloured highlight in every skin (it used to turn white on white). */
 ::selection, input::selection, textarea::selection { background: rgba(var(--accent-rgb), 0.4); color: inherit; text-shadow: none; }
+
+/* Start / end time chips in a «Мой день» row (Duolingo style): green «с», orange «до». */
+.timed-row__chips { flex: none; display: inline-flex; align-items: center; gap: 6px; margin: 0 8px; }
+.tchip { border: 0; border-radius: 10px; padding: 4px 9px; font: inherit; font-size: 0.8rem; font-weight: 900; line-height: 1.2; white-space: nowrap; color: #fff; cursor: pointer; box-shadow: 0 3px 0 rgba(0,0,0,.18); }
+.tchip small { font-size: 0.68rem; font-weight: 800; opacity: .85; margin-right: 4px; }
+.tchip--s { background: #58cc02; }
+.tchip--e { background: #ff9600; }
+.tchip:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(0,0,0,.18); }
+.timed-row--done .tchip { background: #c8c8c8; box-shadow: 0 3px 0 #b0b0b0; }
+.timed-inline--time { width: 92px; }
+@media (max-width: 720px) { .timed-row__chips { gap: 4px; margin: 0 4px; } .tchip { padding: 3px 6px; font-size: 0.72rem; } .tchip small { display: none; } }
