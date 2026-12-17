@@ -714,7 +714,7 @@ export default function UpcomingPage() {
     // Times are fully manual: whatever is typed stays; nothing is calculated or moved.
     onSetTimes: (task, patch) => {
       const next = { ...task, ...patch }
-      const upd = { ...patch }
+      const upd = { ...patch, timesDay: todayISO() }
       if (next.startMinute != null && next.endMinute != null && next.endMinute > next.startMinute) upd.estimateMinutes = next.endMinute - next.startMinute
       updateTask(task.id, upd)
     },

@@ -293,7 +293,8 @@ export const useTasksStore = create(
           // request), so the rollover only drops a stale hand-set clock time.
           const dayOf = (t) => t.deadline || t.whenDate
           const stale = (t) => t.status === 'active' && dayOf(t) && dayOf(t) < today
-          const dropTime = (t) => stale(t) && !t.copiedFromId && (!t.recurrence || t.recurrence === 'none') && t.startMinute != null
+          // A time set today (timesDay) is kept even on a row that is dated earlier (an unfinished one-step task or project).
+          const dropTime = (t) => stale(t) && !t.copiedFromId && (!t.recurrence || t.recurrence === 'none') && (t.startMinute != null || t.endMinute != null) && t.timesDay !== today
           // One live record per recurring series (per user request: a repeating
           // task shows up once a day, done or not, never piling up). Of several
           // active records of one series the one dated today wins, then the one
@@ -324,7 +325,7 @@ export const useTasksStore = create(
             tasks: state.tasks.map((t) => {
               if (dupTrash.has(t.id)) return { ...t, status: 'trashed', deletedAt }
               if (inheritLog.has(t.id) && inheritLog.get(t.id).length > (t.cycleLog || []).length) t = { ...t, cycleLog: inheritLog.get(t.id) }
-              if (dropTime(t)) return { ...t, startMinute: null }
+              if (dropTime(t)) return { ...t, startMinute: null, endMinute: null }
               if (!due(t)) return t
               let deadline = t.deadline
               if (deadline) {
