@@ -11371,7 +11371,7 @@ body.kb-open .install-hint { display: none; }
 ::selection, input::selection, textarea::selection { background: rgba(var(--accent-rgb), 0.4); color: inherit; text-shadow: none; }
 
 /* Start / end time chips in a «Мой день» row (Duolingo style): green «с», orange «до». */
-.timed-row__chips { flex: none; display: inline-flex; align-items: center; gap: 6px; margin: 0 8px; }
+.timed-row__chips { flex: none; display: inline-flex; align-items: center; gap: 6px; margin: 0 6px 0 8px; }
 .tchip { border: 0; border-radius: 10px; padding: 4px 9px; font: inherit; font-size: 0.8rem; font-weight: 900; line-height: 1.2; white-space: nowrap; color: #fff; cursor: pointer; box-shadow: 0 3px 0 rgba(0,0,0,.18); }
 .tchip small { font-size: 0.68rem; font-weight: 800; opacity: .85; margin-right: 4px; }
 .tchip--s { background: #58cc02; }

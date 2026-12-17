@@ -258,22 +258,6 @@ function TimedRow({ task, number, role, plinks, onSetTimes, linkPrev, linkNext, 
         ) : <DragGrip />}
         <span className="timed-row__title">
           <span className="timed-row__num">{number}.</span>
-          {editing !== 'title' && (
-            <span className="timed-row__chips" onPointerDown={(e) => e.stopPropagation()}>
-              {['start', 'end'].map((edge) => {
-                const key = edge === 'start' ? 'startMinute' : 'endMinute'
-                const value = task[key]
-                const label = t(edge === 'start' ? 'tasksActivity.timeFrom' : 'tasksActivity.timeTo')
-                return editing === edge ? (
-                  <TimeField key={edge} initial={value != null ? fmtTime(value) : ''} className="timed-inline--time" onCancel={stop} onCommit={(m) => { onSetTimes(task, { [key]: m }); stop() }} />
-                ) : (
-                  <button key={edge} type="button" className={'tchip ' + (edge === 'start' ? 'tchip--s' : 'tchip--e') + (value == null ? ' tchip--empty' : '')} onClick={startEdit(edge)}>
-                    <small>{label}</small>{value != null ? fmtTime(value) : '--:--'}
-                  </button>
-                )
-              })}
-            </span>
-          )}
           {editing === 'title' ? (
             <InlineField initial={task.title} className="timed-inline--title" onCancel={stop} onCommit={(v) => { const tt = v.trim(); if (tt && tt !== task.title) onSetTitle(task, tt); stop() }} />
           ) : (
@@ -285,6 +269,22 @@ function TimedRow({ task, number, role, plinks, onSetTimes, linkPrev, linkNext, 
             </span>
           )}
         </span>
+        {editing !== 'title' && (
+          <span className="timed-row__chips" onPointerDown={(e) => e.stopPropagation()}>
+            {['start', 'end'].map((edge) => {
+              const key = edge === 'start' ? 'startMinute' : 'endMinute'
+              const value = task[key]
+              const label = t(edge === 'start' ? 'tasksActivity.timeFrom' : 'tasksActivity.timeTo')
+              return editing === edge ? (
+                <TimeField key={edge} initial={value != null ? fmtTime(value) : ''} className="timed-inline--time" onCancel={stop} onCommit={(m) => { onSetTimes(task, { [key]: m }); stop() }} />
+              ) : (
+                <button key={edge} type="button" className={'tchip ' + (edge === 'start' ? 'tchip--s' : 'tchip--e') + (value == null ? ' tchip--empty' : '')} onClick={startEdit(edge)}>
+                  <small>{label}</small>{value != null ? fmtTime(value) : '--:--'}
+                </button>
+              )
+            })}
+          </span>
+        )}
         {role?.kind === 'parent' && <span className="proj-pill">{t('tasksList.projectPill')}</span>}
         {mapProject && (
           <>
