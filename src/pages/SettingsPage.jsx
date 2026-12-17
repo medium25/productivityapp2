@@ -55,6 +55,7 @@ export default function SettingsPage() {
     { value: 'light', content: <IconSun size={16} />, ariaLabel: t('settings.themeLight') },
     { value: 'system', content: <IconMonitor size={16} />, ariaLabel: t('settings.themeSystem') },
     { value: 'dark', content: <IconMoon size={16} />, ariaLabel: t('settings.themeDark') },
+    { value: 'paperclip', content: <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M21 11.5l-8.6 8.6a5.5 5.5 0 0 1-7.8-7.8l9-9a3.7 3.7 0 0 1 5.2 5.2l-9 9a1.8 1.8 0 0 1-2.6-2.6l8.2-8.2" /></svg>, ariaLabel: t('settings.themePaperclip') },
   ]
 
   // The export libraries (docx, xlsx, jsPDF) are large and only needed here, so

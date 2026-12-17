@@ -105,17 +105,18 @@ function useAppliedTheme() {
 
   useEffect(() => {
     const root = document.documentElement
-    const dark = theme === 'dark'
+    const paperclip = theme === 'paperclip'
+    const dark = theme === 'dark' || paperclip
     if (dark) {
       root.setAttribute('data-theme', 'dark')
-      root.setAttribute('data-skin', 'neon')
+      root.setAttribute('data-skin', paperclip ? 'paperclip' : 'neon')
     } else {
       if (theme === 'light') root.setAttribute('data-theme', 'light')
       else root.removeAttribute('data-theme')
       root.removeAttribute('data-skin')
     }
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#070a10' : '#fbfbfd')
-    try { localStorage.setItem('arkad:dark', dark ? '1' : '0') } catch { /* private mode */ }
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', paperclip ? '#1a1a1a' : dark ? '#070a10' : '#fbfbfd')
+    try { localStorage.setItem('arkad:dark', dark ? '1' : '0'); localStorage.setItem('arkad:skin', paperclip ? 'paperclip' : 'neon') } catch { /* private mode */ }
   }, [theme])
 }
 

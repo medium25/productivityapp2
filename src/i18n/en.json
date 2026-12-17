@@ -121,7 +121,8 @@
     "telegramLinkSave": "Link",
     "telegramLinkUnlink": "Unlink",
     "telegramLinkSaved": "Saved",
-    "telegramLinkStatus": "Linked to {{chatId}}"
+    "telegramLinkStatus": "Linked to {{chatId}}",
+    "themePaperclip": "Paperclip"
   },
   "export": {
     "success": "File saved",

@@ -14,8 +14,9 @@
         if (localStorage.getItem('arkad:dark') === '1') {
           var r = document.documentElement
           r.setAttribute('data-theme', 'dark')
-          r.setAttribute('data-skin', 'neon')
-          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#070a10')
+          var pc = localStorage.getItem('arkad:skin') === 'paperclip'
+          r.setAttribute('data-skin', pc ? 'paperclip' : 'neon')
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', pc ? '#1a1a1a' : '#070a10')
         }
       } catch (e) {}
     </script>

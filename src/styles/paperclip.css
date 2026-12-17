@@ -1,0 +1,162 @@
+/* ---- Paperclip skin ---------------------------------------------------------
+   Copied from the Paperclip desktop app: flat near-black surfaces (#1a1a1a), 1px
+   hairline borders, small radii, calm grey text, tiny uppercase section titles,
+   big plain numbers, amber for warnings. No glows, no gradients, no chunky ledges.
+   Applied on top of the regular dark theme (App.jsx sets data-theme="dark" +
+   data-skin="paperclip"), so every dark rule still works and only the palette
+   and a few surfaces change here. */
+:root[data-skin='paperclip'] {
+  --pc-line: #2c2c2c;
+  --pc-line2: #3a3a3a;
+  --pc-amber: #f0a81c;
+
+  --bg: #1a1a1a;
+  --surface: #1d1d1d;
+  --surface-hover: #242424;
+  --control-bg: #222222;
+  --border: #2c2c2c;
+  --text: #e6e6e6;
+  --text-muted: #8b8b8b;
+  --accent: #ececec;
+  --accent-rgb: 236, 236, 236;
+  --accent-contrast: #171717;
+  --success: #57c26b;
+  --success-rgb: 87, 194, 107;
+  --danger: #e5484d;
+  --warning: #f0a81c;
+  --lime: #57c26b;
+  --track-bg: rgba(255, 255, 255, 0.07);
+  --task-milk: #222222;
+  --radius: 10px;
+  --radius-sm: 6px;
+  --radius-card: 10px;
+
+  --glass-bg: rgba(26, 26, 26, 0.9);
+  --glass-bg-strong: #1d1d1d;
+  --glass-border: #2c2c2c;
+  --glass-highlight: transparent;
+  --glass-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+
+  --finance-card-blue-bg: #1d1d1d;
+  --finance-card-blue-border: #2c2c2c;
+  --finance-card-blue-bar: #8b8b8b;
+  --finance-card-green-bg: #1d1d1d;
+  --finance-card-green-border: #2c2c2c;
+  --finance-card-green-bar: #57c26b;
+
+  color-scheme: dark;
+  background: #1a1a1a;
+}
+
+:root[data-skin='paperclip'] body {
+  background: #1a1a1a;
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', system-ui, sans-serif;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+:root[data-skin='paperclip'] .app-backdrop { display: none; }
+
+/* Titles: small, spaced capitals like «DASHBOARD», «AGENTS». */
+:root[data-skin='paperclip'] h1,
+:root[data-skin='paperclip'] h2,
+:root[data-skin='paperclip'] .topbar__title {
+  font-weight: 600;
+  font-size: 0.95rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+:root[data-skin='paperclip'] .tasks-column__header-title,
+:root[data-skin='paperclip'] .settings-block > h2,
+:root[data-skin='paperclip'] .sidebar__section-title {
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-weight: 600;
+}
+
+/* Navigation: plain rows, grey icons, a soft grey pill for the active one. */
+:root[data-skin='paperclip'] .sidebar { background: #1c1c1c; border-color: var(--pc-line); box-shadow: none; }
+:root[data-skin='paperclip'] .sidebar__link { color: var(--text-muted); font-weight: 500; border-radius: 8px; }
+:root[data-skin='paperclip'] .sidebar__link:hover { background: #262626; color: var(--text); }
+:root[data-skin='paperclip'] .sidebar__link.active,
+:root[data-skin='paperclip'] .sidebar__link.sidebar__link--hue.active { background: #2a2a2a; border-color: transparent; color: var(--text); box-shadow: none; }
+:root[data-skin='paperclip'] .sidebar__link.active .sidebar__icon { color: var(--text); filter: none; }
+:root[data-skin='paperclip'] .sidebar__link.sidebar__link--hue { background: transparent; border-color: transparent; }
+:root[data-skin='paperclip'] .topbar { background: #1a1a1a; border-color: var(--pc-line); box-shadow: none; }
+
+/* Pills / tabs: hairline outline, light fill when on. */
+:root[data-skin='paperclip'] .segmented { background: transparent; gap: 4px; padding: 0; }
+:root[data-skin='paperclip'] .segmented__item { border: 1px solid var(--pc-line); border-radius: 8px; background: transparent; color: var(--text-muted); box-shadow: none; font-weight: 500; }
+:root[data-skin='paperclip'] .segmented__item:hover:not(.active) { border-color: var(--pc-line2); color: var(--text); }
+:root[data-skin='paperclip'] .segmented__item.active { background: #ececec; border-color: #ececec; color: #171717; box-shadow: none; }
+:root[data-skin='paperclip'] .focus-tabs { border-bottom: 1px solid var(--pc-line); gap: 4px; }
+:root[data-skin='paperclip'] .focus-tabs__item { border: 0; border-radius: 8px; background: transparent; color: var(--text-muted); box-shadow: none; font-weight: 500; }
+:root[data-skin='paperclip'] .focus-tabs__item.active { background: #2a2a2a; color: var(--text); box-shadow: none; }
+
+/* Panels: no fill gradient, one hairline border, small radius. */
+:root[data-skin='paperclip'] .task-modal,
+:root[data-skin='paperclip'] .habits-modal,
+:root[data-skin='paperclip'] .tok-reader,
+:root[data-skin='paperclip'] .focus-rank,
+:root[data-skin='paperclip'] .focus-rank-card,
+:root[data-skin='paperclip'] .tasks-hub-card,
+:root[data-skin='paperclip'] .hub-card,
+:root[data-skin='paperclip'] .settings-section,
+:root[data-skin='paperclip'] .settings-block,
+:root[data-skin='paperclip'] .habits-card,
+:root[data-skin='paperclip'] .finance-card,
+:root[data-skin='paperclip'] .task-card,
+:root[data-skin='paperclip'] .project-card--accent {
+  background: transparent;
+  border: 1px solid var(--pc-line);
+  border-radius: 10px;
+  box-shadow: none;
+}
+:root[data-skin='paperclip'] .task-modal { background: #1d1d1d; }
+:root[data-skin='paperclip'] .tasks-hub-card:hover,
+:root[data-skin='paperclip'] .hub-card:hover,
+:root[data-skin='paperclip'] .task-card:hover { background: #222222; border-color: var(--pc-line2); }
+
+/* Fields: flat dark wells, light focus ring. */
+:root[data-skin='paperclip'] input:not([type='checkbox']):not([type='radio']):not([type='range']),
+:root[data-skin='paperclip'] textarea,
+:root[data-skin='paperclip'] select {
+  background: #202020;
+  border: 1px solid var(--pc-line);
+  border-radius: 8px;
+  color: var(--text);
+  box-shadow: none;
+}
+:root[data-skin='paperclip'] input:not([type='checkbox']):not([type='radio']):not([type='range']):focus,
+:root[data-skin='paperclip'] textarea:focus,
+:root[data-skin='paperclip'] select:focus { border-color: #6a6a6a; box-shadow: none; outline: none; }
+:root[data-skin='paperclip'] ::placeholder { color: #5d5d5d; }
+:root[data-skin='paperclip'] * { scrollbar-color: #333 transparent; }
+
+/* Sign-in. */
+:root[data-skin='paperclip'] .auth-card { background: #1d1d1d; border: 1px solid var(--pc-line); border-radius: 12px; box-shadow: none; }
+:root[data-skin='paperclip'] .auth-card__mode-switch button { border-radius: 8px; }
+:root[data-skin='paperclip'] .auth-card__mode-switch button.active { background: #ececec; border-color: #ececec; color: #171717; }
+
+/* Numbers: big, plain, like «14 Agents Enabled». */
+:root[data-skin='paperclip'] .finance-balance-card { background: transparent; border: 1px solid var(--pc-line); box-shadow: none; }
+:root[data-skin='paperclip'] .finance-balance-card::after { display: none; }
+:root[data-skin='paperclip'] .finance-balance-card__value { font-weight: 600; letter-spacing: -0.02em; text-shadow: none; font-variant-numeric: tabular-nums; }
+:root[data-skin='paperclip'] .finance-balance-card__label { letter-spacing: 0.08em; text-transform: uppercase; }
+
+/* «Мой день»: flat rows, no ledges. */
+:root[data-skin='paperclip'] .timed-row__body { border-bottom-width: 1px; box-shadow: none; border-radius: 10px; }
+:root[data-skin='paperclip'] .timed-row__done-btn { box-shadow: none; }
+:root[data-skin='paperclip'] .tchip { box-shadow: none; border-radius: 6px; font-weight: 600; }
+:root[data-skin='paperclip'] .tchip:active { transform: none; }
+:root[data-skin='paperclip'] .tchip--s { background: #2f6b3a; color: #d6f5dc; }
+:root[data-skin='paperclip'] .tchip--e { background: #7a5410; color: #ffe2a6; }
+:root[data-skin='paperclip'] .timed-row--done .tchip { background: #2a2a2a; color: #777; }
+
+/* Project map: flat dots, thin card. */
+:root[data-skin='paperclip'] .pmap-wrap { --pm-future-dk: transparent; --pm-done: #57c26b; --pm-done-dk: transparent; --pm-now: #ececec; --pm-now-dk: transparent; --pm-now-glow: rgba(236, 236, 236, .2); --pm-link: #ececec; --pm-line: #3a3a3a; border-width: 1px; border-radius: 12px; background: transparent; }
+:root[data-skin='paperclip'] .pmap__dot { box-shadow: none; color: #171717; }
+:root[data-skin='paperclip'] .pmap__pt--now .pmap__dot,
+:root[data-skin='paperclip'] .pmap__pt--now.pmap__pt--sel .pmap__dot { box-shadow: none; }
+:root[data-skin='paperclip'] .pmap__card { border-width: 1px; border-radius: 10px; }
+:root[data-skin='paperclip'] .pmap__ring--on { box-shadow: none; }
+:root[data-skin='paperclip'] .pmap__btn { box-shadow: none; color: #171717; }

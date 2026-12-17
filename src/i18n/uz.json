@@ -121,7 +121,8 @@
     "telegramLinkSave": "Bog'lash",
     "telegramLinkUnlink": "Uzish",
     "telegramLinkSaved": "Saqlandi",
-    "telegramLinkStatus": "{{chatId}} ga bog'landi"
+    "telegramLinkStatus": "{{chatId}} ga bog'landi",
+    "themePaperclip": "Paperclip"
   },
   "export": {
     "success": "Fayl saqlandi",

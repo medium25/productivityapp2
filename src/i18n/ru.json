@@ -121,7 +121,8 @@
     "telegramLinkSave": "Привязать",
     "telegramLinkUnlink": "Отвязать",
     "telegramLinkSaved": "Сохранено",
-    "telegramLinkStatus": "Привязано к {{chatId}}"
+    "telegramLinkStatus": "Привязано к {{chatId}}",
+    "themePaperclip": "Paperclip"
   },
   "export": {
     "success": "Файл сохранён",
