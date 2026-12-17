@@ -1,4 +1,4 @@
-import { startTransition } from 'react'
+import { startTransition, useEffect, useState } from 'react'
 import { NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { getSectionTitle } from '../constants/sections'
@@ -10,11 +10,28 @@ import { preloadRoute } from './pageRoutes'
 // The side panel layout (Settings → «Навигация»): a column of sections on the left, the page on the
 // right. Wide screens only — the phone keeps the tile home screen and the bottom bar.
 
-function HomeGlyph() {
+// Date and time at the top of the panel (replaces the «Главная» row; a click still opens the home screen).
+function SideClock({ active }) {
+  const { i18n } = useTranslation()
+  const [now, setNow] = useState(() => new Date())
+  useEffect(() => {
+    let timer
+    const tick = () => {
+      const d = new Date()
+      setNow(d)
+      timer = setTimeout(tick, 1000 - d.getMilliseconds() + 5)
+    }
+    tick()
+    return () => clearTimeout(timer)
+  }, [])
+  const lang = i18n.language || 'ru'
+  const time = now.toLocaleTimeString(lang, { hour: '2-digit', minute: '2-digit', hour12: false })
+  const date = now.toLocaleDateString(lang, { weekday: 'long', day: 'numeric', month: 'long' })
   return (
-    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5H15v-6h-6v6H5.5A1.5 1.5 0 0 1 4 19z" />
-    </svg>
+    <NavLink to="/home" className={'sidenav__clock' + (active ? ' sidenav__clock--on' : '')} aria-label={`${date}, ${time}`}>
+      <span className="sidenav__time">{time}</span>
+      <span className="sidenav__date">{date}</span>
+    </NavLink>
   )
 }
 function GearGlyph() {
@@ -62,7 +79,7 @@ export default function SideNav() {
 
   return (
     <nav className="sidenav" aria-label={t('nav.settings')}>
-      <Item to="/home" hue="#9aa3b5" icon={<HomeGlyph />} active={pathname === '/home'}>{t('nav.home')}</Item>
+      <SideClock active={pathname === '/home'} />
       <div className="sidenav__sep" />
       {rows.map((r) => {
         const Icon = r.section.Icon

@@ -11469,3 +11469,7 @@ body.kb-open .install-hint { display: none; }
 .timed-list--ordering .timed-row__body { outline: 1.5px dashed color-mix(in srgb, var(--accent) 70%, transparent); outline-offset: 2px; cursor: grab; }
 .timed-list--ordering .drag-grip { opacity: 1; color: var(--accent); }
 @media (max-width: 480px) { .tasks-select-btn.dorder__btn { right: 52px; } }
+.sidenav__clock { display: block; padding: 8px 12px 10px; color: var(--text); text-decoration: none; border-radius: 10px; }
+.sidenav__clock:hover { background: var(--surface-hover); }
+.sidenav__time { display: block; font-size: 1.9rem; font-weight: 600; line-height: 1.1; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+.sidenav__date { display: block; margin-top: 3px; font-size: 0.82rem; color: var(--text-muted); text-transform: capitalize; }
