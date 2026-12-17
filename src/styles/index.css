@@ -11440,3 +11440,4 @@ body.kb-open .install-hint { display: none; }
 
 .tchip--empty { background: transparent !important; color: var(--text-muted); box-shadow: inset 0 0 0 2px color-mix(in srgb, currentColor 35%, transparent) !important; border-radius: 10px; }
 .tchip--empty small { opacity: .8; }
+.timed-row__title .timed-row__chips { display: inline-flex; vertical-align: middle; margin: 0 0 0 10px; }

@@ -268,23 +268,23 @@ function TimedRow({ task, number, role, plinks, onSetTimes, linkPrev, linkNext, 
               <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M17 2l4 4-4 4" /><path d="M3 11V9a3 3 0 0 1 3-3h15" /><path d="M7 22l-4-4 4-4" /><path d="M21 13v2a3 3 0 0 1-3 3H3" /></svg>
             </span>
           )}
+          {editing !== 'title' && (
+            <span className="timed-row__chips" onPointerDown={(e) => e.stopPropagation()}>
+              {['start', 'end'].map((edge) => {
+                const key = edge === 'start' ? 'startMinute' : 'endMinute'
+                const value = task[key]
+                const label = t(edge === 'start' ? 'tasksActivity.timeFrom' : 'tasksActivity.timeTo')
+                return editing === edge ? (
+                  <TimeField key={edge} initial={value != null ? fmtTime(value) : ''} className="timed-inline--time" onCancel={stop} onCommit={(m) => { onSetTimes(task, { [key]: m }); stop() }} />
+                ) : (
+                  <button key={edge} type="button" className={'tchip ' + (edge === 'start' ? 'tchip--s' : 'tchip--e') + (value == null ? ' tchip--empty' : '')} onClick={startEdit(edge)}>
+                    <small>{label}</small>{value != null ? fmtTime(value) : '--:--'}
+                  </button>
+                )
+              })}
+            </span>
+          )}
         </span>
-        {editing !== 'title' && (
-          <span className="timed-row__chips" onPointerDown={(e) => e.stopPropagation()}>
-            {['start', 'end'].map((edge) => {
-              const key = edge === 'start' ? 'startMinute' : 'endMinute'
-              const value = task[key]
-              const label = t(edge === 'start' ? 'tasksActivity.timeFrom' : 'tasksActivity.timeTo')
-              return editing === edge ? (
-                <TimeField key={edge} initial={value != null ? fmtTime(value) : ''} className="timed-inline--time" onCancel={stop} onCommit={(m) => { onSetTimes(task, { [key]: m }); stop() }} />
-              ) : (
-                <button key={edge} type="button" className={'tchip ' + (edge === 'start' ? 'tchip--s' : 'tchip--e') + (value == null ? ' tchip--empty' : '')} onClick={startEdit(edge)}>
-                  <small>{label}</small>{value != null ? fmtTime(value) : '--:--'}
-                </button>
-              )
-            })}
-          </span>
-        )}
         {role?.kind === 'parent' && <span className="proj-pill">{t('tasksList.projectPill')}</span>}
         {mapProject && (
           <>
