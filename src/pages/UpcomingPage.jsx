@@ -175,6 +175,7 @@ function TimedRow({ task, number, role, plinks, onSetTimes, onClone, linkPrev, l
     <>
     <div
       className={'timed-row timed-row--lead' + (done ? ' timed-row--done' : '') + (done && task.failed ? ' timed-row--failed' : '') + (linkPrev ? ' timed-row--link-prev' : '') + (linkNext ? ' timed-row--link-next' : '') + (dragging ? ' timed-row--dragging' : '') + (selecting ? ' timed-row--selecting' : '') + (selected ? ' timed-row--selected' : '') + (plinks?.prev ? ' timed-row--plink-prev' : '') + (plinks?.next ? ' timed-row--plink-next' : '')}
+      data-task-id={task.id}
       style={{ minHeight: 34, ...(role ? { '--proj-line': color.line } : null) }}
       onDoubleClick={selecting ? undefined : (e) => { if (!e.target.closest('button, input') && !mapProject) onEdit(task) }}
       onClick={selecting ? () => onSelect(task.id) : undefined}
@@ -725,7 +726,16 @@ export default function UpcomingPage() {
     },
     onClone: (task) => {
       const id = useTasksStore.getState().cloneTask(task.id)
-      if (id) reorderDay([...todayRows.map((r) => r.id), id])
+      if (!id) return
+      reorderDay([...todayRows.map((r) => r.id), id])
+      // The clone sits at the bottom of the day, maybe off screen: scroll to it and flash it.
+      setTimeout(() => {
+        const el = document.querySelector(`[data-task-id="${id}"]`)
+        if (!el) return
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' })
+        el.classList.add('timed-row--flash')
+        setTimeout(() => el.classList.remove('timed-row--flash'), 1600)
+      }, 150)
     },
     onSetTitle: (task, title) => (task.mapProjectId ? renameMapProject(task.mapProjectId, title) : updateTask(task.id, { title })),
     onSetCycle: (task, recurrence, recurrenceDays) => {

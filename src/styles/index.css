@@ -11503,3 +11503,5 @@ body.kb-open .install-hint { display: none; }
 .tclone:hover .tclone__btn, .tclone__btn:focus-visible { opacity: 0.85; transform: scale(1); }
 .tclone__btn:hover { opacity: 1; background: rgba(255, 255, 255, 0.18); }
 @media (hover: none) { .tclone__btn { opacity: 0.55; transform: none; } }
+@keyframes row-flash { 0%, 100% { filter: none; } 30% { filter: brightness(1.35) drop-shadow(0 0 8px rgba(255, 255, 255, 0.6)); } }
+.timed-row--flash { animation: row-flash 1.6s ease; }
