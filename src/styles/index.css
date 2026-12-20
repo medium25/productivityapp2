@@ -11658,3 +11658,12 @@ body.kb-open .install-hint { display: none; }
 /* Notes list: no connector dots/lines between neighbouring done rows or project-linked rows. */
 :root:root .tasks-column--notes .timed-row::before,
 :root:root .tasks-column--notes .timed-row::after { content: none !important; display: none !important; }
+
+/* Notes list header: all three buttons (palette, pin, select) in one capsule on the right. */
+:root:root .tasks-column--notes .tasks-column__header:has(.dorder__btn)::after { width: 114px; }
+:root:root .tasks-column--notes .tasks-column__header .tasks-select-btn.rowcolors__btn {
+  left: auto; right: 90px; z-index: 1; width: 38px; background: transparent !important; box-shadow: none !important;
+  -webkit-backdrop-filter: none; backdrop-filter: none; border-radius: 19px;
+}
+:root:root .tasks-column--notes .tasks-column__header .tasks-select-btn.rowcolors__btn:hover { background: rgba(255, 255, 255, 0.08) !important; }
+:root:root .tasks-column--notes .rowcolors__pop { left: auto; right: 14px; }
