@@ -130,6 +130,11 @@ export const useTasksStore = create(
           return newId
         },
 
+        // A row made with Enter in the notes-style list that was left empty: removed for good (no Трэш, no undo step).
+        discardEmptyTask: (id) => {
+          set((state) => ({ tasks: state.tasks.filter((t) => !(t.id === id && !String(t.title || '').trim())) }))
+        },
+
         updateTask: (id, patch) => {
           snapshotForUndo()
           set((state) => ({

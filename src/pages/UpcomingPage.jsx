@@ -62,7 +62,7 @@ const toMinutes = (hhmm) => {
 }
 
 // Tiny inline field used by double-click editing (Enter/blur saves, Esc cancels).
-function InlineField({ initial, onCommit, onCancel, type = 'text', className, ...rest }) {
+function InlineField({ initial, onCommit, onCancel, onEnter, onBackspaceEmpty, onArrow, onMetaEnter, type = 'text', className, ...rest }) {
   const [value, setValue] = useState(initial)
   const doneRef = useRef(false)
   const finish = (commit) => {
@@ -83,8 +83,11 @@ function InlineField({ initial, onCommit, onCancel, type = 'text', className, ..
       onDoubleClick={(e) => e.stopPropagation()}
       onBlur={() => finish(true)}
       onKeyDown={(e) => {
-        if (e.key === 'Enter') { e.preventDefault(); finish(true) }
+        if (e.key === 'Enter' && (e.metaKey || e.ctrlKey) && onMetaEnter) { e.preventDefault(); finish(true); onMetaEnter(); return }
+        if (e.key === 'Enter') { e.preventDefault(); finish(true); if (onEnter) onEnter(value) }
         if (e.key === 'Escape') finish(false)
+        if (e.key === 'Backspace' && value === '' && onBackspaceEmpty) { e.preventDefault(); finish(false); onBackspaceEmpty() }
+        if ((e.key === 'ArrowUp' || e.key === 'ArrowDown') && onArrow) { e.preventDefault(); finish(true); onArrow(e.key === 'ArrowUp' ? -1 : 1) }
       }}
       {...rest}
     />
@@ -153,13 +156,19 @@ const DragGrip = () => (
   <span className="drag-grip" aria-hidden="true"><i /><i /><i /><i /><i /><i /></span>
 )
 
-function TimedRow({ task, number, role, plinks, allTasks, onSetTimes, onClone, linkPrev, linkNext, onToggleDone, onSetResult, onEdit, onSetCycle, onSetTitle, seriesFor, seenMiss, onDismissMiss, onMarkMissed, onSetDayMark, selecting, selected, onSelect, dragHandleProps, dragging }) {
+function TimedRow({ task, number, role, plinks, allTasks, onSetTimes, onClone, focusId, onFocusDone, onRowKey, linkPrev, linkNext, onToggleDone, onSetResult, onEdit, onSetCycle, onSetTitle, seriesFor, seenMiss, onDismissMiss, onMarkMissed, onSetDayMark, selecting, selected, onSelect, dragHandleProps, dragging }) {
   const [editing, setEditing] = useState(null)
   const [cycleOpen, setCycleOpen] = useState(false)
   const closeCycle = useCallback(() => setCycleOpen(false), [])
   const done = task.status === 'done'
   const stop = () => setEditing(null)
   const startEdit = (what) => (e) => { e.stopPropagation(); setEditing(what) }
+  // Notes-style list: one click edits the title in place; Enter makes the next row, Backspace on an empty row removes it,
+  // the arrows move between rows, ⌘Enter ticks the row.
+  const notesStyle = useSettingsStore((s) => s.dayListStyle) === 'notes'
+  useEffect(() => {
+    if (focusId && focusId === task.id) { setEditing('title'); onFocusDone?.() }
+  }, [focusId, task.id, onFocusDone])
 
   const rowColors = useSettingsStore((s) => s.rowColors)
   const color = role ? projectRowColors(role.project) : pickRowColor(rowColors, { recurring: isRecurring(task), project: !!task.mapProjectId })
@@ -223,9 +232,20 @@ function TimedRow({ task, number, role, plinks, allTasks, onSetTimes, onClone, l
         <span className="timed-row__title">
           <span className="timed-row__num">{number}.</span>
           {editing === 'title' ? (
-            <InlineField initial={task.title} className="timed-inline--title" onCancel={stop} onCommit={(v) => { const tt = v.trim(); if (tt && tt !== task.title) onSetTitle(task, tt); stop() }} />
+            <InlineField
+              initial={task.title}
+              className="timed-inline--title"
+              onCancel={() => { stop(); if (!task.title) onRowKey?.(task, 'discard') }}
+              onCommit={(v) => { const tt = v.trim(); if (tt && tt !== task.title) onSetTitle(task, tt); else if (!tt && !task.title) onRowKey?.(task, 'discard'); stop() }}
+              {...(notesStyle && onRowKey ? {
+                onEnter: (v) => onRowKey(task, 'enter', v),
+                onBackspaceEmpty: task.title ? undefined : () => onRowKey(task, 'back'),
+                onArrow: (dir) => onRowKey(task, 'arrow', dir),
+                onMetaEnter: () => onRowKey(task, 'toggle'),
+              } : null)}
+            />
           ) : (
-            <span className="timed-row__title-text" onDoubleClick={startEdit('title')}>{task.title}</span>
+            <span className="timed-row__title-text" onClick={notesStyle && !selecting ? startEdit('title') : undefined} onDoubleClick={startEdit('title')}>{task.title}</span>
           )}
           {dupNo > 0 && editing !== 'title' && <span className="timed-row__dup">({dupNo})</span>}
           {isRecurring(task) && editing !== 'title' && (
@@ -595,6 +615,7 @@ export default function UpcomingPage() {
   const renameMapProject = useTasksStore((s) => s.renameMapProject)
   const convertTaskToProject = useTasksStore((s) => s.convertToProject)
   const reorderDay = useTasksStore((s) => s.reorderDay)
+  const discardEmptyTask = useTasksStore((s) => s.discardEmptyTask)
   // Re-read at local midnight / on refocus so an unfinished Today task falls
   // into "Надо сделать" even when the page was left open overnight.
   const [today, setToday] = useState(todayISO)
@@ -626,6 +647,8 @@ export default function UpcomingPage() {
 
   const [pendingDateTask, setPendingDateTask] = useState(null)
   const [schedulePrompt, setSchedulePrompt] = useState(null)
+  const [focusId, setFocusId] = useState(null)
+  const clearFocus = useCallback(() => setFocusId(null), [])
   const [conflict, setConflict] = useState(null)
   const dayStart = useUiPreferencesStore((s) => s.dayStartMinutes)
   // «Понял» on a missed-habit card hides its bell until the next miss (kept per device, by title).
@@ -740,6 +763,30 @@ export default function UpcomingPage() {
       const upd = { ...patch, timesDay: todayISO() }
       if (next.startMinute != null && next.endMinute != null && next.endMinute > next.startMinute) upd.estimateMinutes = next.endMinute - next.startMinute
       updateTask(task.id, upd)
+    },
+    focusId,
+    onFocusDone: clearFocus,
+    onRowKey: (task, action, arg) => {
+      const ids = todayRows.map((r) => r.id)
+      const idx = ids.indexOf(task.id)
+      if (action === 'enter') {
+        if (!String(arg || '').trim()) { if (!task.title) discardEmptyTask(task.id); return }
+        const id = addTask({ title: '', stage: 'tasks', createdIn: 'myday', whenDate: todayISO(), deadline: null })
+        ids.splice(idx + 1, 0, id)
+        reorderDay(ids)
+        setFocusId(id)
+      } else if (action === 'back') {
+        discardEmptyTask(task.id)
+        const prev = ids[idx - 1]
+        if (prev) setFocusId(prev)
+      } else if (action === 'discard') {
+        discardEmptyTask(task.id)
+      } else if (action === 'arrow') {
+        const next = ids[idx + arg]
+        if (next) setFocusId(next)
+      } else if (action === 'toggle') {
+        toggleTaskDone(task.id)
+      }
     },
     onClone: (task) => {
       const id = useTasksStore.getState().cloneTask(task.id)

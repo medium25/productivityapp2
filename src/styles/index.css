@@ -11579,3 +11579,5 @@ body.kb-open .install-hint { display: none; }
 :root:root .tasks-column--notes .tasks-column__header .tasks-select-btn svg { width: 14px; height: 14px; }
 :root:root .tasks-column--notes .tasks-column__header .tasks-select-btn.rowcolors__btn { left: 14px; }
 :root:root .tasks-column--notes .tasks-column__header .tasks-select-btn.dorder__btn { right: 48px; }
+:root:root .tasks-column--notes .timed-row__repeat { display: none; }
+:root:root .tasks-column--notes .timed-row__title-text { cursor: text; }
