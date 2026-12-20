@@ -127,7 +127,10 @@
     "navTiles": "Plitkalar",
     "navPanel": "Yon panel",
     "homeLayout": "Bosh sahifa",
-    "homeDashboard": "Dashboard"
+    "homeDashboard": "Dashboard",
+    "dayListStyle": "«Mening kunim» ro'yxati ko'rinishi",
+    "dayListNotes": "Eslatmalar",
+    "dayListCards": "Kartochkalar"
   },
   "export": {
     "success": "Fayl saqlandi",

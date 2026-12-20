@@ -127,7 +127,10 @@
     "navTiles": "Плитки",
     "navPanel": "Боковая панель",
     "homeLayout": "Главная",
-    "homeDashboard": "Дашборд"
+    "homeDashboard": "Дашборд",
+    "dayListStyle": "Вид списка «Мой день»",
+    "dayListNotes": "Заметки",
+    "dayListCards": "Карточки"
   },
   "export": {
     "success": "Файл сохранён",

@@ -321,8 +321,15 @@ function TimedRow({ task, number, role, plinks, allTasks, onSetTimes, onClone, l
 // One date lane — Overdue / Today / Tomorrow: a dotted, Miro-style field
 // holding a timed list of the day's tasks. `onAddTask` is omitted for
 // Overdue (adding an already-overdue task makes no sense).
+// Apple-Notes style date line of the list: «20 декабря 2026 г. в 11:13».
+function notesDate(lang) {
+  const d = new Date()
+  return `${d.toLocaleDateString(lang || 'ru', { day: 'numeric', month: 'long', year: 'numeric' })} · ${d.toLocaleTimeString(lang || 'ru', { hour: '2-digit', minute: '2-digit', hour12: false })}`
+}
+
 function BucketColumn({ icon: Icon, title, tone, rows: baseRows, language, taskProps, taskDrag, onAddTask, onAddClick, onInsertAfter, onMoveToToday, defaultOrder, ghost, onGhostSubmit, onGhostCancel, conflict, onConflictPush, onConflictAfter, onConflictCancel, onDeleteMany }) {
   const { t } = useTranslation()
+  const notesStyle = useSettingsStore((s) => s.dayListStyle) === 'notes'
   const [adding, setAdding] = useState(false)
   const [value, setValue] = useState('')
   const inputRef = useRef(null)
@@ -377,10 +384,10 @@ function BucketColumn({ icon: Icon, title, tone, rows: baseRows, language, taskP
     exitSelect()
   }
   return (
-    <div className="tasks-column tasks-column--bucket">
+    <div className={'tasks-column tasks-column--bucket' + (notesStyle ? ' tasks-column--notes' : '')}>
       <div className={'tasks-column__header tasks-column__header--' + tone}>
         {tone === 'today' && <RowColorsButton />}
-        <span className="tasks-column__header-title tasks-column__header-title--center"><Icon size={15} />{title}</span>
+        <span className="tasks-column__header-title tasks-column__header-title--center">{notesStyle && tone === 'today' ? notesDate(language) : <><Icon size={15} />{title}</>}</span>
         {defaultOrder && rows.length > 0 && (
           <button
             type="button"

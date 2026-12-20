@@ -127,7 +127,10 @@
     "navTiles": "Tiles",
     "navPanel": "Side panel",
     "homeLayout": "Home",
-    "homeDashboard": "Dashboard"
+    "homeDashboard": "Dashboard",
+    "dayListStyle": "«My day» list style",
+    "dayListNotes": "Notes",
+    "dayListCards": "Cards"
   },
   "export": {
     "success": "File saved",

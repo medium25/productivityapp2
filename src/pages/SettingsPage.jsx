@@ -36,6 +36,8 @@ export default function SettingsPage() {
   const navLayout = useSettingsStore((s) => s.navLayout)
   const setNavLayout = useSettingsStore((s) => s.setNavLayout)
   const homeLayout = useSettingsStore((s) => s.homeLayout)
+  const dayListStyle = useSettingsStore((s) => s.dayListStyle)
+  const setDayListStyle = useSettingsStore((s) => s.setDayListStyle)
   const setHomeLayout = useSettingsStore((s) => s.setHomeLayout)
   const setTheme = useSettingsStore((s) => s.setTheme)
   const enabledSections = useSettingsStore((s) => s.enabledSections)
@@ -122,6 +124,22 @@ export default function SettingsPage() {
         <div className="settings-row">
           <span>{t('settings.theme')}</span>
           <SegmentedControl items={themeItems} value={theme} onChange={setTheme} ariaLabel={t('settings.theme')} />
+        </div>
+      </div>
+
+      <div className="settings-block">
+        <h2>{t('settings.dayListStyle')}</h2>
+        <div className="settings-row">
+          <span>{t('settings.dayListStyle')}</span>
+          <SegmentedControl
+            items={[
+              { value: 'notes', content: t('settings.dayListNotes') },
+              { value: 'cards', content: t('settings.dayListCards') },
+            ]}
+            value={dayListStyle}
+            onChange={setDayListStyle}
+            ariaLabel={t('settings.dayListStyle')}
+          />
         </div>
       </div>
 

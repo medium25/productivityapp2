@@ -12,6 +12,8 @@ export const useSettingsStore = create(
       navLayout: 'tiles',
       // 'tiles' = tiles of sections; 'dashboard' = numbers and lists (Paperclip style).
       homeLayout: 'tiles',
+      // How the «Мой день» list is drawn: 'notes' (plain checklist like Apple Notes) or 'cards' (coloured rows).
+      dayListStyle: 'notes',
       // The default order of «Мой день» (set with the pin button): keys of the rows (see orderKey in todayRows.js).
       // Every new day the list is put in this order once (dayOrderAppliedOn = the day it was last done).
       dayOrderKeys: [],
@@ -51,6 +53,7 @@ export const useSettingsStore = create(
       setTheme: (theme) => set({ theme }),
       setNavLayout: (navLayout) => set({ navLayout }),
       setHomeLayout: (homeLayout) => set({ homeLayout }),
+      setDayListStyle: (dayListStyle) => set({ dayListStyle }),
       setDayOrder: (dayOrderKeys, today) => set({ dayOrderKeys, dayOrderAppliedOn: today }),
       markDayOrderApplied: (today) => set({ dayOrderAppliedOn: today }),
       setWorkStartRingtoneId: (workStartRingtoneId) => set({ workStartRingtoneId }),
@@ -86,6 +89,7 @@ export const useSettingsStore = create(
         theme: state.theme,
         navLayout: state.navLayout,
         homeLayout: state.homeLayout,
+        dayListStyle: state.dayListStyle,
         dayOrderKeys: state.dayOrderKeys,
         dayOrderAppliedOn: state.dayOrderAppliedOn,
         enabledSections: state.enabledSections,
