@@ -11654,3 +11654,7 @@ body.kb-open .install-hint { display: none; }
 :root:root .tasks-column--notes .tasks-column__header .tasks-select-btn.dorder__btn:hover,
 :root:root .tasks-column--notes .tasks-column__header .tasks-select-btn:not(.dorder__btn):not(.rowcolors__btn):hover { background: rgba(255, 255, 255, 0.08) !important; }
 :root:root .tasks-column--notes .tasks-column__header .tasks-select-btn--on { background: #f4ba4e !important; color: #231700; }
+
+/* Notes list: no connector dots/lines between neighbouring done rows or project-linked rows. */
+:root:root .tasks-column--notes .timed-row::before,
+:root:root .tasks-column--notes .timed-row::after { content: none !important; display: none !important; }
