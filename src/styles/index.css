@@ -11594,3 +11594,5 @@ body.kb-open .install-hint { display: none; }
 :root:root .tasks-column--notes .tasks-column__header { margin-top: 2px; }
 :root:root .tasks-column--notes .timed-list { margin-top: 0; }
 :root:root .tasks-column--notes .tasks-column__header { height: 29px; min-height: 29px !important; margin-top: 3px; }
+/* Notes list: no blue dashed «insert a gap» line between rows. */
+:root:root .tasks-column--notes .timed-insert { display: none !important; }
