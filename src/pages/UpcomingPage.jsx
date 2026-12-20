@@ -344,7 +344,8 @@ function TimedRow({ task, number, role, plinks, allTasks, onSetTimes, onClone, f
 // Apple-Notes style date line of the list: «20 декабря 2026 г. в 11:13».
 function notesDate(lang) {
   const d = new Date()
-  return `${d.toLocaleDateString(lang || 'ru', { day: 'numeric', month: 'long', year: 'numeric' })} · ${d.toLocaleTimeString(lang || 'ru', { hour: '2-digit', minute: '2-digit', hour12: false })}`
+  const at = { ru: 'в', en: 'at', uz: 'soat' }[(lang || 'ru').slice(0, 2)] || '·'
+  return `${d.toLocaleDateString(lang || 'ru', { day: 'numeric', month: 'long', year: 'numeric' })} ${at} ${d.toLocaleTimeString(lang || 'ru', { hour: '2-digit', minute: '2-digit', hour12: false })}`
 }
 
 function BucketColumn({ icon: Icon, title, tone, rows: baseRows, language, taskProps, taskDrag, onAddTask, onAddClick, onInsertAfter, onMoveToToday, defaultOrder, ghost, onGhostSubmit, onGhostCancel, conflict, onConflictPush, onConflictAfter, onConflictCancel, onDeleteMany }) {

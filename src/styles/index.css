@@ -11581,3 +11581,16 @@ body.kb-open .install-hint { display: none; }
 :root:root .tasks-column--notes .tasks-column__header .tasks-select-btn.dorder__btn { right: 48px; }
 :root:root .tasks-column--notes .timed-row__repeat { display: none; }
 :root:root .tasks-column--notes .timed-row__title-text { cursor: text; }
+/* Pixel match with Apple Notes (measured): 13px text #e5e5e5, ring #555 1.5px, yellow #f4ba4e, 12px date #8e8e8e. */
+:root:root .tasks-column--notes .timed-row__body, :root:root .tasks-column--notes .timed-row__title { font-size: 13px; }
+:root:root .tasks-column--notes .timed-row__body { color: #e5e5e5 !important; }
+:root:root .tasks-column--notes .tasks-column__header-title { color: #8e8e8e !important; font-weight: 400; font-size: 12px; }
+:root:root .tasks-column--notes .timed-row__done-btn { width: 16.5px; height: 16.5px; border: 1.5px solid #555; }
+:root:root .tasks-column--notes .timed-row > .timed-row__actions { width: 16.5px; height: 16.5px; }
+:root:root .tasks-column--notes .timed-row--lead .timed-row__done-btn--done { background: #f4ba4e; border-color: #f4ba4e; color: #231700; }
+:root:root .tasks-column--notes .timed-row__done-btn svg { width: 10px; height: 10px; stroke-width: 2.2; }
+:root:root .tasks-column--notes .tasks-column__header { height: 30px; min-height: 30px !important; padding-top: 0; padding-bottom: 0; }
+:root:root .tasks-column--notes .timed-row__title-text, :root:root .tasks-column--notes .timed-row__title { color: #e5e5e5 !important; }
+:root:root .tasks-column--notes .tasks-column__header { margin-top: 2px; }
+:root:root .tasks-column--notes .timed-list { margin-top: 0; }
+:root:root .tasks-column--notes .tasks-column__header { height: 29px; min-height: 29px !important; margin-top: 3px; }
