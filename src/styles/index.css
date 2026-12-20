@@ -11605,3 +11605,17 @@ body.kb-open .install-hint { display: none; }
 :root:root .tasks-column--notes .timed-row--dragging .timed-row__body > * { visibility: visible; }
 :root:root .tasks-column--notes .timed-row__body { cursor: grab; }
 :root:root .tasks-column--notes .timed-row__title-text { cursor: text; }
+
+/* Notes list, right side: plain grey counter text (green all done / red missed) + a thin repeat icon; the icon of a non-repeating task shows on row hover only. */
+:root:root .tasks-column--notes .hmiss__bell,
+:root:root .tasks-column--notes .timed-row__body .hmiss__bell {
+  width: auto; min-width: 10px; height: 18px; padding: 0 2px; border: 0 !important; border-radius: 0; background: transparent !important; box-shadow: none !important;
+  text-shadow: none; font: 400 12px/18px -apple-system, system-ui, sans-serif; color: #8e8e8e; opacity: 1;
+}
+:root:root .tasks-column--notes .hmiss__bell--good { color: #4cc38a; }
+:root:root .tasks-column--notes .hmiss__bell--bad { color: #e5484d; }
+:root:root .tasks-column--notes .cycle-sign { border: 0 !important; background: transparent !important; color: #6a6a6c; opacity: 1; }
+:root:root .tasks-column--notes .cycle-sign:not(.cycle-sign--on) { color: #555; opacity: 0; }
+:root:root .tasks-column--notes .timed-row:hover .cycle-sign:not(.cycle-sign--on) { opacity: 1; }
+:root:root .tasks-column--notes .cycle-sign:hover { color: #a1a1a6; }
+:root:root .tasks-column--notes .cycle-sign svg { stroke-width: 2; }
