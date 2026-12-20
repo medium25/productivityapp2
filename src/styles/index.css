@@ -11619,3 +11619,8 @@ body.kb-open .install-hint { display: none; }
 :root:root .tasks-column--notes .timed-row:hover .cycle-sign:not(.cycle-sign--on) { opacity: 1; }
 :root:root .tasks-column--notes .cycle-sign:hover { color: #a1a1a6; }
 :root:root .tasks-column--notes .cycle-sign svg { stroke-width: 2; }
+
+/* Notes list: one big window only — no inner boxes around the header, the list or an open project. */
+:root:root .tasks-column--notes .tasks-column__header,
+:root:root .tasks-column--notes .timed-list { border: 0 !important; box-shadow: none !important; background: transparent !important; border-radius: 0; }
+:root:root .tasks-column--notes .pmap-wrap { border: 0 !important; box-shadow: none !important; background: transparent !important; border-radius: 0; }
