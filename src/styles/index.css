@@ -11624,3 +11624,33 @@ body.kb-open .install-hint { display: none; }
 :root:root .tasks-column--notes .tasks-column__header,
 :root:root .tasks-column--notes .timed-list { border: 0 !important; box-shadow: none !important; background: transparent !important; border-radius: 0; }
 :root:root .tasks-column--notes .pmap-wrap { border: 0 !important; box-shadow: none !important; background: transparent !important; border-radius: 0; }
+
+/* Notes list header buttons in Apple's glass style: round palette button on the left, pin + select grouped in one capsule on the right; roomier bar. */
+:root:root .tasks-column--notes .tasks-column__header { height: 48px; min-height: 48px !important; margin-top: 4px; }
+:root:root .tasks-column--notes .tasks-column__header .tasks-select-btn {
+  width: 36px; height: 36px; border: 0 !important; color: #f2f2f7;
+  background: rgba(120, 120, 128, 0.26) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(160%); backdrop-filter: blur(20px) saturate(160%);
+  box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.10), 0 1px 5px rgba(0, 0, 0, 0.28) !important;
+  transition: background .15s ease, transform .1s ease;
+}
+:root:root .tasks-column--notes .tasks-column__header .tasks-select-btn:hover { background: rgba(120, 120, 128, 0.38) !important; }
+:root:root .tasks-column--notes .tasks-column__header .tasks-select-btn:active { transform: translateY(-50%) scale(0.94); }
+:root:root .tasks-column--notes .tasks-column__header .tasks-select-btn svg { width: 17px; height: 17px; stroke-width: 1.9; }
+:root:root .tasks-column--notes .tasks-column__header .tasks-select-btn.rowcolors__btn { left: 14px; }
+/* the right pair: one capsule, the buttons themselves flat inside it */
+:root:root .tasks-column--notes .tasks-column__header { position: relative; }
+:root:root .tasks-column--notes .tasks-column__header:has(.dorder__btn)::after {
+  content: ''; position: absolute; right: 14px; top: 50%; width: 76px; height: 36px; transform: translateY(-50%); border-radius: 18px; pointer-events: none;
+  background: rgba(120, 120, 128, 0.26); -webkit-backdrop-filter: blur(20px) saturate(160%); backdrop-filter: blur(20px) saturate(160%);
+  box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.10), 0 1px 5px rgba(0, 0, 0, 0.28);
+}
+:root:root .tasks-column--notes .tasks-column__header .tasks-select-btn.dorder__btn,
+:root:root .tasks-column--notes .tasks-column__header .tasks-select-btn:not(.dorder__btn):not(.rowcolors__btn) {
+  z-index: 1; width: 38px; background: transparent !important; box-shadow: none !important; -webkit-backdrop-filter: none; backdrop-filter: none; border-radius: 19px;
+}
+:root:root .tasks-column--notes .tasks-column__header .tasks-select-btn.dorder__btn { right: 52px; }
+:root:root .tasks-column--notes .tasks-column__header .tasks-select-btn:not(.dorder__btn):not(.rowcolors__btn) { right: 14px; }
+:root:root .tasks-column--notes .tasks-column__header .tasks-select-btn.dorder__btn:hover,
+:root:root .tasks-column--notes .tasks-column__header .tasks-select-btn:not(.dorder__btn):not(.rowcolors__btn):hover { background: rgba(255, 255, 255, 0.08) !important; }
+:root:root .tasks-column--notes .tasks-column__header .tasks-select-btn--on { background: #f4ba4e !important; color: #231700; }
