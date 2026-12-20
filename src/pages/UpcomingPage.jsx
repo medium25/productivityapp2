@@ -486,6 +486,7 @@ function BucketColumn({ icon: Icon, title, tone, rows: baseRows, language, taskP
         <div className={'timed-list' + (ordering ? ' timed-list--ordering' : '')}>
           {rows.map((task, i) => (
             <div key={task.id}>
+              {taskDrag.lineSlot === i && <div className="drop-line" aria-hidden="true" />}
               <TimedRow
                 task={task}
                 number={i + 1}
@@ -520,6 +521,7 @@ function BucketColumn({ icon: Icon, title, tone, rows: baseRows, language, taskP
               )}
             </div>
           ))}
+          {taskDrag.lineSlot === rows.length && <div className="drop-line" aria-hidden="true" />}
           {ghost && !ghost.insertAfterId && !(conflict && conflict.tone === tone) ? (
             <GhostRow key={ghost.taskId || 'new'} ghost={ghost} onSubmit={onGhostSubmit} onCancel={onGhostCancel} />
           ) : (
@@ -899,7 +901,8 @@ export default function UpcomingPage() {
   }
 
   const todayIds = todayRows.map((tsk) => tsk.id)
-  const todayDrag = useDragReorder(todayIds, reorderDay)
+  const dayNotesStyle = useSettingsStore((s) => s.dayListStyle) === 'notes'
+  const todayDrag = useDragReorder(todayIds, reorderDay, { staticLine: dayNotesStyle })
 
   const todayNode = (
     <BucketColumn

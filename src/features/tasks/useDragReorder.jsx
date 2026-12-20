@@ -60,7 +60,7 @@ export function useDragReorder(ids, onReorder, crossDrop = {}) {
   // to the normal nearest-card reorder logic below instead. Optional; only
   // UpcomingPage.jsx passes it, every other data-drop-section caller
   // (Sidebar links) keeps working exactly as before.
-  const { onCrossDrop, onCrossDropNewProject, onCrossDropSection, selfSectionKey, grid } = crossDrop
+  const { onCrossDrop, onCrossDropNewProject, onCrossDropSection, selfSectionKey, grid, staticLine } = crossDrop
   const hasCrossDrop = !!(onCrossDrop || onCrossDropNewProject || onCrossDropSection)
   const [draggingId, setDraggingId] = useState(null)
   const [dragOverIndex, setDragOverIndexState] = useState(null)
@@ -82,7 +82,13 @@ export function useDragReorder(ids, onReorder, crossDrop = {}) {
 
   const setDragOverIndex = (i) => { dragOverIndexRef.current = i; setDragOverIndexState(i) }
 
-  const displayOrder = computeDisplayOrder(ids, draggingId, dragOverIndex)
+  // staticLine (notes-style «Мой день»): rows do not shuffle while dragging — the dragged one dims in place and the
+  // caller draws a line at `lineSlot` (insert before that row index; null = nothing would change).
+  const displayOrder = staticLine ? ids : computeDisplayOrder(ids, draggingId, dragOverIndex)
+  const dragFrom = draggingId == null ? -1 : ids.indexOf(draggingId)
+  const lineSlot = !staticLine || dragFrom === -1 || dragOverIndex == null || dragOverIndex === dragFrom
+    ? null
+    : (dragOverIndex > dragFrom ? dragOverIndex + 1 : dragOverIndex)
 
   // FLIP animation (per user report — reordering "wasn't smoother", cards
   // used to just jump to their new slot instantly on every pointermove).
@@ -342,5 +348,5 @@ export function useDragReorder(ids, onReorder, crossDrop = {}) {
       )
     : null
 
-  return { displayOrder, draggingId, bindHandle, dragGhost }
+  return { displayOrder, draggingId, bindHandle, dragGhost, lineSlot }
 }

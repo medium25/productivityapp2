@@ -11596,3 +11596,12 @@ body.kb-open .install-hint { display: none; }
 :root:root .tasks-column--notes .tasks-column__header { height: 29px; min-height: 29px !important; margin-top: 3px; }
 /* Notes list: no blue dashed «insert a gap» line between rows. */
 :root:root .tasks-column--notes .timed-insert { display: none !important; }
+
+/* Drag in the notes-style list: the carried row dims in place, a yellow line shows where it lands (rows do not shuffle). */
+.drop-line { height: 0; position: relative; z-index: 6; pointer-events: none; }
+.drop-line::before { content: ''; position: absolute; left: -12px; right: 0; top: -1px; height: 2px; border-radius: 2px; background: #f4ba4e; box-shadow: 0 0 6px rgba(244, 186, 78, .55); }
+.drop-line::after { content: ''; position: absolute; left: -15px; top: -4px; width: 8px; height: 8px; border-radius: 50%; background: #f4ba4e; }
+:root:root .tasks-column--notes .timed-row--dragging .timed-row__body { background: transparent !important; box-shadow: none !important; opacity: .28; }
+:root:root .tasks-column--notes .timed-row--dragging .timed-row__body > * { visibility: visible; }
+:root:root .tasks-column--notes .timed-row__body { cursor: grab; }
+:root:root .tasks-column--notes .timed-row__title-text { cursor: text; }
