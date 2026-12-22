@@ -121,7 +121,9 @@ export function computeDailyPrinciplesReset(messages, lastReset, today, promptTe
   const isPrompt = (m) => m.type === 'text' && m.text === promptText
   const isChecklist = (m) => m.type === 'text' && messageHasTask(m.text)
 
-  const checklist = [...messages].reverse().find(isChecklist)
+  // Every checklist message (a note with «--» task lines) is carried over, each with its ticks cleared, in its own
+  // order. Only the latest one used to survive: adding a second «--» note silently dropped the older one next morning.
+  const checklists = messages.filter(isChecklist)
   const kept = messages.filter((m) => !isPrompt(m) && !isChecklist(m))
 
   const now = Date.now()
@@ -143,7 +145,10 @@ export function computeDailyPrinciplesReset(messages, lastReset, today, promptTe
   })
 
   const fresh = [...kept, freshMessage(promptText, 0)]
-  if (checklist) fresh.push(freshMessage(resetTaskLines(checklist.text), 1))
+  checklists.forEach((c, i) => {
+    // Same message (id, creation time, edits) so nothing is lost or reordered; only the ticks go back to open.
+    fresh.push({ ...c, text: resetTaskLines(c.text), done: false, createdAt: new Date(now + 1 + i).toISOString() })
+  })
 
   return { messages: fresh, lastPrinciplesReset: today }
 }
