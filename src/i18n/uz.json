@@ -859,7 +859,9 @@
     "next": "Keyingi",
     "readNext": "O‘qildi ✓ keyingi",
     "noIdeas": "Bu postda faqat havola yoki e’lon bor — qayta aytadigan fikr yo‘q.",
-    "copyIdea": "G‘oyani nusxalash"
+    "copyIdea": "G‘oyani nusxalash",
+    "search": "G‘oya yoki matn parchasini qo‘ying — maqolani topaman",
+    "searchNone": "Bunday matn maqolalarda yo‘q"
   },
   "tasksList": {
     "plusAddOwn": "Loyihaga vazifa qo‘shish",

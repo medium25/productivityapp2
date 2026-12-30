@@ -11667,3 +11667,17 @@ body.kb-open .install-hint { display: none; }
 }
 :root:root .tasks-column--notes .tasks-column__header .tasks-select-btn.rowcolors__btn:hover { background: rgba(255, 255, 255, 0.08) !important; }
 :root:root .tasks-column--notes .rowcolors__pop { left: auto; right: 14px; }
+
+/* «Чтение»: search that finds the post a pasted idea or fragment came from. */
+.tok-search { width: 100%; max-width: 760px; margin: 0 auto 12px; }
+.tok-search input {
+  width: 100%; box-sizing: border-box; height: 40px; padding: 0 14px; border-radius: 12px; font: inherit; font-size: 14px; color: inherit;
+  background: rgba(120, 120, 128, 0.18); border: 1px solid rgba(120, 120, 128, 0.28); outline: none;
+}
+.tok-search input:focus { border-color: var(--accent); }
+.tok-search__list { list-style: none; margin: 8px 0 0; padding: 4px; border-radius: 12px; background: rgba(120, 120, 128, 0.14); }
+.tok-search__list button { display: block; width: 100%; text-align: left; padding: 8px 10px; border: 0; border-radius: 9px; background: transparent; color: inherit; font: inherit; cursor: pointer; }
+.tok-search__list button:hover, .tok-search__list button:focus-visible { background: rgba(120, 120, 128, 0.24); }
+.tok-search__list b { display: block; font-size: 11px; font-weight: 600; opacity: 0.6; }
+.tok-search__list span { display: block; font-size: 13px; line-height: 1.45; }
+.tok-search__none { padding: 8px 10px; font-size: 13px; opacity: 0.6; }

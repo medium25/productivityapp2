@@ -874,7 +874,9 @@
     "next": "Next",
     "readNext": "Read ✓ next",
     "noIdeas": "This post is just a link or an announcement — nothing to retell.",
-    "copyIdea": "Copy idea"
+    "copyIdea": "Copy idea",
+    "search": "Paste an idea or a piece of text to find the post",
+    "searchNone": "No post has this text"
   },
   "tasksList": {
     "plusAddOwn": "Add a task to the project",
