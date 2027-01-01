@@ -2,8 +2,7 @@
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useFinanceStore } from '../store/useFinanceStore'
-import { currentMonthKey, formatSom, monthKeyOf, monthSummary, txMonthKey } from '../features/finance/financeMath'
-import { HISTORY_SEED } from '../features/finance/financeSeedData'
+import { currentMonthKey, formatSom, monthKeyOf, txMonthKey } from '../features/finance/financeMath'
 import FinanceOperationsTab from '../features/finance/FinanceOperationsTab'
 import FinanceBudgetTab from '../features/finance/FinanceBudgetTab'
 import FinanceHistoryTab from '../features/finance/FinanceHistoryTab'
@@ -24,14 +23,8 @@ export default function FinancePage() {
   // One month for the whole page: the switch in the budget block also picks which month's operations are listed below.
   const [monthKey, setMonthKey] = useState(() => currentMonthKey())
 
-  const balance = useMemo(
-    () => monthSummary(currentMonthKey(), { transactions, historySeed: HISTORY_SEED }).remaining,
-    [transactions]
-  )
-
-  // The same balance split by kind of funds (cash / card / dollars). Entries
-  // without a kind are not shown as a separate tile (per user request); they
-  // only count towards the headline total.
+  // Money by kind of funds (cash / card / dollars). The headline total is the sum of these three tiles, so the
+  // two can never disagree (it used to be a second count over all operations, which drifted by 180 000).
   const byFund = useMemo(() => {
     const now = currentMonthKey()
     const sums = { cash: fundOpening.cash || 0, card: fundOpening.card || 0, usd: fundOpening.usd || 0 }
@@ -47,6 +40,7 @@ export default function FinancePage() {
     })
     return sums
   }, [transactions, transfers, fundOpening])
+  const balance = byFund.cash + byFund.card + byFund.usd
 
   return (
     <div className="finance-page">
